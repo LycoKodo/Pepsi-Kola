@@ -85,8 +85,17 @@ void initialize() {
     // (robot-config.cpp, negative port) asks for that once, before initialize(), and nothing checks it took:
     // if the sensor was not ready then, X counts backwards for the whole run and every move steers the wrong
     // way. Ask again here, now that PROS is up, check it, and say so if it did not take (2026-11-24)
-    horizontalEncoder.set_reversed(true);
-    pros::delay(20);
+    // Asked up to ODOM_X_REVERSE_TRIES times, ODOM_X_REVERSE_WAIT_MS apart: once was not always enough, the
+    // controller showed "ODOM X SENSOR BAD" on some boots and those runs drifted badly (2026-11-29)
+    constexpr int ODOM_X_REVERSE_TRIES = 10;
+    constexpr int ODOM_X_REVERSE_WAIT_MS = 50;
+    int reverseTries = 0;
+    do {
+        horizontalEncoder.set_reversed(true);
+        pros::delay(ODOM_X_REVERSE_WAIT_MS);
+        ++reverseTries;
+    } while (horizontalEncoder.get_reversed() != 1 && reverseTries < ODOM_X_REVERSE_TRIES);
+    if (reverseTries > 1) std::printf("[odom] horizontal tracking sensor reversed after %d tries\n", reverseTries);
     if (horizontalEncoder.get_reversed() != 1) {
         std::printf("[odom] horizontal tracking sensor did NOT take the reversed setting: X will count backwards. "
                     "Check its cable and port, then restart the program\n");
@@ -170,7 +179,7 @@ void initialize() {
     static const char* skillsBtnmMap[] = {"NONE", nullptr};
     static const char* skillsBtnmDesc[] = {"No routines yet", nullptr};
 
-    constexpr int DEFAULT_AUTON = 3; // 67james (Qual tab, third button; james_67 is 2); 999 = none
+    constexpr int DEFAULT_AUTON = 2; // james_67 (Qual tab, second button; 67james is 3); 999 = none
     lemlib::selector::init(DEFAULT_AUTON, qualBtnmMap, AIBtnmMap, skillsBtnmMap, qualBtnmDesc, AIBtnmDesc, skillsBtnmDesc); // declaring default auton
     pidtuner::init(lemlib::selector::tabview); // PID tuning tab, added after the selector's tabs
 }

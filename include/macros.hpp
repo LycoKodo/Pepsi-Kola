@@ -67,6 +67,24 @@ void resetHeight();
  * 80, the autons 100 (src/controls.cpp, src/autons.cpp)
  */
 void setPlaceDownPercent(int percent);
+/**
+ * @brief The lowest PlaceRelease drives the lift, motor degrees, from its next run on: reaching it counts as landed
+ * (stop, open the claw, outtake), so it never goes all the way down beside a goal it missed. NO_PLACE_FLOOR = none
+ * (driver control's R1 sets that)
+ */
+constexpr double NO_PLACE_FLOOR = -1e9;
+void setPlaceFloorDeg(double deg);
+/**
+ * @brief PlaceRelease the way it was before 2026-11-29, from its next run on: full speed down, landing only once the
+ * lift stands still (200 ms settle, 40 ms still), then brake() and let go. false = today's (the autons pick it per
+ * score; driver control's R1 sets false)
+ */
+void setPlaceClassic(bool classic);
+/**
+ * @brief PlaceRelease's outtake speed after letting go, percent, from its next run on (100 normally; the autons soften
+ * it for scores where the pin bounced out of the cup; driver control's R1 sets 100)
+ */
+void setPlaceOuttakePercent(int percent);
 /** @brief Swap R2's heights between neutral and alliance goal (A held 1 s). @return true = neutral now */
 bool toggleNeutralHeights();
 /** @brief Next LEFT press goes back to cascade level 1 (RIGHT) */

@@ -248,6 +248,9 @@ void macroControls(bool dpadFree) {
     // R1: lift down onto the pin/cup, then open the claw (the Unload macro is off the buttons now)
     if (R1.pressed()) {
         macros::setPlaceDownPercent(R1_PLACE_DOWN_PCT);
+        macros::setPlaceFloorDeg(macros::NO_PLACE_FLOOR); // the driver's R1 goes all the way down if it must
+        macros::setPlaceClassic(false);
+        macros::setPlaceOuttakePercent(100);
         macros::request(macros::Macro::PlaceRelease);
     }
     // R2 cuts in on a running R2 (so quick presses step straight up), but not on other macros

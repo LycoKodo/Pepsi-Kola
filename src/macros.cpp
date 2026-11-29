@@ -25,6 +25,12 @@ std::atomic<Macro> current{Macro::None}; // the macro running now, for isRunning
 std::atomic<int> height{1};
 // R1's lift-down speed, percent (setPlaceDownPercent): 80 when the driver presses R1, 100 in the autons
 std::atomic<int> placeDownPct{100};
+// the lowest PlaceRelease goes (setPlaceFloorDeg): reaching it counts as landed
+std::atomic<double> placeFloorDeg{NO_PLACE_FLOOR};
+// PlaceRelease the old way (setPlaceClassic)
+std::atomic<bool> placeClassic{false};
+// the outtake after letting go, percent (setPlaceOuttakePercent)
+std::atomic<int> placeOuttakePct{100};
 // Which heights R2's presets 1-3 use: true = CASCADE_NEUTRAL, false = CASCADE_ALLIANCE (boot)
 std::atomic<bool> neutralHeights{false};
 // Which LEFT press is next: 1 = cascade to level 1, 2 = level 2 (and every press after it).
@@ -242,18 +248,36 @@ void raiseRight() {
 // reading is too noisy). Only PLACE_MAX_MS running out stops it WITHOUT opening the claw. (It used
 // to stop at CASCADE_MIN without opening, which kept the claw shut on low cups)
 void placeRelease() {
-    constexpr int PLACE_SETTLE_MS = 200;
+    const bool classic = placeClassic.load(); // the old way (setPlaceClassic): the old numbers below
+    const int PLACE_SETTLE_MS = classic ? 200 : 150; // was 200 (2026-11-29)
     constexpr double PLACE_STILL_DEG = 2;
-    constexpr int PLACE_STALL_MS = 40; // was 80, then 150
+    const int PLACE_STALL_MS = classic ? 40 : 20; // was 80, then 150, then 40, then 30 (2026-11-29)
     constexpr int PLACE_MAX_MS = 3000;
     constexpr int PLACE_OUTTAKE_MS = 300; // after letting go, outtake this long
+    // landing also counts when the lift has slowed to under this share of its full speed down for PLACE_SLOW_MS
+    // (from PLACE_SETTLE_MS on): it slows the moment the pin touches the stack. Waiting for it to stand still
+    // (PLACE_STILL_DEG) alone let it keep pushing down: pin 4 read lower than pin 3 on the same stack (292 vs 408,
+    // 2026-11-29)
+    // as sensitive as it can be without the normal tick-to-tick wobble at full speed setting it off (2026-11-29:
+    // 0.35, then 0.6; it still pushed down a while after touching)
+    constexpr double PLACE_SLOW_FRACTION = 0.8;
+    constexpr int PLACE_SLOW_MS = 10; // one reading (was 30, then 20, 2026-11-29)
+    // where it holds after landing: this far above where it landed, taking up the slack the motor let out after the
+    // carriage stopped on the stack (5 still let it drop after letting go, 2026-11-29)
+    constexpr double PLACE_HOLD_UP_DEG = 40;
 
     // R2's next press starts again from the first height, as after B (2026-11-25)
     height = 1;
-    cascade.move_velocity(-rpm(placeDownPct.load())); // was 50, then 100 (now 100 in autons, 80 driving)
+    const int downPct = classic ? 100 : placeDownPct.load();
+    cascade.move_velocity(-rpm(downPct)); // was 50, then 100 (now 80 in autons and driving; 100 classic)
     const double startPos = cascade.get_position();
+    const double floorDeg = placeFloorDeg.load();
     double windowPos = startPos; // where it was at the start of the current still window
     int windowMs = 0;
+    // full speed down, in degrees per 10 ms (green cartridge: 1 rpm = 6 deg/s)
+    const double fullDegPerTick = rpm(downPct) * 6.0 / 100.0;
+    double lastPos = startPos;
+    int slowMs = 0;
     for (int t = 0; t < PLACE_MAX_MS; t += 10) {
         if (aborted()) { // the driver grabbed the lift
             cascade.brake();
@@ -261,17 +285,29 @@ void placeRelease() {
         }
         pros::delay(10);
         const double pos = cascade.get_position();
-        if (t < PLACE_SETTLE_MS || std::fabs(pos - windowPos) >= PLACE_STILL_DEG) {
+        const bool atFloor = pos <= floorDeg; // as low as this score may go: let go here
+        const double speed = lastPos - pos; // degrees down this tick
+        lastPos = pos;
+        slowMs = t >= PLACE_SETTLE_MS && speed < PLACE_SLOW_FRACTION * fullDegPerTick ? slowMs + 10 : 0;
+        const bool slowed = !classic && slowMs >= PLACE_SLOW_MS;
+        if (!atFloor && !slowed && (t < PLACE_SETTLE_MS || std::fabs(pos - windowPos) >= PLACE_STILL_DEG)) {
             windowPos = pos; // still moving: start the window again from here
             windowMs = 0;
-        } else if ((windowMs += 10) >= PLACE_STALL_MS) {
-            cascade.brake(); // landed: stop and hold here (no more going down)...
+        } else if (atFloor || slowed || (windowMs += 10) >= PLACE_STALL_MS) {
+            // landed: hold here, actively (no more going down). brake() alone, with the lift still moving down when the
+            // landing was seen, let it carry on down after the claw had let go (2026-11-29): a position target holds
+            // it where it landed, PLACE_HOLD_UP_DEG up so it stops pressing on the stack
+            if (classic) cascade.brake(); // (the old way: brake where it is)
+            else cascade.move_absolute(pos + PLACE_HOLD_UP_DEG, rpm(100));
             setClaw(true);   // ...let go of the pin...
-            std::printf("[place] landed at %.0f (from %.0f) after %d ms: claw opened\n", pos, startPos, t);
+            std::printf("[place] %s at %.0f (from %.0f) after %d ms: claw opened\n",
+                        atFloor ? "reached the floor" : slowed ? "landed (slowed)" : "landed", pos, startPos, t);
             // ...and outtake with the claw's motors (14 and 16) for PLACE_OUTTAKE_MS
-            xMotors.move_velocity(-rpm(100));
+            xMotors.move_velocity(-rpm(placeOuttakePct.load()));
             for (int out = 0; out < PLACE_OUTTAKE_MS && !aborted(); out += 10) pros::delay(10);
             xMotors.brake();
+            std::printf("[place] lift at %.0f after the outtake (%s %.0f)\n", cascade.get_position(),
+                        classic ? "old way: braked at" : "held at", classic ? pos : pos + PLACE_HOLD_UP_DEG);
             return;
         }
     }
@@ -356,6 +392,9 @@ bool isRunning(Macro macro) { return current.load() == macro || pending.load() =
 void resetHeight() { height = 1; }
 
 void setPlaceDownPercent(int percent) { placeDownPct = percent; }
+void setPlaceFloorDeg(double deg) { placeFloorDeg = deg; }
+void setPlaceClassic(bool classic) { placeClassic = classic; }
+void setPlaceOuttakePercent(int percent) { placeOuttakePct = percent; }
 
 bool toggleNeutralHeights() {
     const bool now = !neutralHeights.load(); // only the driver loop writes it
