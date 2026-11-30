@@ -31,6 +31,8 @@ std::atomic<double> placeFloorDeg{NO_PLACE_FLOOR};
 std::atomic<bool> placeClassic{false};
 // the outtake after letting go, percent (setPlaceOuttakePercent)
 std::atomic<int> placeOuttakePct{100};
+// how long PlaceRelease outtakes (or, at 0 percent, waits) after letting go, ms (setPlaceAfterMs)
+std::atomic<int> placeAfterMs{300};
 // Which heights R2's presets 1-3 use: true = CASCADE_NEUTRAL, false = CASCADE_ALLIANCE (boot)
 std::atomic<bool> neutralHeights{false};
 // Which LEFT press is next: 1 = cascade to level 1, 2 = level 2 (and every press after it).
@@ -253,7 +255,8 @@ void placeRelease() {
     constexpr double PLACE_STILL_DEG = 2;
     const int PLACE_STALL_MS = classic ? 40 : 20; // was 80, then 150, then 40, then 30 (2026-11-29)
     constexpr int PLACE_MAX_MS = 3000;
-    constexpr int PLACE_OUTTAKE_MS = 300; // after letting go, outtake this long
+    // after letting go, outtake this long: placeAfterMs, 300 unless setPlaceAfterMs changed it (2026-11-30)
+    const int PLACE_OUTTAKE_MS = placeAfterMs.load();
     // landing also counts when the lift has slowed to under this share of its full speed down for PLACE_SLOW_MS
     // (from PLACE_SETTLE_MS on): it slows the moment the pin touches the stack. Waiting for it to stand still
     // (PLACE_STILL_DEG) alone let it keep pushing down: pin 4 read lower than pin 3 on the same stack (292 vs 408,
@@ -398,6 +401,7 @@ void setPlaceDownPercent(int percent) { placeDownPct = percent; }
 void setPlaceFloorDeg(double deg) { placeFloorDeg = deg; }
 void setPlaceClassic(bool classic) { placeClassic = classic; }
 void setPlaceOuttakePercent(int percent) { placeOuttakePct = percent; }
+void setPlaceAfterMs(int ms) { placeAfterMs = ms; }
 
 bool toggleNeutralHeights() {
     const bool now = !neutralHeights.load(); // only the driver loop writes it

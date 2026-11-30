@@ -85,6 +85,11 @@ void setPlaceClassic(bool classic);
  * it for scores where the pin bounced out of the cup; driver control's R1 sets 100)
  */
 void setPlaceOuttakePercent(int percent); // 0 = no outtake, just the 0.3 s wait
+/**
+ * @brief How long PlaceRelease outtakes (or, at 0 percent, waits) after letting go, ms, from its next run on. 300
+ * normally; the autons set 0 for scores that leave as soon as the claw opens (2026-11-30)
+ */
+void setPlaceAfterMs(int ms);
 /** @brief Swap R2's heights between neutral and alliance goal (A held 1 s). @return true = neutral now */
 bool toggleNeutralHeights();
 /** @brief Next LEFT press goes back to cascade level 1 (RIGHT) */

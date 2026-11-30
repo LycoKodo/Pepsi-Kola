@@ -31,7 +31,9 @@ lemlib::Drivetrain drivetrain(&leftMotors, // left motor group
                               11.61, // track width: 295mm, from the Blocks drivetrain config
                               lemlib::Omniwheel::NEW_275, // 2.75" omnis
                               450, // wheel rpm: 600rpm motors geared down to 450 (confirmed on the robot)
-                              2 // horizontal drift: 2 for all-omni, 8 if the drive has traction wheels
+                              2 // horizontal drift: 2 for all-omni, 8 if the drive has traction wheels (8 was
+                                // tried for a run 2026-11-30, the middle wheels being traction: the moves to a point
+                                // played up, so back to 2)
 );
 
 // ---------------------------------------

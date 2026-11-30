@@ -243,6 +243,10 @@ void cascadeControls(bool dpadFree) {
 
 // R1's lift-down speed when driving, percent (the autons use 100)
 constexpr int R1_PLACE_DOWN_PCT = 80;
+// R1's outtake after letting go, percent: 0 = none, only the 0.3 s wait (2026-11-30, to try in driver control whether
+// the outtake does anything; 100 before)
+constexpr int R1_PLACE_OUTTAKE_PCT = 0;
+constexpr int R1_PLACE_AFTER_MS = 300; // the wait after letting go (the auton sets its own)
 
 void macroControls(bool dpadFree) {
     // R1: lift down onto the pin/cup, then open the claw (the Unload macro is off the buttons now)
@@ -250,7 +254,8 @@ void macroControls(bool dpadFree) {
         macros::setPlaceDownPercent(R1_PLACE_DOWN_PCT);
         macros::setPlaceFloorDeg(macros::NO_PLACE_FLOOR); // the driver's R1 goes all the way down if it must
         macros::setPlaceClassic(false);
-        macros::setPlaceOuttakePercent(100);
+        macros::setPlaceOuttakePercent(R1_PLACE_OUTTAKE_PCT);
+        macros::setPlaceAfterMs(R1_PLACE_AFTER_MS);
         macros::request(macros::Macro::PlaceRelease);
     }
     // R2 cuts in on a running R2 (so quick presses step straight up), but not on other macros
