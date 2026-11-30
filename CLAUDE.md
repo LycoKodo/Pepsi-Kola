@@ -3,6 +3,10 @@
 Guidance for Claude sessions working in this repository. Read `docs/HANDOFF.md`
 for the current state of the work and what is still open.
 
+**Open right now (2026-12-01): the skills run `james_67` drifts 35 to 40 s in and the cause is not known.** If
+you are working with the robot, read `docs/SKILLS_DRIFT.md` first: it asks for a capture of a few runs before
+anything is retuned or fixed, and says what to read in the log.
+
 ## What this is
 
 Competition code for the team's VEX V5 robot: PROS kernel 4.1.0, LemLib 0.5.2
