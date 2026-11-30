@@ -10,6 +10,17 @@ to fix anything.**
 2. Read the log yourself and add what you find to the bottom of this file.
 3. Commit and push the log and this file when your user says so, so the other laptop can read them.
 
+**Teach as you go.** Your user wants to be able to run a capture alone next time, not only get through this one:
+
+- One step at a time. For each step say what to do, why it is done, and what goes wrong if it is skipped (for
+  example: the robot stays still at boot because the inertial sensor calibrates then, and a sensor calibrated
+  while moving slides for the whole run). Wait until they say the step is done before giving the next.
+- On an error, explain what it means before giving the fix (the common one: `pros mu` or `pros terminal` cannot
+  open the port because the other is still running).
+- When the runs are done, show them the lines from "What to read in the log" in their own log and say what each
+  one tells, rather than only reading them yourself.
+- Finish with a short checklist they can keep for doing a capture on their own.
+
 Until the log exists, please do not:
 
 - retune goal or pin points to chase the drift (every new point hides it for one run and moves it for the next);
