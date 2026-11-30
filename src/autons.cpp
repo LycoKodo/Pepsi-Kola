@@ -1781,6 +1781,11 @@ constexpr float TEST_START_Y = 26;
 void james_67() {
     runStartMs = pros::millis();
     fastBackups = true; // (driveBack: its long back-ups keep their speed to the end, 2026-11-30)
+    // The inertial sensor's heading creep, measured while the robot last stood still (imuwatch.cpp). A good sensor
+    // reads under 0.02 deg/s. Every 0.1 deg/s is 4 deg of heading by 40 s into the run, about 3 in off over a 40 in
+    // drive: the first thing to rule out when the pose drifts late in a run (2026-12-01)
+    std::printf("[auton] heading creep standing still before this run: %+.3f deg/s (good: under 0.02)\n",
+                imuwatch::driftDps());
     pinAnchorX = pinAnchorY = pinAnchorTheta = NAN; // set again by this run's first pin-3 catch (anchorOnPin)
     chassis.setPose(0, 0, 0);
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD); // driver control sets it back to COAST when it starts
