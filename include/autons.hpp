@@ -8,6 +8,8 @@
 
 /** @brief Qual routine 2 (selector: Qual tab, "james_67") */
 void james_67();
+/** @brief Tests tab "PIN5 TEST": pin 5's grab and score only, starting where pin 4's score ends */
+void pin5Test();
 
 /** @brief Qual routine 3 (selector: Qual tab, "67james"; a C++ name cannot start with a digit) */
 void james67b();

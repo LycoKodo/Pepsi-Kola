@@ -84,7 +84,7 @@ void setPlaceClassic(bool classic);
  * @brief PlaceRelease's outtake speed after letting go, percent, from its next run on (100 normally; the autons soften
  * it for scores where the pin bounced out of the cup; driver control's R1 sets 100)
  */
-void setPlaceOuttakePercent(int percent);
+void setPlaceOuttakePercent(int percent); // 0 = no outtake, just the 0.3 s wait
 /** @brief Swap R2's heights between neutral and alliance goal (A held 1 s). @return true = neutral now */
 bool toggleNeutralHeights();
 /** @brief Next LEFT press goes back to cascade level 1 (RIGHT) */

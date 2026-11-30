@@ -326,10 +326,40 @@ constexpr double GOAL3_LIFT_DEG = subsystems::CASCADE_ALLIANCE[1]; // second pin
 constexpr float BACK3_IN = 25; // was 20; 30 tried and taken back
 // pin 5's back-up off pin 4's goal (facing 180: backing goes +y, the robot's left once it faces 90): it went 1-2 in
 // too far left of pin 5, so this much less (2026-11-30)
-constexpr float PIN5_BACK3_IN = BACK3_IN - 1.5;
+// 24.25 (2026-11-30; 23.5 and 22.75 tried the same day)
+constexpr float PIN5_BACK3_IN = BACK3_IN - 0.75;
 // after L2's grab has the pin (the sensor sees it in the claw), wait this long, still intaking, before backing away
 // (2026-11-30: it backed away at once)
-constexpr int PIN5_GOT_WAIT_MS = 500;
+constexpr int PIN5_GOT_WAIT_MS = 300; // (500 before, 2026-11-30)
+// pin 5's drive in: exactly this far straight ahead along 90 from where it starts (after the back-up and the turn), and
+// stop there (2026-11-30). In the last full run it went 15.7 in (to x 4.3, from x -11.4) and jammed the pin and cup
+// into the loader; the right spot was a little before. (Stopping when the claw sensor jumped, the claw being forced
+// open, was tried the same day: the claw was still closing as the drive started, the reading went 400 -> 84 -> 270,
+// and it stopped at once. A stall check and a "pin in the claw" reading were tried before that)
+constexpr float PIN5_DRIVE_IN = 14.5; // (not used now: see PIN5_END_X)
+// it drives in along 90 to this x and stops there, wherever it starts (2026-11-30): a set distance was exact (14.0 and
+// 14.5 in driven) but the start moves with where pin 4's score ended along the goal (x -10.4, -12.1), so it ended at
+// x 3.6 (good, with 14) and 2.5 (short, with 14.5)
+constexpr float PIN5_END_X = 4.1; // 3.6 a little short (2026-11-30) (not used now: see PIN5_CREEP_*)
+// pin 5's drive in, measured from the match loader itself (2026-11-30): a set distance or a set x was off with the
+// start and the odometry. It drives in at full speed to x PIN5_CREEP_FROM_X without slowing (LemLib's minSpeed: it
+// ends still moving at PIN5_CREEP_POWER) and carries straight on at PIN5_CREEP_POWER, no stop between, until the claw
+// touches the loader (both sides under PIN5_TOUCH_RPM for PIN5_TOUCH_MS), then backs off PIN5_BACK_OFF_IN: the spot
+// to intake from. Gives up creeping after PIN5_CREEP_MAX_IN or PIN5_CREEP_MAX_MS
+constexpr float PIN5_CREEP_FROM_X = 0;    // about 4 in before where the right spot was (x 3.6-4.3 by the odometry)
+// 32 (2026-11-30): at 25 the creep was so slow its normal speed was near PIN5_TOUCH_RPM: once it "touched" 4 in early
+// (x 1.5, no pin), once it never felt the loader at all
+constexpr int PIN5_CREEP_POWER = 32;      // out of 127, about 25%
+// and the drive in before the creep goes at most this fast (full speed, 127, before, 2026-11-30)
+constexpr float PIN5_IN_MAX_SPEED = 90;
+constexpr double PIN5_TOUCH_RPM = 40;     // motor rpm; creeping is about 150
+constexpr int PIN5_TOUCH_MS = 50;
+constexpr float PIN5_CREEP_MAX_IN = 8;
+constexpr int PIN5_CREEP_MAX_MS = 2000;
+constexpr float PIN5_BACK_OFF_IN = 1;
+constexpr int PIN5_BACK_OFF_TIMEOUT_MS = 600;
+constexpr float PIN5_DRIVE_EXIT_IN = 0.5; // it ends when this close to the end of the 14 in
+// (pressing gently forward during the wait, both sides at 20 of 127, was tried 2026-11-30 and taken out)
 constexpr int BACK3_TIMEOUT_MS = 1800; // was 1500 (for 20 in), 2100 (for 30 in)
 // B's reset starts once the robot has backed this far from the goal. B finds the bottom by driving the lift down
 // until it stops; started at the goal, the lift is still sitting on it, so B "found the bottom" there, zeroed the
@@ -355,6 +385,28 @@ constexpr float PIN_SEARCH_PAST_IN = 6;
 // pins 5-8 go further past (2026-11-30): at 6 they all stopped at about x 5.7 with the pin still 7-8 in ahead
 // (sensor 179-208 mm), and pins 7 and 8 closed on nothing
 constexpr float PIN58_SEARCH_PAST_IN = 12;
+// pin 5 only a little past (2026-11-30): at PIN58_SEARCH_PAST_IN its L2 grab carried on into the wall
+// 6 (2026-11-30): far enough to reach the pin (full runs caught it at about x 5.6) and stop the moment the sensor
+// sees it in the claw; the drive's stall check stops it if the claw is up against the match loader instead. (12 rammed
+// the loader; 3 and 0, with a creep after it, were tried the same day)
+constexpr float PIN5_SEARCH_PAST_IN = 6; // (2 tried 2026-11-30: the stall check is what stops it)
+// pin 5's L2 drive stops if it is blocked (the claw against the match loader): both sides under PIN5_STALL_RPM for
+// PIN5_STALL_MS (far more sensitive than the scoring stall check, SCORE_STALL_*). (The PIN5_CREEP_* and
+// PIN5_PUSH_AFTER_STALL_MS numbers belonged to a creep on in after the drive, taken out 2026-11-30)
+constexpr float PIN5_OLD_CREEP_MAX_IN = 6; // (the old creep's; not used)
+constexpr float PIN5_CREEP_SPEED = 40;      // out of 127
+constexpr float PIN5_STALL_RPM = 100;       // motor rpm (the old speed-only check; not used now)
+// pin 5's stall check (2026-11-30): the drive is pushing (both sides commanded above PIN5_STALL_MIN_MV) but the robot
+// has moved under PIN5_STALL_MOVE_IN in the last PIN5_STALL_WINDOW_MS. A check on wheel speed alone also tripped when
+// the drive slowed down near its end point, and was slow to trip when it hit at speed
+constexpr int PIN5_STALL_MIN_MV = 3000;
+constexpr float PIN5_STALL_MOVE_IN = 0.15;
+constexpr int PIN5_STALL_WINDOW_MS = 80;
+constexpr int PIN5_STALL_MS = 30;
+constexpr int PIN5_STALL_IGNORE_MS = 150;   // to get going from a stop first
+constexpr int PIN5_CREEP_TIMEOUT_MS = 1500;
+// after the stall it keeps pushing in at the creep speed this long more, before the wait (2026-11-30)
+constexpr int PIN5_PUSH_AFTER_STALL_MS = 200;
 constexpr float PIN3_THETA = GOAL2_THETA; // the same heading as the goal scored after the first pin (90)
 // the fourth pin (the second third-pin round): pin 3's point (2026-11-30; was 2 in further forward, x PIN3_X + 2)
 constexpr float PIN4_X = PIN3_X;
@@ -378,28 +430,60 @@ constexpr int PIN5_BACK_TIMEOUT_MS = 1500;
 // and backs most of the way to the goal in x too: it stops this far short of the goal's x (GOAL5_X), so the turn
 // there has room and the drive in afterwards is short (2026-11-30; it backed only PIN5_BACK_IN, 10 in, before, then
 // drove the rest of the way forwards after the turn)
-constexpr float GOAL5_TURN_AT_IN = 24; // was 14 (2026-11-30): backing to x -19 ran the back of the robot into the goal
+// 21 with the goal at x -30 (2026-11-30), so the back-up ends at x -9 (24 with -33, 18 with -27, 26 with -35)
+constexpr float GOAL5_TURN_AT_IN = 21; // (14 first: backing to x -19 ran the back of the robot into the goal; then 24)
 // then the turn to face the goal: the back-up leaves the robot facing about 40, so about 130 deg
 constexpr int PIN5_GOAL_TURN_TIMEOUT_MS = 1300;
 // 2026-11-30: -33, 43. y 45 was set while the pin correction still moved y (+2 in on average at pin 4); with that
 // taken out every score from pin 5 on went about 2 in to the robot's right (facing 270: right is +y), so 2 in left.
 // (Was -33, 44: 2 in forward of -31 and 2 in right of 42; -27, 42.5 and -33, 42.5 tried the same day.)
 // Tried x -29, -31, -33; y 45, 43, 42, 44, 42.5
-constexpr float GOAL5_X = -33;
-constexpr float GOAL5_Y = 43;
+// -35 (2026-11-30), about 5 in into the goal: every drive in to goal 2 ends against it, and the score starts on that
+// stall (GOAL5_SCORE_EARLY_IN). (-30 reached the goal's face exactly; -33, -27 tried before)
+constexpr float GOAL5_X = -35;
+constexpr float GOAL5_Y = 42.5; // 2 in to the robot's left of 44.5 (42 and 41.5 tried) (facing 270: left is -y), 2026-11-30 (43, 42, 44 tried)
 constexpr float GOAL5_THETA = 270;
-constexpr double GOAL5_LIFT_DEG = 400; // was 300
+// goal 2's drives in (pins 5-8): straight to the point (moveToPoint, no final heading) from the spot near the goal,
+// after turning to face the point there (2026-11-30). (A moveToPose ending facing 270 was used before the same day)
+constexpr float GOAL5_DRIVE_THETA = NAN;
+// 400 (pin 5 otherwise scores as the preload does, 2026-11-30; the preload's 300 was tried the same day)
+constexpr double GOAL5_LIFT_DEG = 400;
+// pin 5's score starts only at the end of the drive to the goal (or a stall against it), not SCORE_EARLY_IN out
+constexpr float PIN5_SCORE_EARLY_IN = 0;
+// and pins 6-8's the same way (2026-11-30): with the point inside the goal, the score starts when the robot stalls
+// against the goal, not SCORE_EARLY_IN out
+constexpr float GOAL5_SCORE_EARLY_IN = 0;
+// the drive into goal 2's lead: LemLib's default (0.85, with the turn before it facing the drive's first steering point,
+// was tried 2026-11-30 and taken out: worse)
+constexpr float GOAL5_LEAD = 0.6;
+// if the drive into goal 2 ends without the robot stalling against the goal, it carries straight on until it does,
+// this far at most, and scores there (waitPoseThenScore's push-on, 2026-11-30)
+constexpr float GOAL5_PUSH_ON_IN = 4;
+// the point on goal 2's line where the robot turns to face the goal, this far short of the goal's point (x GOAL5_X): far
+// enough from the goal's face (about x -31) for the front to clear it turning (2026-11-30)
+constexpr float GOAL5_STAGE_IN = 16;
+constexpr float GOAL5_STAGE_EXIT_IN = 3; // the drive there ends this close to it (1.5 before, 2026-11-30: faster)
+// the turns on the way to goal 2 end once within this of facing their point (2026-11-30: faster than LemLib settling)
+constexpr float GOAL5_FAST_TURN_EXIT_DEG = 3;
+constexpr int GOAL5_STAGE_TIMEOUT_MS = 1500;
 constexpr int TO_GOAL5_TIMEOUT_MS = 2500; // about 43 in with a 180 deg turn
 // after the fifth pin's score: back to the third-pin spot for a sixth pin. The robot faces 270 at the goal and the
 // pin is behind it (+x), so: straight back PIN6_BACK_IN (B's reset once clear of the goal, as after the third goal),
 // turn round on the spot to face 90, then the usual L1 grab (early catch) with its pose drive to the pin
 constexpr float PIN6_X = PIN5_X; // the fifth pin's point (so pin 3's), same heading (90)
-constexpr float PIN6_Y = PIN5_Y;
+// the same point as pins 3-5 (2 in to the robot's right was tried twice on 2026-11-30 and taken out: the point is
+// the same on every field, and the long way round reached it every time)
+// 2 in to the robot's right (facing 90: right is -y) of pin 5's point (2026-11-30, with the straight drive in held on
+// 90): the grabs were still too far left
+constexpr float PIN6_Y = PIN5_Y - 2;
+// (aiming pins 7 and 8 1.5 in further left per cycle was tried 2026-11-30 and taken out: a per-field offset. The turn
+// to goal 2 goes clockwise instead, backOntoGoal5Line)
+constexpr float PIN68_Y_PER_CYCLE = 0;
 constexpr float PIN6_BACK_IN = 10;
 // and while backing off the goal it moves this far toward the pin's line (+y), in one backward drive, so the curve to
 // the pin afterwards has less to cross sideways (13 in from the goal's y 43) and is straight along 90 by the time it
 // reaches the pin (2026-11-30: with 13 in to cross over about 17 in it reached the pin still angled)
-constexpr float PIN6_BACK_TOWARD_LINE_IN = 6;
+constexpr float PIN6_BACK_TOWARD_LINE_IN = 8; // was 6 (2026-11-30): it still reached the pin angled and got blocked
 constexpr int PIN6_BACK_TIMEOUT_MS = 1500;
 // after backing off and turning round to 90: one curved drive (moveToPose, ending facing 90) to a point this far
 // short of the pin, in line with it, then straight ahead along 90 to the pin. The one curved drive all the way to the
@@ -412,7 +496,14 @@ constexpr float PIN6_LINE_UP_MAX_SPEED = 127; // (100 tried, 2026-11-30: slower 
 // small left then a small right onto the line (2026-11-30)
 // the lead of pins 6-8's curved drive to the pin (LemLib's default is 0.6): smaller = it steers closer to the pin
 // itself, so a smaller turn left onto the pin's line at the start (2026-11-30)
-constexpr float PIN6_LEAD = 0.4; // (0.15 tried 2026-11-30: it reached the pin not facing 90)
+// 0.6 (2026-11-30): at 0.4 it still wasn't facing 90 by the pin and got blocked on it (0.15 was worse)
+constexpr float PIN6_LEAD = 0.6;
+// the curve to the pin: LemLib's default lead, as the long way that reached the pin every time
+constexpr float PIN6_CURVE_LEAD = 0.6;
+// the curve hands over to a straight drive along 90 once the robot is this close to the pin in x: right at the end
+// the curve still steered, and turned the robot left just before the pin, so it ended too far left every time
+// (2026-11-30)
+constexpr float PIN6_STRAIGHT_LAST_IN = 10;
 // the straight drive to the line-up point ends this close to it (the turn to 90 and the straight grab after it fix the
 // rest), instead of waiting for LemLib to settle
 constexpr float PIN6_LINE_UP_EXIT_IN = 2;
@@ -497,6 +588,9 @@ constexpr int PIN4_STALL_WAIT_MS = 300;
 // pin 4's score: reached the point without stalling, so drive on straight ahead until it stalls against the goal, this
 // far at most, then score (2026-11-30)
 constexpr float PIN4_PUSH_ON_IN = 0; // off (2026-11-30; 6 was tried)
+// pin 4's drive to its goal goes in slower for the last PIN4_SLOW_WITHIN_IN (2026-11-30)
+constexpr float PIN4_SLOW_WITHIN_IN = 8;
+constexpr float PIN4_SLOW_SPEED = 50; // out of 127 (LEVEL4_MAX_SPEED, about 100, before that)
 constexpr int PUSH_ON_TIMEOUT_MS = 1000;
 // the push-on's stall check starts this soon (SCORE_STALL_IGNORE_MS, 300, before): when the robot is already against
 // the goal at the point it just sat there that long (2026-11-30). Long enough for a free robot to get above
@@ -531,6 +625,9 @@ bool scoreClassic = false;
 bool scoreSoft = false;
 constexpr int SOFT_PLACE_DOWN_PCT = 50;    // (AUTON_PLACE_DOWN_PCT, 80, otherwise)
 constexpr int SOFT_PLACE_OUTTAKE_PCT = 40; // (100 otherwise)
+// the next scoring motion lets go without the outtake afterwards, only its 0.3 s wait (pin 5's, 2026-11-30; no wait
+// at all was tried the same day)
+bool scoreNoOuttake = false;
 
 // --- steps used more than once ------------------------------------------------------------------------
 
@@ -582,7 +679,7 @@ void startScore() {
     xMotors.brake();
     // the lift goes down at this speed in the auton, the same as driver control's R1 (2026-11-29; 100 was used before)
     macros::setPlaceDownPercent(scoreSoft ? SOFT_PLACE_DOWN_PCT : AUTON_PLACE_DOWN_PCT);
-    macros::setPlaceOuttakePercent(scoreSoft ? SOFT_PLACE_OUTTAKE_PCT : 100);
+    macros::setPlaceOuttakePercent(scoreNoOuttake ? 0 : scoreSoft ? SOFT_PLACE_OUTTAKE_PCT : 100);
     macros::setPlaceFloorDeg(scoreFloorDeg);
     macros::setPlaceClassic(scoreClassic);
     macros::request(macros::Macro::PlaceRelease, true);
@@ -851,6 +948,19 @@ std::uint32_t grabPin(float x, float y, float theta, float exitWithin = POSE_EXI
 // With the claw closed the sensor reads about 80 mm with nothing in it (CLAW_CATCH_MM, 100, saw a pin at once), and
 // 16-27 mm with a pin in (the same as J67_GOT_PIN_MM, 67james's closed-claw drive, 2026-11-27/29)
 constexpr std::int32_t L2_GOT_PIN_MM = 35;
+// pin 5 stops sooner, with the pin at the mouth of the claw, and leaves the intake to pull the pin and cup in during the
+// wait (PIN5_GOT_WAIT_MS): at 35 it pushed on past 43 mm until the stall check stopped it, by then shoving the match
+// loader, and the claw hooked on it (2026-11-30). (The closed, empty claw reads about 80)
+// 65 (2026-11-30): at 50 it got to the right spot to intake from, but drove on into the loader until the sensor read
+// 19, jamming the pin and cup so the intake couldn't take them and the back-up couldn't pull away
+constexpr std::int32_t PIN5_GOT_PIN_MM = 65; // (not used now: see PIN5_OPEN_RISE_MM)
+// pin 5's drive stops when the claw is forced open: the claw sensor then sees further, so its reading jumps this far
+// above where it started (the closed, empty claw reads about 80; the misses ended at 109-226), on PIN5_OPEN_READS
+// readings in a row (2026-11-30). Its stall check and the "pin in the claw" reading are off: the robot only stalls once
+// it is already pushing the loader, and the pin never gets fully in
+constexpr std::int32_t PIN5_OPEN_RISE_MM = 25; // (not used now: tried 2026-11-30, it stopped at once, see below)
+constexpr int PIN5_OPEN_READS = 2;
+constexpr int PIN5_OPEN_IGNORE_MS = 200; // the first readings of the drive set where it started
 
 // L2's grab: the claw stays CLOSED and motors 14/16 intake all the way while driving straight to (x, y) (a
 // moveToPoint, full speed then PIN_SLOW_SPEED for the last PIN_SLOW_WITHIN_IN, ending within `exitWithin`). The
@@ -858,22 +968,69 @@ constexpr std::int32_t L2_GOT_PIN_MM = 35;
 // recorded for anchorOnPin.
 // @return millis() at the end of the drive, for stopping the intake CLAW_INTAKE_AFTER_MS later (as grabPin's)
 // theta: a pose drive ending at that heading (pins 6-8, as their L1 grab drove); NAN = a straight moveToPoint
+// stopOnStall: also end the drive the moment the robot stalls (PIN5_STALL_*: both sides under PIN5_STALL_RPM for
+// PIN5_STALL_MS, from PIN5_STALL_IGNORE_MS after each drive starts). Without it, blocked by the wall or the stack
+// short of the point, it pushed on until both time limits ran out, about 3.5 s (pin 5, 2026-11-30)
+// gotMm: the sensor reading that counts as having the pin (L2_GOT_PIN_MM); 0 = no such stop
+// openRiseMm > 0: stop when the reading jumps that far above where it started (the claw forced open, PIN5_OPEN_*),
+// and print the sensor every 20 ms of the drive afterwards ([L2 trace])
 std::uint32_t grabPinL2(float x, float y, float exitWithin = POSE_EXIT_WITHIN_IN, int timeoutMs = TO_PIN_TIMEOUT_MS,
-                        float theta = NAN) {
+                        float theta = NAN, bool stopOnStall = false, std::int32_t gotMm = L2_GOT_PIN_MM,
+                        std::int32_t openRiseMm = 0) {
     while (macros::isRunning(macros::Macro::PlaceRelease)) pros::delay(10); // its outtake would stop the intake
     subsystems::setClaw(false);
     xMotors.move_velocity(subsystems::rpm(100));
     lastCatch.valid = false;
+    std::uint32_t driveStart = pros::millis();
+    int stillMs = 0;
+    bool stalled = false;
+    // the claw-forced-open check and its trace
+    const std::uint32_t grabStart = pros::millis();
+    std::int32_t baseMm = 9999; // the lowest reading in the first PIN5_OPEN_IGNORE_MS
+    int highReads = 0;
+    bool opened = false;
+    constexpr int TRACE_MAX = 200;
+    static std::int16_t traceMm[TRACE_MAX];
+    int traceN = 0, tick = 0;
     auto watch = [&] {
-        if (lastCatch.valid) return;
+        if (lastCatch.valid || stalled || opened) return;
+        if (openRiseMm > 0) {
+            const std::int32_t mm = clawSensor.get_distance();
+            if (tick++ % 2 == 0 && traceN < TRACE_MAX) traceMm[traceN++] = static_cast<std::int16_t>(mm);
+            if (pros::millis() - grabStart < PIN5_OPEN_IGNORE_MS) {
+                if (mm > 0 && mm < baseMm) baseMm = mm;
+            } else {
+                highReads = mm > baseMm + openRiseMm ? highReads + 1 : 0;
+                if (highReads >= PIN5_OPEN_READS) {
+                    opened = true;
+                    chassis.cancelMotion(); // the claw was forced open: end the drive here (HOLD stops it)
+                    return;
+                }
+            }
+        }
+        if (stopOnStall) {
+            // the scoring drives' stall check, same numbers (2026-11-30): both sides under SCORE_STALL_RPM for
+            // SCORE_STALL_MS, from SCORE_STALL_IGNORE_MS into the drive. (A check on pushing above PIN5_STALL_MIN_MV
+            // while moving under PIN5_STALL_MOVE_IN in PIN5_STALL_WINDOW_MS was tried the same day and taken out)
+            const bool slow = std::fabs(leftMotors.get_actual_velocity()) < SCORE_STALL_RPM &&
+                              std::fabs(rightMotors.get_actual_velocity()) < SCORE_STALL_RPM;
+            stillMs = slow && pros::millis() - driveStart >= SCORE_STALL_IGNORE_MS ? stillMs + 10 : 0;
+            if (stillMs >= SCORE_STALL_MS) {
+                stalled = true;
+                chassis.cancelMotion(); // blocked: end the drive here (HOLD stops it)
+                return;
+            }
+        }
         const std::int32_t mm = clawSensor.get_distance();
-        if (mm > 0 && mm <= L2_GOT_PIN_MM) {
+        if (gotMm > 0 && mm > 0 && mm <= gotMm) {
             lastCatch = {true, chassis.getPose(), static_cast<int>(mm)};
             chassis.cancelMotion(); // got it: end the drive here (HOLD stops it)
         }
     };
     const lemlib::Pose pin(x, y);
     auto drive = [&](int ms, float maxSpeed) {
+        driveStart = pros::millis();
+        stillMs = 0;
         if (std::isnan(theta)) chassis.moveToPoint(x, y, ms, {.forwards = true, .maxSpeed = maxSpeed});
         else chassis.moveToPose(x, y, theta, ms, {.forwards = true, .maxSpeed = maxSpeed});
     };
@@ -882,33 +1039,60 @@ std::uint32_t grabPinL2(float x, float y, float exitWithin = POSE_EXIT_WITHIN_IN
         watch();
         pros::delay(10);
     }
-    if (chassis.isInMotion() && !lastCatch.valid) {
+    if (chassis.isInMotion() && !lastCatch.valid && !stalled && !opened) {
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST); // coast through the ~10 ms between the two moves
         chassis.cancelMotion();
         chassis.waitUntilDone();
         drive(PIN_SLOW_TIMEOUT_MS, PIN_SLOW_SPEED);
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
     }
-    if (!lastCatch.valid) waitPose(x, y, theta, exitWithin, watch);
+    if (!lastCatch.valid && !stalled && !opened) waitPose(x, y, theta, exitWithin, watch);
     chassis.waitUntilDone();
-    std::printf("[auton t=%.1fs] L2 grab at (%.1f, %.1f): %.1f in from the point, sensor %d mm now%s\n", runS(), x, y,
-                chassis.getPose().distance(pin), static_cast<int>(clawSensor.get_distance()),
-                lastCatch.valid ? "" : " (never saw the pin on the way)");
+    std::printf("[auton t=%.1fs] L2 grab at (%.1f, %.1f): %.1f in from the point, sensor %d mm now%s%s\n", runS(), x,
+                y, chassis.getPose().distance(pin), static_cast<int>(clawSensor.get_distance()),
+                lastCatch.valid ? "" : " (never saw the pin on the way)", stalled ? ", stalled" : "");
+    if (openRiseMm > 0) {
+        std::printf("[auton] L2 grab: claw %s (started at %d mm)\n", opened ? "forced open: stopped" : "never forced open",
+                    static_cast<int>(baseMm));
+        std::printf("[L2 trace] mm every 20 ms:");
+        for (int i = 0; i < traceN; i++) std::printf(" %d", traceMm[i]);
+        std::printf("\n");
+    }
     return pros::millis();
 }
 
 // after a grab: lift to `liftDeg` while driving to the goal (x, y, theta), scoring on the way in (finishScore()
 // after it). Motors 14/16 keep
 // intaking CLAW_INTAKE_AFTER_MS after the grab (`closedAt`, from grabPin), as L1 does, during the drive
+// lead: the moveToPose's lead (LemLib's default 0.6; goal 2 uses GOAL5_LEAD)
 void liftDrive(double liftDeg, float x, float y, float theta, int timeoutMs, std::uint32_t closedAt,
                float maxSpeed = 127, int liftPercent = LIFT_PERCENT, float exitWithin = POSE_EXIT_WITHIN_IN,
                double placeFloorDeg = macros::NO_PLACE_FLOOR, float earlyIn = SCORE_EARLY_IN, int stallWaitMs = 0,
-               float pushOnIn = 0) {
+               float pushOnIn = 0, float lead = 0.6, float slowWithinIn = 0, float slowSpeed = 127) {
     scoreFloorDeg = placeFloorDeg;
     // B's reset must be over before lifting, or the two fight over the lift (normally long over by now)
     while (macros::isRunning(macros::Macro::ResetAll)) pros::delay(10);
     cascade.move_absolute(liftDeg, subsystems::rpm(liftPercent));
-    chassis.moveToPose(x, y, theta, timeoutMs, {.forwards = true, .maxSpeed = maxSpeed});
+    // theta NAN: a plain drive to the point (moveToPoint), no final heading to curve round to (goal 2, 2026-11-30)
+    if (std::isnan(theta)) chassis.moveToPoint(x, y, timeoutMs, {.forwards = true, .maxSpeed = maxSpeed});
+    else chassis.moveToPose(x, y, theta, timeoutMs, {.forwards = true, .lead = lead, .maxSpeed = maxSpeed});
+    // slowWithinIn > 0: once that close to the point, the same drive again at slowSpeed (LemLib can't change a drive's
+    // speed part way: cancelled and started again, coasting through the ~10 ms between) (pin 4, 2026-11-30)
+    if (slowWithinIn > 0) {
+        const lemlib::Pose goal(x, y);
+        while (chassis.isInMotion() && chassis.getPose().distance(goal) > slowWithinIn && !stopAsked()) {
+            if (pros::millis() - closedAt >= subsystems::CLAW_INTAKE_AFTER_MS) xMotors.brake();
+            pros::delay(10);
+        }
+        if (chassis.isInMotion() && !stopAsked()) {
+            chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
+            chassis.cancelMotion();
+            chassis.waitUntilDone();
+            if (std::isnan(theta)) chassis.moveToPoint(x, y, timeoutMs, {.forwards = true, .maxSpeed = slowSpeed});
+            else chassis.moveToPose(x, y, theta, timeoutMs, {.forwards = true, .lead = lead, .maxSpeed = slowSpeed});
+            chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+        }
+    }
     waitPoseThenScore(x, y, theta, [closedAt] {
         if (pros::millis() - closedAt >= subsystems::CLAW_INTAKE_AFTER_MS) xMotors.brake();
     }, exitWithin, earlyIn, stallWaitMs, pushOnIn);
@@ -936,13 +1120,40 @@ constexpr float EXACT_TURN_KP = 3;          // power out of 127 per degree off
 constexpr float EXACT_TURN_MIN_POWER = 20;  // out of 127: just enough to move the robot on the spot (first guess)
 constexpr float EXACT_TURN_MAX_POWER = 45;
 constexpr int EXACT_TURN_TIMEOUT_MS = 600;
+// It first lets the robot stop turning (a turn before it may have ended early, still spinning), and it ends only once
+// the heading has stayed within EXACT_TURN_DEG for EXACT_TURN_HOLD_MS: ending the moment it was within, while still
+// moving, let it carry on 1-5 deg past (goal 2, 2026-11-30)
+constexpr int EXACT_TURN_SETTLE_MAX_MS = 300;  // wait at most this long for the robot to stop turning first
+constexpr float EXACT_TURN_STILL_DEG = 0.1;    // "stopped": under this much heading change in 10 ms
+constexpr int EXACT_TURN_HOLD_MS = 60;
 void exactTurn(const char* what, float heading) {
     const std::uint32_t start = pros::millis();
-    const float before = chassis.getPose().theta;
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-    while (pros::millis() - start < EXACT_TURN_TIMEOUT_MS && !stopAsked()) {
+    leftMotors.brake();
+    rightMotors.brake();
+    {
+        float last = chassis.getPose().theta;
+        while (pros::millis() - start < EXACT_TURN_SETTLE_MAX_MS && !stopAsked()) {
+            pros::delay(10);
+            const float now = chassis.getPose().theta;
+            if (std::fabs(now - last) < EXACT_TURN_STILL_DEG) break;
+            last = now;
+        }
+    }
+    const float before = chassis.getPose().theta;
+    const std::uint32_t turnStart = pros::millis();
+    int withinMs = 0;
+    while (pros::millis() - turnStart < EXACT_TURN_TIMEOUT_MS && !stopAsked()) {
         const float err = lemlib::angleError(heading, chassis.getPose().theta, false); // + = turn clockwise
-        if (std::fabs(err) <= EXACT_TURN_DEG) break;
+        if (std::fabs(err) <= EXACT_TURN_DEG) {
+            leftMotors.brake();
+            rightMotors.brake();
+            withinMs += 10;
+            if (withinMs >= EXACT_TURN_HOLD_MS) break;
+            pros::delay(10);
+            continue;
+        }
+        withinMs = 0;
         const float power = std::clamp(std::fabs(err) * EXACT_TURN_KP, EXACT_TURN_MIN_POWER, EXACT_TURN_MAX_POWER);
         const int p = static_cast<int>(err > 0 ? power : -power);
         leftMotors.move(p);
@@ -982,7 +1193,7 @@ lemlib::Pose pastPoint(float x, float y, float heading, float in) {
 // that far out (0 = when the drive ends or the robot stops)
 void thirdPinCycle(double liftDeg, double floorDeg, float pinX, float pinY, float goalX, float goalY,
                    float maxSpeed = 127, bool allTheWay = false, float earlyIn = SCORE_EARLY_IN,
-                   int stallWaitMs = 0, float pushOnIn = 0) {
+                   int stallWaitMs = 0, float pushOnIn = 0, float slowWithinIn = 0, float slowSpeed = 127) {
     // B's reset once clear of the goal (RESET_AFTER_BACK_IN). The scoring motion is completely over first (its
     // outtake too): starting a macro cancels the one running. B carries on in the macro task during the drive to
     // the pin
@@ -1006,7 +1217,7 @@ void thirdPinCycle(double liftDeg, double floorDeg, float pinX, float pinY, floa
     chassis.waitUntilDone();
     liftDrive(liftDeg, goalX, goalY, GOAL3_THETA, RETURN_TO_GOAL3_TIMEOUT_MS, closedAt, maxSpeed, LIFT_PERCENT,
               allTheWay ? ALL_THE_WAY_EXIT_IN : POSE_EXIT_WITHIN_IN, floorDeg, earlyIn, stallWaitMs,
-              pushOnIn);
+              pushOnIn, 0.6, slowWithinIn, slowSpeed);
     finishScore();
 }
 
@@ -1189,32 +1400,125 @@ void easeDrive(const char* what, float inches, float fromDeg, float toDeg, int m
 }
 } // namespace
 
-// After a grab at the third-pin spot: backwards to GOAL5_TURN_AT_IN short of the fifth goal, on its line (y GOAL5_Y),
+// After a grab at the third-pin spot: straight back (GOAL5_STRAIGHT_BACK_IN), then one turn to face the fifth goal,
 // in one drive, so the robot turns clear of the wall and the drive to the goal is straight along that line, then stop the
 // intake and turn to face the goal (2026-11-30: straight back before, and the turn there hit the wall)
 // (The lift starting up at the start of this back-up was tried 2026-11-30 and taken out: too early. It lifts after
 // the turn, in liftDrive)
 // Both moves end early (GOAL5_BACK_EXIT_IN, GOAL5_TURN_EXIT_DEG) instead of waiting for LemLib to settle (200-500 ms
 // each): the drive to the goal after it corrects what is left (2026-11-30)
+// 0.5 (2026-11-30; 2 before): ending 2 in off the goal's line, then up to GOAL5_TURN_EXIT_DEG twisted, the drive into
+// the goal curved to make it up and hit the goal at an angle, from -5 to +7 deg, so the pins were never centred
+// back to 2 (2026-11-30; 0.5 was tried the same day): within an inch of its end point a backward drive to a point
+// swings hard on any sideways error, and it spun the robot up to 116 deg while reversing (55-75 is right), scrubbing
+// the wheels. The exact turn after it squares the robot up
 constexpr float GOAL5_BACK_EXIT_IN = 2;
+// (a straight 8 in back out of the match loader before the diagonal back-up was tried 2026-11-30 and taken out)
 constexpr float GOAL5_TURN_EXIT_DEG = 4;
-void backOntoGoal5Line() {
-    const lemlib::Pose to(GOAL5_X + GOAL5_TURN_AT_IN, GOAL5_Y);
-    chassis.moveToPoint(to.x, to.y, PIN5_BACK_TIMEOUT_MS, {.forwards = false});
-    while (chassis.isInMotion() && chassis.getPose().distance(to) > GOAL5_BACK_EXIT_IN && !stopAsked()) pros::delay(10);
-    chassis.cancelMotion();
-    chassis.waitUntilDone();
-    xMotors.brake();
-    // (clockwise only was tried the same day, while the back-up was still straight: it hit the wall all the same)
-    chassis.turnToPoint(GOAL5_X, GOAL5_Y, PIN5_GOAL_TURN_TIMEOUT_MS);
-    auto off = [] {
-        const lemlib::Pose p = chassis.getPose();
-        const float bearing = lemlib::radToDeg(std::atan2(GOAL5_X - p.x, GOAL5_Y - p.y));
-        return std::fabs(lemlib::angleError(bearing, p.theta, false));
+// stopIntake: stop motors 14/16 at the end of the back-up (pins 6-8). Pin 5 passes false: its intake runs the normal
+// CLAW_INTAKE_AFTER_MS after the grab, stopped by liftDrive, as the other grabs' (2026-11-30)
+// liftDeg >= 0: the lift starts up to that once the robot has backed LIFT_AFTER_BACK_IN, clear of the match loader
+// (pin 5: the pin dragged along the floor and got knocked out while the lift waited for the turn; at once it might
+// catch on the loader, 2026-11-30). Not while B's reset is still running
+constexpr float LIFT_AFTER_BACK_IN = 8; // (4 before, 2026-11-30: lifting sooner shifts the weight up while the robot is still moving)
+// The back-up is straight back, along the robot's heading, GOAL5_STRAIGHT_BACK_IN, and nothing else; then one turn to
+// face the goal and the move there ending facing 270 (liftDrive's moveToPose) takes care of the way across to goal 2's
+// line (2026-11-30). (Tried the same day and taken out: a 5 in straight part run on without stopping into a backward
+// diagonal onto goal 2's line, x GOAL5_X + GOAL5_TURN_AT_IN: a backward drive to a point turns the robot as it goes,
+// 55-116 deg, so there were two turns, and it scrubbed the wheels)
+// 15 (2026-11-30): pin 8, grabbed 17.5 in deep in the loader, backed out only BACK4_IN (11) and its turn toward goal 2
+// stuck after 64 deg near the loader (11 and 12 tried)
+constexpr float GOAL5_STRAIGHT_BACK_IN = 15;
+constexpr int GOAL5_STRAIGHT_BACK_TIMEOUT_MS = 1300;
+void backOntoGoal5Line(bool stopIntake = true, double liftDeg = -1) {
+    const lemlib::Pose from = chassis.getPose();
+    bool lifted = liftDeg < 0;
+    driveBack(GOAL5_STRAIGHT_BACK_IN, GOAL5_STRAIGHT_BACK_TIMEOUT_MS, [&] {
+        if (!lifted && !macros::isRunning(macros::Macro::ResetAll)) {
+            cascade.move_absolute(liftDeg, subsystems::rpm(LIFT_PERCENT));
+            xMotors.brake(); // and the intake stops as the lift starts up (pin 5, 2026-11-30)
+            lifted = true;
+        }
+    }, lifted ? 0 : LIFT_AFTER_BACK_IN);
+    if (stopIntake) xMotors.brake();
+    const float hBack = chassis.getPose().theta;
+    // then the turn the way pins 3 and 4 turn to their goal: LemLib's turnToPoint at the goal's point, the short way,
+    // waited for (2026-11-30). (Before, the same day: forced counter-clockwise, ended within GOAL5_TURN_EXIT_DEG, then
+    // an exact turn.) The short way is clockwise here (about 150), so the turn back toward the loader after the goal
+    // goes counter-clockwise (wallPinCycle): each cycle still nets about 0 turning and the odometry's sideways error
+    // per turn cancels
+    // (2026-11-30) turn to face a point on goal 2's line GOAL5_STAGE_IN short of the goal, drive forwards to it, turn
+    // to face the goal (270) there, and the move in (liftDrive) finishes from there, already on the line and square.
+    // (Turning to face the goal and one move all the way there, ending facing 270, was used before the same day: it
+    // crossed about 11 in sideways and arrived 6-8 deg twisted)
+    const lemlib::Pose stage(GOAL5_X + GOAL5_STAGE_IN, GOAL5_Y);
+    // faster (2026-11-30): each turn ends once within GOAL5_FAST_TURN_EXIT_DEG instead of waiting for LemLib to settle
+    // (200-500 ms each), and the drive to the spot ends GOAL5_STAGE_EXIT_IN from it; the drive after each corrects the rest
+    auto turnToFast = [](float tx, float ty) {
+        chassis.turnToPoint(tx, ty, PIN5_GOAL_TURN_TIMEOUT_MS);
+        auto off = [tx, ty] {
+            const lemlib::Pose p = chassis.getPose();
+            return std::fabs(lemlib::angleError(lemlib::radToDeg(std::atan2(tx - p.x, ty - p.y)), p.theta, false));
+        };
+        while (chassis.isInMotion() && off() > GOAL5_FAST_TURN_EXIT_DEG && !stopAsked()) pros::delay(10);
+        chassis.cancelMotion();
+        chassis.waitUntilDone();
     };
-    while (chassis.isInMotion() && off() > GOAL5_TURN_EXIT_DEG && !stopAsked()) pros::delay(10);
+    turnToFast(stage.x, stage.y);
+    const float hTurn1 = chassis.getPose().theta;
+    chassis.moveToPoint(stage.x, stage.y, GOAL5_STAGE_TIMEOUT_MS, {.forwards = true});
+    while (chassis.isInMotion() && chassis.getPose().distance(stage) > GOAL5_STAGE_EXIT_IN && !stopAsked())
+        pros::delay(10);
     chassis.cancelMotion();
     chassis.waitUntilDone();
+    // then turn to face the goal's point itself (not an exact 270), and the move in (liftDrive) goes straight there
+    turnToFast(GOAL5_X, GOAL5_Y);
+    std::printf("[auton t=%.1fs] back to goal 2: heading %.0f at the start, %.0f after backing straight, %.0f after the "
+                "turn (turned %+.0f), at (%.1f, %.1f) %.0f after the drive and the turn to the goal\n", runS(), from.theta,
+                hBack, hTurn1, hTurn1 - hBack, chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+}
+
+// L1's grab driving straight ahead without the odometry (pins 6-8, 2026-11-30): claw open, motors 14/16 intaking,
+// both sides at STRAIGHT_IN_POWER, held on `heading` (90: straight at the pin) by the inertial sensor alone
+// (STRAIGHT_IN_KP per degree off; holding the heading the curve left it on drove pins 7 and 8 in at 84.5 and 80.7,
+// pointing left, and they missed), until the claw sensor sees the pin (CLAW_CATCH_MM, from PIN3_CATCH_AFTER_MS after the claw opens): the
+// claw closes and the drive stops. Gives up after STRAIGHT_IN_MAX_MS. @return millis() when the claw closed
+constexpr int STRAIGHT_IN_POWER = 60;      // out of 127
+constexpr float STRAIGHT_IN_KP = 3;        // power per degree off the heading it started on
+constexpr int STRAIGHT_IN_MAX_MS = 1500;
+// and after at most this far (2026-11-30): it went 20-23 in once, pushing at the match loader, and the odometry
+// drifted. 14 was too short: each pin taken leaves the next deeper in the loader, and pins 7 and 8 (caught at 16-18 in
+// before) stopped at 14 short of them
+constexpr float STRAIGHT_IN_MAX_IN = 19;
+std::uint32_t straightInGrab(const char* what, float heading) {
+    while (macros::isRunning(macros::Macro::PlaceRelease)) pros::delay(10);
+    subsystems::setClaw(true);
+    xMotors.move_velocity(subsystems::rpm(100));
+    const std::uint32_t start = pros::millis();
+    const lemlib::Pose from = chassis.getPose();
+    bool caught = false;
+    std::int32_t mm = 0;
+    while (!stopAsked() && pros::millis() - start < STRAIGHT_IN_MAX_MS &&
+           chassis.getPose().distance(from) < STRAIGHT_IN_MAX_IN) {
+        mm = clawSensor.get_distance();
+        if (pros::millis() - start >= PIN3_CATCH_AFTER_MS && mm > 0 && mm <= subsystems::CLAW_CATCH_MM) {
+            caught = true;
+            break;
+        }
+        const float off = lemlib::angleError(heading, chassis.getPose().theta, false); // + = turn clockwise
+        const int turn = static_cast<int>(std::clamp(off * STRAIGHT_IN_KP, -30.0f, 30.0f));
+        leftMotors.move(STRAIGHT_IN_POWER + turn);
+        rightMotors.move(STRAIGHT_IN_POWER - turn);
+        pros::delay(10);
+    }
+    subsystems::setClaw(false);
+    leftMotors.brake(); // HOLD
+    rightMotors.brake();
+    std::printf("[auton t=%.1fs] %s: straight in %.1f in held on %.1f (started at %.1f, ended at %.1f), %s, sensor "
+                "%d mm\n", runS(), what, chassis.getPose().distance(from), heading,
+                std::remainder(from.theta, 360.0f), std::remainder(chassis.getPose().theta, 360.0f), caught ? "caught the pin" : "timed out, closed anyway",
+                static_cast<int>(mm));
+    return pros::millis();
 }
 
 // From just after scoring at the fifth goal: back to the third-pin spot, grab a pin there, and back to the fifth goal to
@@ -1222,14 +1526,17 @@ void backOntoGoal5Line() {
 // liftAfterDeg >= 0: once the scoring motion has completely finished, lift back up to this (B's reset still comes
 // after, on the next back-up)
 // grabOnly: stop once the pin is grabbed (2026-11-30, pin 7 while the rest is tested)
+// cycle: 0 for pin 6, 1 for pin 7, 2 for pin 8: the pin's line is moved PIN68_Y_PER_CYCLE to the robot's left per cycle
 void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = macros::NO_PLACE_FLOOR,
-                  bool grabOnly = false) {
+                  bool grabOnly = false, int cycle = 0, float slowWithinIn = 0, float slowSpeed = 127) {
     // back off the goal (B once clear), face the pin, grab it
     while (macros::isBusy()) pros::delay(10); // the score's outtake is over first: B would cancel it
     // (2026-11-30: backing 12 in and 6 in away from the pins' wall in one drive was tried and taken out: it was
     // the curved drive to the pin that ran into the wall, not the turn)
+    // the short path (2026-11-30; the long way, a straight back-up + turn to 90 + one curve with a swing about 60 deg
+    // left, was put back for a run the same day and taken out again: too long)
     // backwards PIN6_BACK_IN and PIN6_BACK_TOWARD_LINE_IN toward the pin's line in one drive, B's reset once
-    // RESET_AFTER_BACK_IN clear of the goal (straight back before, 2026-11-30)
+    // RESET_AFTER_BACK_IN clear of the goal
     {
         const lemlib::Pose from = chassis.getPose();
         const lemlib::Pose to(from.x + PIN6_BACK_IN, from.y + PIN6_BACK_TOWARD_LINE_IN);
@@ -1246,30 +1553,38 @@ void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = m
         chassis.cancelMotion();
         chassis.waitUntilDone();
     }
-    // turn round on the spot to face 90, then the grab's pose drive to the pin. (Dead straight ahead to level with the
-    // pin, straightAheadTo, was tried 2026-11-29 and taken out: the fifth goal's scores went wrong with it.) (Tried first, all slower or worse:
-    // a point 12 in short of the pin, in line with it, reached by turn + straight drive + turn to 90; by one pose
-    // drive from facing 270, which drove into the wall turning round; by a turn + pose drive, 2026-11-25)
-    // turn round to face 90, then ONE curved drive (moveToPose, ending facing 90) to the pin, aimed
-    // PIN58_SEARCH_PAST_IN past it, the claw closing when the sensor sees the pin. The drive's lead is PIN6_LEAD: LemLib
-    // steers at a point lead x distance behind the target along 90, and at its default 0.6 that point was far up to
-    // the left, so the robot turned about 60 left before coming back right. At PIN6_LEAD it goes almost forwards, a
-    // small left onto the pin's line (about 25-30 deg: the robot is about 13 in below it) then a small right
-    // (2026-11-30). (Tried the same day: turning to face that steering point first instead of 90; a turn to 90 + a
-    // curve to a point 6-10 in short of the pin + straight; a straight drive to that point + a turn to 90 + straight)
-    chassis.turnToHeading(PIN3_THETA, PIN6_TURN_TIMEOUT_MS);
+    // turn to 90, then a curve (lead PIN6_LEAD) toward the pin, handed over to a straight drive to the pin's own point
+    // once within PIN6_STRAIGHT_LAST_IN of it in x
+    // counter-clockwise always (2026-11-30): it is about 180, so either way could win by a degree; the turn to goal 2
+    // goes clockwise (backOntoGoal5Line, the short way), and the two must go opposite ways so each cycle's turning
+    // cancels
+    chassis.turnToHeading(PIN3_THETA, PIN6_TURN_TIMEOUT_MS, {.direction = lemlib::AngularDirection::CCW_COUNTERCLOCKWISE});
     chassis.waitUntilDone();
-    const lemlib::Pose pin6 = pastPoint(PIN6_X, PIN6_Y, PIN3_THETA, PIN58_SEARCH_PAST_IN);
-    const std::uint32_t closedAt = grabPin(pin6.x, pin6.y, PIN3_THETA, POSE_EXIT_WITHIN_IN, PIN3_CATCH_AFTER_MS, true,
-                                           TO_PIN6_TIMEOUT_MS, 0, PIN6_LEAD);
+    const lemlib::Pose pin6 = pastPoint(PIN6_X, PIN6_Y + cycle * PIN68_Y_PER_CYCLE, PIN3_THETA, PIN58_SEARCH_PAST_IN);
+    chassis.moveToPose(pin6.x, pin6.y, PIN3_THETA, TO_PIN6_TIMEOUT_MS, {.forwards = true, .lead = PIN6_LEAD});
+    while (chassis.isInMotion() && chassis.getPose().x < PIN6_X - PIN6_STRAIGHT_LAST_IN && !stopAsked())
+        pros::delay(10);
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST); // run on into the next drive instead of braking hard
+    chassis.cancelMotion();
+    chassis.waitUntilDone();
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+    // then straight on in along the heading the curve left it on, steered by the inertial sensor alone (no odometry
+    // point to aim at), L1's grab: claw open, intaking, closing when the sensor sees the pin (2026-11-30). A drive
+    // (moveToPoint) to the pin's point, from the odometry, was used before: the curve lined the robot up and that
+    // drive then steered it off the line again
+    const std::uint32_t closedAt = straightInGrab("pin 6-8", PIN3_THETA);
     // (anchorOnPin("pin 6-8") was here, 2026-11-29: taken out, goal 2's scores were more consistent without it)
     if (grabOnly) return;
 
     // and score it the way pin 5 was: back off still intaking, face the fifth goal, straight there lifting to the
     // first pin's score height (GOAL2_LIFT_DEG), score
-    backOntoGoal5Line(); // as pin 5 (2026-11-30)
-    liftDrive(scoreDeg, GOAL5_X, GOAL5_Y, GOAL5_THETA, TO_GOAL5_TIMEOUT_MS, closedAt, 127, LIFT_PERCENT,
-              GOAL5_EXIT_WITHIN_IN, floorDeg);
+    // as pin 5, and lifting the same way, once it has backed LIFT_AFTER_BACK_IN out of the loader (2026-11-30: it
+    // lifted only at the drive in to the goal, its last part since the drive near the goal was added, too late)
+    backOntoGoal5Line(true, scoreDeg);
+    liftDrive(scoreDeg, GOAL5_X, GOAL5_Y, GOAL5_DRIVE_THETA, TO_GOAL5_TIMEOUT_MS, closedAt, 127, LIFT_PERCENT,
+              GOAL5_EXIT_WITHIN_IN, floorDeg, GOAL5_SCORE_EARLY_IN, 0, GOAL5_PUSH_ON_IN,
+              GOAL5_LEAD, slowWithinIn, slowSpeed); // the score starts on the stall; no stall: on in, at most
+                                                     // GOAL5_PUSH_ON_IN
     finishScore();
     if (liftAfterDeg >= 0) {
         while (macros::isBusy()) pros::delay(10); // the scoring motion, outtake included, is over
@@ -1277,12 +1592,45 @@ void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = m
     }
 }
 
+// TEST (2026-11-30): true = james_67 starts at pin 4's goal point and runs from pin 5's back-up on (place the robot
+// there, as if it had just scored pin 4). false = the whole routine
+constexpr bool TEST_FROM_PIN4_GOAL = false;
+// 2026-11-30: true = james_67 stops right after pin 5's grab (and its wait); its score and pins 6-8 don't run
+constexpr bool STOP_AFTER_PIN5_GRAB = false; // (true: the "pin 5 try" path below instead, 2026-11-30)
+// and instead, after pin 5's grab, tries this way toward goal 2, then stops (2026-11-30)
+constexpr float PIN5_TRY_BACK_IN = 20;
+constexpr int PIN5_TRY_BACK_TIMEOUT_MS = 1500;
+constexpr float PIN5_TRY_THETA = 225;
+constexpr float PIN5_TRY_X = -30;
+constexpr float PIN5_TRY_Y = 45;
+constexpr int PIN5_TRY_TIMEOUT_MS = 2500;
+// set by pin5Test() (Tests tab, "PIN5 TEST"): james_67 starts at pin 4's goal as above and runs pins 5-8 (it ended
+// after pin 5's score until 2026-11-30)
+bool pin5OnlyTest = false;
+// where the test says the robot starts: pin 4's goal x, and the y where pin 4's score really ends, stalled against the
+// goal (25.7-27.5 in the logs), not its point (GOAL4_Y, 22): with 22 every fixed point afterwards was about 4 in off
+// (2026-11-30)
+constexpr float TEST_START_Y = 26;
+
 // Qual routine 2
 void james_67() {
     runStartMs = pros::millis();
     pinAnchorX = pinAnchorY = pinAnchorTheta = NAN; // set again by this run's first pin-3 catch (anchorOnPin)
     chassis.setPose(0, 0, 0);
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD); // driver control sets it back to COAST when it starts
+
+    // TEST (2026-11-30): start where pin 4's score should end, at its goal point facing 180, and run from pin 5's
+    // back-up on. Everything before it is skipped. TEST_FROM_PIN4_GOAL = false for the whole routine
+    const bool fromPin4 = TEST_FROM_PIN4_GOAL || pin5OnlyTest;
+    if (fromPin4) {
+        pros::delay(20);
+        chassis.setPose(GOAL4_X, TEST_START_Y, GOAL3_THETA); // twice: the odometry task can write over the first
+        pros::delay(20);
+        chassis.setPose(GOAL4_X, TEST_START_Y, GOAL3_THETA);
+        std::printf("[auton] TEST: starting where pin 4's score ends (%.1f, %.1f) facing %.0f\n", GOAL4_X, TEST_START_Y,
+                    GOAL3_THETA);
+    }
+    if (!fromPin4) { // (the whole routine up to pin 4's score; not indented, to keep the diff small)
 
     // toggleB one full turn. The colour toggle is paused meanwhile so it doesn't fight it. (Spinning until the
     // optical sensor saw our alliance colour, subsystems::spinToAllianceColour(), was tried and swapped for this;
@@ -1295,10 +1643,12 @@ void james_67() {
     chassis.moveToPose(GOAL_X, GOAL_Y, GOAL_THETA, TO_GOAL_TIMEOUT_MS, {.forwards = true});
     pros::delay(LIFT_DELAY_MS);
     cascade.move_absolute(TO_GOAL_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
-    scoreClassic = true; // this score the old way (2026-11-29)
+    // exactly R1's motion, no outtake after letting go (2026-11-30; the old way, classic, with the 0.3 s outtake waited
+    // for, was used from 2026-11-29)
+    scoreNoOuttake = true;
     waitPoseThenScore(GOAL_X, GOAL_Y, GOAL_THETA);
-    scoreClassic = false;
-    finishScore(true); // the first goal keeps the full 0.3 s outtake before driving away
+    scoreNoOuttake = false;
+    finishScore(true); // waits the 0.3 s after letting go (no outtake in it) before backing away (2026-11-30)
     // B's reset on the way back, once clear of the goal (RESET_AFTER_BACK_IN), before the first pin's grab. It
     // carries on during the grab (it doesn't use the claw); the lift to the second goal waits for it (liftDrive)
     driveBack(BACK_IN, BACK_TIMEOUT_MS, [] { macros::request(macros::Macro::ResetAll, true); }, RESET_AFTER_BACK_IN);
@@ -1312,7 +1662,8 @@ void james_67() {
     chassis.turnToPoint(GOAL2_X, GOAL2_Y, RETURN_TURN_TIMEOUT_MS);
     chassis.waitUntilDone();
     // second goal: GOAL2_LIFT_DEG (500 deg; was level 1 alliance height, 440)
-    scoreSoft = true; // the pin often bounced out of the cup here (2026-11-30)
+    scoreSoft = true; // the pin often bounced out of the cup here (2026-11-30; R1's motion with no outtake was tried
+    // the same day by mistake, meant for the preload)
     liftDrive(GOAL2_LIFT_DEG, GOAL2_X, GOAL2_Y, GOAL2_THETA, TO_GOAL2_TIMEOUT_MS, closedAt);
     scoreSoft = false;
     finishScore();
@@ -1341,14 +1692,18 @@ void james_67() {
     // third pin, scored at the third goal's point at level 3 alliance height (900 deg)
     // (2026-11-30: at pin 4's point, y 22, all the way there, the score starting when it gets there or stalls on the
     // way; it was at the third goal's point, starting SCORE_EARLY_IN out)
+    // (slower for the last PIN4_SLOW_WITHIN_IN, as pin 4, 2026-11-30)
     thirdPinCycle(subsystems::CASCADE_ALLIANCE[2], STACK_PLACE_FLOOR_DEG, PIN3_X, PIN3_Y, GOAL4_X, GOAL4_Y, 127, true,
-                  0);
+                  0, 0, 0, PIN4_SLOW_WITHIN_IN, PIN4_SLOW_SPEED);
 
     // the same again, at level 4 alliance height (1020 deg)
     // (all the way to the point before scoring, 2026-11-30)
     thirdPinCycle(subsystems::CASCADE_ALLIANCE[3] + PIN4_LIFT_EXTRA_DEG, STACK_PLACE_FLOOR_HIGH_DEG, PIN4_X, PIN4_Y,
                   GOAL4_X, GOAL4_Y,
-                  LEVEL4_MAX_SPEED, true, PIN4_SCORE_EARLY_IN, PIN4_STALL_WAIT_MS, PIN4_PUSH_ON_IN);
+                  LEVEL4_MAX_SPEED, true, PIN4_SCORE_EARLY_IN, PIN4_STALL_WAIT_MS, PIN4_PUSH_ON_IN,
+                  PIN4_SLOW_WITHIN_IN, PIN4_SLOW_SPEED);
+    } // (end of the part TEST_FROM_PIN4_GOAL skips)
+
     // after the fourth pin's score: wait for the scoring motion to end completely (its outtake too) before backing
     // away: leaving straight away sometimes knocked the stack over (2026-11-27; a further 0.3 s wait was tried)
     while (macros::isBusy()) pros::delay(10);
@@ -1362,26 +1717,100 @@ void james_67() {
     // L2's grab (claw closed, intaking all the way: grabPinL2) for this pin (2026-11-29; L1's was used before)
     // dead straight along 90 from where the back-up left it, as pins 3 and 4. (Steering onto the pin's line, y PIN5_Y,
     // ending facing 90, was tried 2026-11-30 and taken out; the back-up is shorter instead, PIN5_BACK3_IN)
-    const lemlib::Pose onLine5 = straightAheadTo(PIN5_X, PIN5_Y, PIN3_THETA);
-    const lemlib::Pose pin5 = pastPoint(onLine5.x, onLine5.y, PIN3_THETA, PIN58_SEARCH_PAST_IN);
-    // L2's grab (claw closed, intaking), then a PIN5_GOT_WAIT_MS wait, still intaking, before backing up (2026-11-30;
-    // L1's grab was tried the same day and taken out)
-    const std::uint32_t closed5At = grabPinL2(pin5.x, pin5.y);
+    // L2's grab (claw closed, intaking), driving in until the claw touches the loader and backing off from it
+    // (PIN5_CREEP_*), then a PIN5_GOT_WAIT_MS wait, still intaking, before backing up (2026-11-30; L1's grab was tried
+    // the same day and taken out)
+    const lemlib::Pose from5 = chassis.getPose();
+    while (macros::isRunning(macros::Macro::PlaceRelease)) pros::delay(10); // its outtake would stop the intake
+    subsystems::setClaw(false);
+    xMotors.move_velocity(subsystems::rpm(100));
+    lastCatch.valid = false;
+    // full speed to PIN5_CREEP_FROM_X, ending still moving at the creep power (no slowing down, no stop)
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST); // the ~10 ms between this drive's end and the creep: coast
+    chassis.moveToPoint(PIN5_CREEP_FROM_X, from5.y, TO_PIN_TIMEOUT_MS,
+                        {.forwards = true, .maxSpeed = PIN5_IN_MAX_SPEED,
+                         .minSpeed = static_cast<float>(PIN5_CREEP_POWER), .earlyExitRange = 1});
+    chassis.waitUntilDone();
+    // then straight on at the creep power until it touches the loader
+    const lemlib::Pose creepFrom = chassis.getPose();
+    leftMotors.move(PIN5_CREEP_POWER);
+    rightMotors.move(PIN5_CREEP_POWER);
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+    const std::uint32_t creepStart = pros::millis();
+    int slowMs = 0;
+    bool touched = false;
+    while (!stopAsked() && pros::millis() - creepStart < PIN5_CREEP_MAX_MS &&
+           chassis.getPose().distance(creepFrom) < PIN5_CREEP_MAX_IN) {
+        const bool slow = std::fabs(leftMotors.get_actual_velocity()) < PIN5_TOUCH_RPM &&
+                          std::fabs(rightMotors.get_actual_velocity()) < PIN5_TOUCH_RPM;
+        slowMs = slow ? slowMs + 10 : 0;
+        if (slowMs >= PIN5_TOUCH_MS) {
+            touched = true;
+            break;
+        }
+        pros::delay(10);
+    }
+    leftMotors.brake(); // HOLD
+    rightMotors.brake();
+    const float touchX = chassis.getPose().x;
+    // back off from the loader to the spot to intake from
+    if (touched && !stopAsked()) driveBack(PIN5_BACK_OFF_IN, PIN5_BACK_OFF_TIMEOUT_MS, nullptr, 0, 0.2);
+    const std::uint32_t closed5At = pros::millis();
+    std::printf("[auton t=%.1fs] pin 5: from x %.1f, creeping from x %.1f, %s at x %.1f, backed off to x %.1f, sensor "
+                "%d mm\n", runS(), from5.x, creepFrom.x, touched ? "touched the loader" : "never touched (gave up)",
+                touchX, chassis.getPose().x, static_cast<int>(clawSensor.get_distance()));
+    // (2026-11-30: a slow creep on in until the drive stalled, then 0.2 s more, was tried and taken out: pin 5 sits in
+    // the match loader, and the stall was the claw pushing the loader, not the pin going in. The drive stops when the
+    // sensor sees the pin in the claw, L2_GOT_PIN_MM; the stall check in it only stops it pushing if it is blocked)
     pros::delay(PIN5_GOT_WAIT_MS);
+    // the intake keeps going CLAW_INTAKE_AFTER_MS (2 s) after the grab, as the other grabs', liftDrive stopping it
+    // (2026-11-30: stopping it 0.5 s after the grab, then at the end of the back-up, were tried the same day)
     // corrected too (2026-11-29). L2's grab now only counts the pin at L2_GOT_PIN_MM, in the claw, so the sensor's
     // reading is a real distance. (At CLAW_CATCH_MM, 100, the closed claw itself read as a pin and the correction
     // moved x +7.7 in wrongly)
     anchorOnPin("pin 5");
+    // 2026-11-30: everything after pin 5's grab (its score and pins 6-8) is off for now, STOP_AFTER_PIN5_GRAB; the
+    // code below is unchanged and runs again when that is false
+    if (STOP_AFTER_PIN5_GRAB) {
+        // the new way to goal 2 being tried (2026-11-30): straight back PIN5_TRY_BACK_IN, turn to PIN5_TRY_THETA, then
+        // a move to (PIN5_TRY_X, PIN5_TRY_Y) ending facing PIN5_TRY_THETA, lifting to 400 on the way. No score
+        // the lift goes up to GOAL5_LIFT_DEG (400) once it has backed LIFT_AFTER_BACK_IN (8 in) out of the loader, and
+        // the intake stops then, as before (2026-11-30)
+        driveBack(PIN5_TRY_BACK_IN, PIN5_TRY_BACK_TIMEOUT_MS, [] {
+            while (macros::isRunning(macros::Macro::ResetAll)) pros::delay(10);
+            cascade.move_absolute(GOAL5_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
+            xMotors.brake();
+        }, LIFT_AFTER_BACK_IN);
+        const lemlib::Pose afterBack = chassis.getPose();
+        chassis.turnToHeading(PIN5_TRY_THETA, PIN5_GOAL_TURN_TIMEOUT_MS);
+        chassis.waitUntilDone();
+        const lemlib::Pose afterTurn = chassis.getPose();
+        chassis.moveToPose(PIN5_TRY_X, PIN5_TRY_Y, PIN5_TRY_THETA, PIN5_TRY_TIMEOUT_MS, {.forwards = true});
+        chassis.waitUntilDone();
+        const lemlib::Pose end = chassis.getPose();
+        std::printf("[auton t=%.1fs] pin 5 try: after backing (%.1f, %.1f) heading %.1f; after the turn heading %.1f; "
+                    "ended at (%.1f, %.1f) heading %.1f (aimed at (%.1f, %.1f) heading %.1f)\n", runS(), afterBack.x,
+                    afterBack.y, std::remainder(afterBack.theta, 360.0f), std::remainder(afterTurn.theta, 360.0f), end.x,
+                    end.y, std::remainder(end.theta, 360.0f), PIN5_TRY_X, PIN5_TRY_Y, PIN5_TRY_THETA);
+        return;
+    }
 
     // back off still intaking, then to the fifth goal lifting to 300 on the way, and score there. The claw stays
     // closed from the grab until the scoring motion opens it
-    // back off onto the goal's line and turn to face it (backOntoGoal5Line), so the drive there is a straight line
-    backOntoGoal5Line();
-    scoreClassic = true; // this score the old way (2026-11-29)
-    liftDrive(GOAL5_LIFT_DEG, GOAL5_X, GOAL5_Y, GOAL5_THETA, TO_GOAL5_TIMEOUT_MS, closed5At, 127, LIFT_PERCENT,
-              GOAL5_EXIT_WITHIN_IN);
-    scoreClassic = false;
-    finishScore();
+    // back off onto the goal's line and turn to face it (backOntoGoal5Line), so the drive there is a straight line;
+    // the intake runs on the normal CLAW_INTAKE_AFTER_MS after the grab (liftDrive stops it)
+    backOntoGoal5Line(false, GOAL5_LIFT_DEG); // lifting from the start of the back-up (2026-11-30)
+    // (no outtake after letting go, only the 0.3 s wait, was tried 2026-11-30 and taken out: it outtakes again)
+    // exactly R1's motion but no outtake after letting go (scoreNoOuttake, 2026-11-30), lifted to 400, starting only
+    // once the robot is all the way at the goal's point
+    // (or stalls against it): starting SCORE_EARLY_IN (4 in) out, the claw opening cut the drive off about 3.7 in short.
+    // (The preload's old way, classic, with the 0.3 s outtake waited for, was used from 2026-11-29 to 2026-11-30)
+    scoreNoOuttake = true;
+    liftDrive(GOAL5_LIFT_DEG, GOAL5_X, GOAL5_Y, GOAL5_DRIVE_THETA, TO_GOAL5_TIMEOUT_MS, closed5At, 127, LIFT_PERCENT,
+              GOAL5_EXIT_WITHIN_IN, macros::NO_PLACE_FLOOR, PIN5_SCORE_EARLY_IN, 0, GOAL5_PUSH_ON_IN,
+              GOAL5_LEAD);
+    scoreNoOuttake = false;
+    finishScore(true); // waits the 0.3 s after letting go (no outtake in it) before backing away (2026-11-30)
 
     // sixth pin, then a seventh and an eighth the same way (2026-11-27): each from the fifth goal back to the
     // third-pin spot, grab, and back to the fifth goal to score (wallPinCycle)
@@ -1393,9 +1822,23 @@ void james_67() {
     // the seventh, level 2 (700), letting go at STACK_PLACE_FLOOR_DEG at the lowest; the eighth, level 3 (900), at
     // STACK_PLACE_FLOOR_HIGH_DEG at the lowest
     wallPinCycle(subsystems::CASCADE_ALLIANCE[1], -1, STACK_PLACE_FLOOR_DEG);
-    wallPinCycle(subsystems::CASCADE_ALLIANCE[2], -1, STACK_PLACE_FLOOR_HIGH_DEG);
+    // (pin 8 slower for the last PIN4_SLOW_WITHIN_IN, as pin 4, 2026-11-30)
+    wallPinCycle(subsystems::CASCADE_ALLIANCE[2], -1, STACK_PLACE_FLOOR_HIGH_DEG, false, 0, PIN4_SLOW_WITHIN_IN,
+                 PIN4_SLOW_SPEED);
 
     // rest of the routine goes here
+}
+
+// Tests tab, "PIN5 TEST": pins 5-8 (grabs and scores), from where pin 4's score ends (TEST_START_Y). Place the robot
+// against pin 4's goal facing 180, as if it had just scored pin 4. Refuses under field control
+void pin5Test() {
+    if (pros::competition::is_connected()) {
+        std::printf("[auton] PIN5 TEST refused: field control is connected\n");
+        return;
+    }
+    pin5OnlyTest = true;
+    james_67();
+    pin5OnlyTest = false;
 }
 
 // Qual routine 3, "67james" on the selector (the default)

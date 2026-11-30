@@ -303,11 +303,14 @@ void placeRelease() {
             std::printf("[place] %s at %.0f (from %.0f) after %d ms: claw opened\n",
                         atFloor ? "reached the floor" : slowed ? "landed (slowed)" : "landed", pos, startPos, t);
             // ...and outtake with the claw's motors (14 and 16) for PLACE_OUTTAKE_MS
-            xMotors.move_velocity(-rpm(placeOuttakePct.load()));
+            // (0 percent: no outtake, just the same wait with the motors stopped, setPlaceOuttakePercent)
+            if (placeOuttakePct.load() > 0) xMotors.move_velocity(-rpm(placeOuttakePct.load()));
+            else xMotors.brake();
             for (int out = 0; out < PLACE_OUTTAKE_MS && !aborted(); out += 10) pros::delay(10);
+            std::printf("[place] lift at %.0f after the outtake (%s %.0f); outtake was %d%%, claw motors at %.0f rpm "
+                        "at its end\n", cascade.get_position(), classic ? "old way: braked at" : "held at",
+                        classic ? pos : pos + PLACE_HOLD_UP_DEG, placeOuttakePct.load(), xMotors.get_actual_velocity());
             xMotors.brake();
-            std::printf("[place] lift at %.0f after the outtake (%s %.0f)\n", cascade.get_position(),
-                        classic ? "old way: braked at" : "held at", classic ? pos : pos + PLACE_HOLD_UP_DEG);
             return;
         }
     }

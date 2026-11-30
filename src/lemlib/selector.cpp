@@ -391,6 +391,8 @@ void init(int default_auton, const char** qualAutons, const char** AIAutons, con
         // a Qual default shows as selected on the Qual tab (tabWatcher checks currentQualButton). Inverse of
         // qualBtnmAction's numbering, for its first four buttons (auton 1..4 = button 0..3)
         if (auton >= 1 && auton <= 4 && auton <= qualLength) currentQualButton = auton - 1;
+        // and a Tests tab default on the Tests tab (auton -1..-4 = button 0..3, AIBtnmAction's numbering)
+        if (auton <= -1 && auton >= -4 && -auton <= AILength) currentAIButton = -auton - 1;
 
         // Declaring color theme
         lv_theme_t* th = lv_theme_default_init(

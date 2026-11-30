@@ -165,7 +165,9 @@ void initialize() {
     // So: about 61 in clear ahead of and beside the start (3 tiles past the robot's own tile leaves room), and
     // about 13 in behind and on the other side (1 tile).
     // IMU TEST, the inertial sensor test (src/imutest.cpp): nothing drives
-    static const char* AIBtnmMap[] = {"UMB CW", "UMB CCW", "IMU TEST", nullptr};
+    // PIN5 TEST (-4): james_67's pin 5 grab and score only, from where pin 4's score ends (2026-11-30). The 4th
+    // button, so -4 under the selector's numbering (no "\n" row break: the i > 3 rule there is then still right)
+    static const char* AIBtnmMap[] = {"UMB CW", "UMB CCW", "IMU TEST", "PIN5 TEST", nullptr};
     static const char* AIBtnmDesc[] = {
         "Odometry test, clockwise 2 tile square. Robot centred on a tile, lift down. Keep clear: 3 tiles "
         "ahead, 3 RIGHT, 1 behind, 1 left. Hold A, press B. A stick stops it",
@@ -173,13 +175,16 @@ void initialize() {
         "3 tiles ahead, 3 LEFT, 1 behind, 1 right. Hold A, press B. A stick stops it",
         "Inertial sensor test, 2.5 min, nothing drives. Robot on the floor. Hold A, press B, then do what "
         "the controller says. A stick stops it",
+        "Pins 5-8 only. Robot against pin 4's goal facing 180, as just after scoring pin 4, lift down, nothing "
+        "held. Hold A, press B",
         nullptr};
 
     // Every tab needs at least one button (LVGL crashes on an empty map): Skills has none yet
     static const char* skillsBtnmMap[] = {"NONE", nullptr};
     static const char* skillsBtnmDesc[] = {"No routines yet", nullptr};
 
-    constexpr int DEFAULT_AUTON = 2; // james_67 (Qual tab, second button; 67james is 3); 999 = none
+    // 2 = james_67 (Qual tab, second button; 67james is 3); -4 = PIN5 TEST, pins 5-8; 999 = none
+    constexpr int DEFAULT_AUTON = 2;
     lemlib::selector::init(DEFAULT_AUTON, qualBtnmMap, AIBtnmMap, skillsBtnmMap, qualBtnmDesc, AIBtnmDesc, skillsBtnmDesc); // declaring default auton
     pidtuner::init(lemlib::selector::tabview); // PID tuning tab, added after the selector's tabs
 }
@@ -236,6 +241,7 @@ void runAuton(int routine) {
             imuTest();
             imuwatch::pause(false);
             break;
+        case -4: pin5Test(); break; // "PIN5 TEST": pin 5's grab and score only
         // nothing selected (999) or a placeholder: do nothing
         default: std::printf("[auton] no routine selected (%d)\n", routine); break;
     }
