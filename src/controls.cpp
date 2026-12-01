@@ -243,6 +243,9 @@ void cascadeControls(bool dpadFree) {
 
 // R1's lift-down speed when driving, percent (the autons use 100)
 constexpr int R1_PLACE_DOWN_PCT = 80;
+// B in driver control: after finding the bottom, the lift goes this far above CASCADE_LOAD (90), driver only; the
+// autons' B reset still goes to CASCADE_LOAD (2026-12-01; 50, 100, then 140 first: not high enough). 160: up to 250
+constexpr double B_LIFT_EXTRA_DEG = 160;
 // R1's outtake after letting go, percent: 0 = none, only the 0.3 s wait (2026-11-30, to try in driver control whether
 // the outtake does anything; 100 before)
 constexpr int R1_PLACE_OUTTAKE_PCT = 0;
@@ -271,7 +274,11 @@ void macroControls(bool dpadFree) {
     else if (X.now) xMotors.move_velocity(-rpm(100));
     else if (L2.released() || X.released()) xMotors.brake();
     // resets win over whatever is running: they are the "get me out of this" buttons
-    if (B.pressed() && !A.now) macros::request(macros::Macro::ResetAll, true); // A+B is the test run
+    // (B in driver control leaves the lift B_LIFT_EXTRA_DEG above the auton's loading height, 2026-12-01)
+    if (B.pressed() && !A.now) { // A+B is the test run
+        macros::setResetLiftDeg(subsystems::CASCADE_LOAD + B_LIFT_EXTRA_DEG);
+        macros::request(macros::Macro::ResetAll, true);
+    }
 }
 
 // A held 1 s swaps R2's cascade heights (alliance goal <-> neutral goal) and rumbles once.

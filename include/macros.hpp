@@ -90,6 +90,12 @@ void setPlaceOuttakePercent(int percent); // 0 = no outtake, just the 0.3 s wait
  * normally; the autons set 0 for scores that leave as soon as the claw opens (2026-11-30)
  */
 void setPlaceAfterMs(int ms);
+/**
+ * @brief The next B reset (ResetAll) only: after homing, take the lift up to `deg` instead of CASCADE_LOAD; the one
+ * after goes to CASCADE_LOAD again. Driver control's B sets it before each press; the autons never do (2026-12-01).
+ * A negative `deg` clears it
+ */
+void setResetLiftDeg(double deg);
 /** @brief Swap R2's heights between neutral and alliance goal (A held 1 s). @return true = neutral now */
 bool toggleNeutralHeights();
 /** @brief Next LEFT press goes back to cascade level 1 (RIGHT) */

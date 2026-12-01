@@ -33,6 +33,9 @@ std::atomic<bool> placeClassic{false};
 std::atomic<int> placeOuttakePct{100};
 // how long PlaceRelease outtakes (or, at 0 percent, waits) after letting go, ms (setPlaceAfterMs)
 std::atomic<int> placeAfterMs{300};
+// where B's reset leaves the lift after homing, for its next run only (setResetLiftDeg); NO_RESET_LIFT = CASCADE_LOAD
+constexpr double NO_RESET_LIFT = -1;
+std::atomic<double> resetLiftDeg{NO_RESET_LIFT};
 // Which heights R2's presets 1-3 use: true = CASCADE_NEUTRAL, false = CASCADE_ALLIANCE (boot)
 std::atomic<bool> neutralHeights{false};
 // Which LEFT press is next: 1 = cascade to level 1, 2 = level 2 (and every press after it).
@@ -177,8 +180,11 @@ bool homeCascade() {
             windowMs = 0;
         } else if ((windowMs += 10) >= HOME_STALL_MS) {
             cascade.tare_position_all(); // on the bottom stop: this is 0
-            cascade.move_absolute(CASCADE_LOAD, rpm(100)); // then up a little, to the loading height
-            std::printf("[home] lift on the bottom after %d ms (read %.0f there): zeroed, up to %.0f\n", t, pos, CASCADE_LOAD);
+            // then up a little, to the loading height (or, for a driver's B, setResetLiftDeg's height; once only)
+            const double setDeg = resetLiftDeg.exchange(NO_RESET_LIFT);
+            const double upTo = setDeg >= 0 ? setDeg : CASCADE_LOAD;
+            cascade.move_absolute(upTo, rpm(100));
+            std::printf("[home] lift on the bottom after %d ms (read %.0f there): zeroed, up to %.0f\n", t, pos, upTo);
             return true;
         }
     }
@@ -402,6 +408,7 @@ void setPlaceFloorDeg(double deg) { placeFloorDeg = deg; }
 void setPlaceClassic(bool classic) { placeClassic = classic; }
 void setPlaceOuttakePercent(int percent) { placeOuttakePct = percent; }
 void setPlaceAfterMs(int ms) { placeAfterMs = ms; }
+void setResetLiftDeg(double deg) { resetLiftDeg = deg; }
 
 bool toggleNeutralHeights() {
     const bool now = !neutralHeights.load(); // only the driver loop writes it

@@ -252,6 +252,7 @@ void runAuton(int routine) {
 
 void autonomous() {
     stopMechanisms();
+    macros::setResetLiftDeg(-1); // a driver's B cut short must not leave its higher lift for the auton's B resets
     lemlib::selector::autonStarted = true;
     runAuton(lemlib::selector::auton);
 }
