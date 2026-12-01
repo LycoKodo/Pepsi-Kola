@@ -146,3 +146,12 @@ for the pin 8 change. Not used.)
 Code changes on the robot laptop after the capture (2026-12-01): pin 8's slow zone out (above); the autons' lift
 heights for levels 1-3 up 50 to R2's 550, 750, 950 and pin 4 at 1100 (was 1050). The score heights changed, no
 points or turns.
+
+**Notes from the user (2026-12-01, after the capture):**
+- The field was set up the same way as for the 2026-11-30 runs, but it was a different field. Different conditions
+  (tiles, grip, how the loader and goals sit) could explain part of the ~10 in difference in x against those runs.
+- The turn pairing: after the routine was changed to turn one way to goal 2 and the other way back
+  (counter-clockwise to the loader, clockwise to the goal), goal 2's scores seemed to drift a lot less than before.
+  This is what the user saw on the robot on 2026-11-30, not a measurement; it is the opposite of what the
+  calculation in "The turn pairing" above predicts, so it is worth checking against a log with each arrangement.
+- The `[MARK]` return-to-start run (step 6) was not done: the user had no field or robot after the runs.
