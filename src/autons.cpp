@@ -306,7 +306,12 @@ constexpr float GOAL2_X = -7.3; // 2 in right (+x) of -9.3 (was -13.3, then 4 in
 constexpr float GOAL2_Y = 24.5; // 2 in to the robot's left (facing 90 deg: left is +y) of 22.5 (tried 23.5, 21.5, 22.5)
 constexpr float GOAL2_THETA = 90;
 constexpr int TO_GOAL2_TIMEOUT_MS = 2000; // was 3000
-constexpr double GOAL2_LIFT_DEG = subsystems::CASCADE_ALLIANCE[0]; // first pin's score: level 1 alliance, 500 (400 tried; 440 was level 1)
+// levels 1-3 alliance as the autons score them: R2's own heights again, 550, 750, 950 (2026-12-01: they were kept at
+// 500, 700, 900 for the autons for a few hours while R2's went up 50 for the driver, then the autons moved up too)
+constexpr double AUTON_LEVEL1_DEG = subsystems::CASCADE_ALLIANCE[0];
+constexpr double AUTON_LEVEL2_DEG = subsystems::CASCADE_ALLIANCE[1];
+constexpr double AUTON_LEVEL3_DEG = subsystems::CASCADE_ALLIANCE[2];
+constexpr double GOAL2_LIFT_DEG = AUTON_LEVEL1_DEG; // first pin's score: level 1 alliance, 550 (500 to 2026-12-01; 400 tried; 440 was level 1)
 
 // second pin: grab, the same way as the first
 // 6 in back (facing 47.5 deg) of -9.71, 47.13 (tried: -10, -12, -14 at 45.9; -12.53, 47.25; -11.06, 48.6; -9.71, 47.13;
@@ -321,7 +326,7 @@ constexpr float GOAL3_X = -11.5; // 2026-11-30 (was -10, 5 in left of -15; robot
 constexpr float GOAL3_Y = 26; // (facing 180: forward is -y). Tried 24, 22, 20, 28.9, 23.9, 20.9, 17.9
 constexpr float GOAL3_THETA = 180;
 constexpr int TO_GOAL3_TIMEOUT_MS = 2000; // was 3000
-constexpr double GOAL3_LIFT_DEG = subsystems::CASCADE_ALLIANCE[1]; // second pin's score: level 2 alliance, 700 (640 was level 2)
+constexpr double GOAL3_LIFT_DEG = AUTON_LEVEL2_DEG; // second pin's score: level 2 alliance, 750 (700 to 2026-12-01; 640 was level 2)
 
 // after the third goal: B's reset (lift to the bottom and re-zeroed, roller homed) while driving straight to the
 // third pin. (Backing up to -7, 46 facing 180 first was tried and taken out.) Before that drive, straight back
@@ -612,9 +617,9 @@ constexpr float ALL_THE_WAY_EARLY_IN = SCORE_EARLY_IN;
 // pin 4's score only: no lowering SCORE_EARLY_IN out, the score starts when the drive ends or the robot stops
 // against the goal (2026-11-30)
 constexpr float PIN4_SCORE_EARLY_IN = 0;
-// pin 4's score: the lift goes this much higher than level 4 alliance height (CASCADE_ALLIANCE[3], 1020), so 1050
-// (2026-11-30; 50 was tried)
-constexpr double PIN4_LIFT_EXTRA_DEG = 30;
+// pin 4's score: the lift goes this much higher than level 4 alliance height (CASCADE_ALLIANCE[3]): 0 since level 4
+// went to 1100 (2026-12-01), pin 4 scoring at 1100 as R2's fourth press does. (30 above 1020, so 1050, before; 50 tried)
+constexpr double PIN4_LIFT_EXTRA_DEG = 0;
 // pin 4's score: once the robot stalls against the goal it keeps pushing this long before the score starts
 // (2026-11-30)
 constexpr int PIN4_STALL_WAIT_MS = 300;
@@ -1862,7 +1867,7 @@ void james_67() {
     // (2026-11-30: at pin 4's point, y 22, all the way there, the score starting when it gets there or stalls on the
     // way; it was at the third goal's point, starting SCORE_EARLY_IN out)
     // (slower for the last PIN4_SLOW_WITHIN_IN, as pin 4, 2026-11-30)
-    thirdPinCycle(subsystems::CASCADE_ALLIANCE[2], STACK_PLACE_FLOOR_DEG, PIN3_X, PIN3_Y, GOAL4_X, GOAL4_Y, 127, true,
+    thirdPinCycle(AUTON_LEVEL3_DEG, STACK_PLACE_FLOOR_DEG, PIN3_X, PIN3_Y, GOAL4_X, GOAL4_Y, 127, true,
                   0, 0, 0, PIN4_SLOW_WITHIN_IN, PIN4_SLOW_SPEED);
 
     // the same again, at level 4 alliance height (1020 deg)
@@ -1990,10 +1995,12 @@ void james_67() {
     scoreSoft = false;
     // the seventh, level 2 (700), letting go at STACK_PLACE_FLOOR_DEG at the lowest; the eighth, level 3 (900), at
     // STACK_PLACE_FLOOR_HIGH_DEG at the lowest
-    wallPinCycle(subsystems::CASCADE_ALLIANCE[1], -1, STACK_PLACE_FLOOR_DEG);
-    // (pin 8 slower for the last PIN4_SLOW_WITHIN_IN, as pin 4, 2026-11-30)
-    wallPinCycle(subsystems::CASCADE_ALLIANCE[2], -1, STACK_PLACE_FLOOR_HIGH_DEG, false, 0, PIN4_SLOW_WITHIN_IN,
-                 PIN4_SLOW_SPEED, GOAL5_STRAIGHT_BACK_IN); // pin 8, deepest in the loader: backs out the full 15 in
+    wallPinCycle(AUTON_LEVEL2_DEG, -1, STACK_PLACE_FLOOR_DEG);
+    // (pin 8 slower for the last PIN4_SLOW_WITHIN_IN, as pin 4, 2026-11-30, taken out 2026-12-01: the drive in now as
+    // pins 5-7's. The slow zone's wait doesn't watch for a stall, and with the pose drifted pin 8 reached the goal
+    // while the odometry still read 16.7 in out: it pushed against the goal for the drive's whole 2.5 s, two runs)
+    wallPinCycle(AUTON_LEVEL3_DEG, -1, STACK_PLACE_FLOOR_HIGH_DEG, false, 0, 0, 127,
+                 GOAL5_STRAIGHT_BACK_IN); // pin 8, deepest in the loader: backs out the full 15 in
     // a ninth pin, grabbed and held, not scored (2026-11-30): the same way back to the loader and the same grab. It is
     // the deepest yet, so its straight drive in may go PIN9_GRAB_MAX_IN
     wallPinCycle(0, -1, macros::NO_PLACE_FLOOR, true, 0, 0, 127, GOAL5_STRAIGHT_BACK_IN, PIN9_GRAB_MAX_IN);
@@ -2268,14 +2275,14 @@ void james67b() {
     }
     if (stopAsked()) return;
     // the lift starts up now, during the turn, instead of at the start of the drive to the goal
-    cascade.move_absolute(subsystems::CASCADE_ALLIANCE[0], subsystems::rpm(LIFT_PERCENT));
+    cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
     {
         const lemlib::Pose at = chassis.getPose();
         settleTurn("to the goal", lemlib::radToDeg(std::atan2(J67_SCORE2_X - at.x, J67_SCORE2_Y - at.y)),
                    J67_TURN1_TIMEOUT_MS);
     }
     if (stopAsked()) return;
-    liftDrive(subsystems::CASCADE_ALLIANCE[0], J67_SCORE2_X, J67_SCORE2_Y, J67_GOAL1_THETA, TO_J67_GOAL1_TIMEOUT_MS,
+    liftDrive(AUTON_LEVEL1_DEG, J67_SCORE2_X, J67_SCORE2_Y, J67_GOAL1_THETA, TO_J67_GOAL1_TIMEOUT_MS,
               closedAt);
     finishScore();
 

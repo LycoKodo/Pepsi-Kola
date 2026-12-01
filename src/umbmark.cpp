@@ -72,7 +72,7 @@ constexpr int UMB_HALT_MS = 1000;
 constexpr int UMB_RELEASE_WAIT_MS = 3000;
 // The lift must be low. Driver control lowers the drive's top speed once the lift is above level 3 (controls.cpp's
 // anti-tip); this test drives at 70 and brakes hard at the end of every move, so it does not start above that
-constexpr double UMB_LIFT_MAX_DEG = subsystems::CASCADE_ALLIANCE[2]; // 900: where anti-tip starts
+constexpr double UMB_LIFT_MAX_DEG = 900; // where anti-tip starts (was CASCADE_ALLIANCE[2], now 950 for the driver)
 // LemLib's odometry task can overwrite a setPose that lands in the middle of its update: it writes back the
 // heading it worked out from the old pose. So the routine sets the pose twice, this far apart (two updates)
 constexpr int UMB_SETPOSE_GAP_MS = 20;

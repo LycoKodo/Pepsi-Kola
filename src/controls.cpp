@@ -53,7 +53,7 @@ Button* const ALL[] = {&L1, &L2, &R1, &R2, &A, &B, &X, &Y, &UP, &DOWN, &LEFT, &R
 // Anti-tip: the higher the lift, the lower the drive's top speed. Full speed up to
 // ANTI_TIP_FROM_DEG (R2's level 3), then evenly down to ANTI_TIP_MIN_SCALE at ANTI_TIP_TO_DEG
 // (level 5) and above. It scales the sticks, so steering and slow driving feel the same
-constexpr double ANTI_TIP_FROM_DEG = CASCADE_ALLIANCE[2]; // 900: level 3
+constexpr double ANTI_TIP_FROM_DEG = 900; // level 3's old height (R2's went to 950, 2026-12-01; this stays at 900)
 constexpr double ANTI_TIP_TO_DEG = CASCADE_ALLIANCE[4];   // 1200: level 5
 constexpr double ANTI_TIP_MIN_SCALE = 0.5;                // top speed with the lift that high or higher
 

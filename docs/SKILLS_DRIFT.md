@@ -140,3 +140,9 @@ field (loader, goal 2) was set up in the same place as on 2026-11-30, or whether
 
 **Run 4** (17:30): failed part way, the drive motors overheated; the terminal also froze during it (restarted
 17:31:45), so the log has only part of it. Not used. The return-to-start `[MARK]` run (step 6) is still to do.
+(Also in the log, lines 963-1024: a run started about 17:21 that ended 7.7 s in when the program was re-uploaded
+for the pin 8 change. Not used.)
+
+Code changes on the robot laptop after the capture (2026-12-01): pin 8's slow zone out (above); the autons' lift
+heights for levels 1-3 up 50 to R2's 550, 750, 950 and pin 4 at 1100 (was 1050). The score heights changed, no
+points or turns.
