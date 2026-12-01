@@ -1,0 +1,1946 @@
+^DTransferring V5 to download channel
+Established terminal connection
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  1 2026 17:03:34[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps 0.014 deg/s standing still, fine
+[optical] hue 18  saturation 0.81  proximity 241
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16588 bytes
+[optical] hue 14  saturation 0.72  proximity 242
+[optical] hue 14  saturation 0.72  proximity 241
+[optical] hue 14  saturation 0.72  proximity 241
+[optical] hue 14  saturation 0.72  proximity 240
+[optical] hue 14  saturation 0.72  proximity 241
+[optical] hue 14  saturation 0.72  proximity 242
+[optical] hue 14  saturation 0.72  proximity 243
+[optical] hue 14  saturation 0.72  proximity 242
+[optical] hue 14  saturation 0.72  proximity 242
+[optical] hue 14  saturation 0.72  proximity 241
+[optical] hue 14  saturation 0.72  proximity 238
+[test] running routine 2
+[auton] heading creep standing still before this run: -0.001 deg/s (good: under 0.02)
+[optical] hue 14  saturation 0.72  proximity 238
+[toggle] red alliance, sees red: stop
+[optical] hue 21  saturation 0.66  proximity 99
+[optical] hue 55  saturation 0.41  proximity 16
+[optical] hue 54  saturation 0.42  proximity 20
+[optical] hue 55  saturation 0.42  proximity 16
+[auton t=2.2s] scoring started 4.0 in from the goal
+[auton t=2.4s] to (-13.3, 20.6, 0): 1510 ms, LemLib ended it (its own exit or the timeout); ended 3.82 in off at (-12.9, 16.8), heading -1.7 deg off
+[place] landed (slowed) at -5 (from 299) after 410 ms: claw opened
+[optical] hue 54  saturation 0.42  proximity 17
+[place] lift at 34 after the outtake (held at 35); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 54  saturation 0.42  proximity 18
+[optical] hue 55  saturation 0.43  proximity 16
+[home] lift on the bottom after 380 ms (read -148 there): zeroed, up to 90
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 53  saturation 0.41  proximity 14
+[optical] hue 44  saturation 0.50  proximity 19
+[auton t=5.1s] pin (-33.9, 20.3): claw closed (caught on the way, sensor 57 mm, 2.5 in from the point; early catch 3.1 in out)
+[optical] hue 54  saturation 0.40  proximity 15
+[optical] hue 45  saturation 0.47  proximity 18
+[optical] hue 58  saturation 0.39  proximity 15
+[optical] hue 58  saturation 0.40  proximity 16
+[auton t=7.0s] scoring started 10.8 in from the goal: stalled at (-18.1, 23.8), 1270 ms in
+[optical] hue 56  saturation 0.39  proximity 17
+[optical] hue 56  saturation 0.39  proximity 15
+[auton t=7.8s] to (-7.3, 24.5, 90): 2010 ms, LemLib ended it (its own exit or the timeout); ended 10.99 in off at (-18.3, 23.9), heading -7.1 deg off
+[place] landed (slowed) at 96 (from 498) after 760 ms: claw opened
+[place] lift at 96 after the outtake (held at 136); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 56  saturation 0.39  proximity 13
+[home] lift on the bottom after 350 ms (read -0 there): zeroed, up to 90
+[optical] hue 58  saturation 0.40  proximity 17
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 46  saturation 0.44  proximity 13
+[optical] hue 41  saturation 0.47  proximity 18
+[auton t=9.8s] pin (-14.1, 44.5): claw closed (caught on the way, sensor 88 mm, 4.5 in from the point; early catch 5.2 in out)
+[optical] hue 48  saturation 0.40  proximity 17
+[optical] hue 45  saturation 0.45  proximity 13
+[optical] hue 58  saturation 0.41  proximity 18
+[optical] hue 59  saturation 0.40  proximity 15
+[auton t=11.7s] scoring started 4.0 in from the goal
+[optical] hue 59  saturation 0.40  proximity 16
+[place] landed (slowed) at 270 (from 698) after 530 ms: claw opened
+[place] lift at 270 after the outtake (held at 310); outtake was 0%, claw motors at -0 rpm at its end
+[auton t=12.3s] to (-11.5, 26.0, 180): 1720 ms, LemLib ended it (its own exit or the timeout); ended 0.51 in off at (-11.5, 26.5), heading -3.4 deg off
+[optical] hue 59  saturation 0.40  proximity 16
+[optical] hue 44  saturation 0.46  proximity 18
+[home] lift on the bottom after 530 ms (read 0 there): zeroed, up to 90
+[optical] hue 47  saturation 0.43  proximity 12
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 56  saturation 0.39  proximity 17
+[optical] hue 56  saturation 0.40  proximity 15
+[auton t=14.8s] pin 3/4: straight in 15.0 in held on 90.0 (started at 90.8, ended at 88.0), caught the pin, sensor 67 mm
+[optical] hue 55  saturation 0.42  proximity 17
+[optical] hue 57  saturation 0.39  proximity 16
+[optical] hue 48  saturation 0.42  proximity 15
+[optical] hue 43  saturation 0.47  proximity 17
+[optical] hue 59  saturation 0.40  proximity 15
+[auton t=17.3s] scoring started 3.1 in from the goal: stalled at (-10.7, 25.0), 370 ms in
+[optical] hue 59  saturation 0.40  proximity 15
+[place] landed (slowed) at 500 (from 901) after 500 ms: claw opened
+[place] lift at 500 after the outtake (held at 540); outtake was 0%, claw motors at -0 rpm at its end
+[auton t=17.8s] to (-11.5, 22.0, 180): 920 ms, LemLib ended it (its own exit or the timeout); ended 3.10 in off at (-10.7, 25.0), heading -6.2 deg off
+[optical] hue 59  saturation 0.40  proximity 17
+[optical] hue 41  saturation 0.45  proximity 16
+[optical] hue 45  saturation 0.45  proximity 15
+[home] lift on the bottom after 700 ms (read 3 there): zeroed, up to 90
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 54  saturation 0.49  proximity 16
+[optical] hue 53  saturation 0.47  proximity 17
+[auton t=20.3s] pin 3/4: straight in 14.5 in held on 90.0 (started at 90.9, ended at 89.0), caught the pin, sensor 94 mm
+[optical] hue 56  saturation 0.45  proximity 16
+[optical] hue 52  saturation 0.47  proximity 16
+[optical] hue 38  saturation 0.46  proximity 18
+[optical] hue 37  saturation 0.47  proximity 13
+[optical] hue 53  saturation 0.43  proximity 15
+[optical] hue 56  saturation 0.40  proximity 19
+[auton t=23.4s] scoring started 2.8 in from the goal: stalled at (-11.1, 24.8), 650 ms in
+[optical] hue 56  saturation 0.40  proximity 14
+[place] reached the floor at 500 (from 1103) after 690 ms: claw opened
+[place] lift at 500 after the outtake (held at 540); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 59  saturation 0.40  proximity 16
+[auton t=24.1s] to (-11.5, 22.0, 180): 1390 ms, LemLib ended it (its own exit or the timeout); ended 1.37 in off at (-10.6, 23.0), heading -2.5 deg off
+[optical] hue 58  saturation 0.41  proximity 17
+[optical] hue 38  saturation 0.45  proximity 16
+[home] lift on the bottom after 710 ms (read 1 there): zeroed, up to 90
+[optical] hue 55  saturation 0.41  proximity 14
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[auton t=26.1s] pin 5: exact turn to 90.0, heading 90.51 -> 90.54 after 80 ms
+[optical] hue 52  saturation 0.41  proximity 15
+[optical] hue 52  saturation 0.44  proximity 16
+[optical] hue 54  saturation 0.42  proximity 16
+[auton t=27.5s] pin 5: from x -9.2, creeping from x -0.9, touched the loader at x 4.6, backed off to x 3.9, sensor 79 mm
+[optical] hue 52  saturation 0.42  proximity 17
+[optical] hue 53  saturation 0.43  proximity 15
+[optical] hue 53  saturation 0.42  proximity 15
+[optical] hue 55  saturation 0.39  proximity 15
+[auton t=29.3s] back to goal 2: heading 87 at the start, 87 after backing straight, 194 after the turn (turned +107), at (-19.6, 45.7) 219 after the curve to the halfway spot
+[optical] hue 55  saturation 0.41  proximity 18
+[auton t=30.0s] stalled 10.6 in from the goal at (-24.4, 42.9), 630 ms in: pushing on
+[auton t=30.0s] to (-35.0, 42.5, 270): 660 ms, LemLib ended it (its own exit or the timeout); ended 10.64 in off at (-24.4, 43.0), heading -14.7 deg off
+[optical] hue 56  saturation 0.42  proximity 17
+[auton t=30.2s] scoring started after pushing on 0.2 in: stalled at (-24.5, 42.8)
+[place] landed (slowed) at 144 (from 399) after 350 ms: claw opened
+[optical] hue 55  saturation 0.42  proximity 18
+[place] lift at 186 after the outtake (held at 184); outtake was 0%, claw motors at 6 rpm at its end
+[optical] hue 55  saturation 0.41  proximity 16
+[optical] hue 56  saturation 0.41  proximity 17
+[home] lift on the bottom after 380 ms (read -8 there): zeroed, up to 90
+[optical] hue 53  saturation 0.39  proximity 17
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 56  saturation 0.43  proximity 15
+[optical] hue 53  saturation 0.43  proximity 16
+[auton t=33.2s] pin 6-8: straight in 16.9 in held on 90.0 (started at 90.8, ended at 89.4), caught the pin, sensor 68 mm
+[optical] hue 50  saturation 0.43  proximity 14
+[optical] hue 57  saturation 0.39  proximity 16
+[optical] hue 58  saturation 0.41  proximity 17
+[optical] hue 60  saturation 0.41  proximity 19
+[auton t=35.5s] back to goal 2: heading 89 at the start, 85 after backing straight, 228 after the turn (turned +143), at (-19.4, 43.9) 251 after the curve to the halfway spot
+[optical] hue 57  saturation 0.42  proximity 18
+[auton t=35.8s] stalled 12.5 in from the goal at (-22.5, 42.5), 380 ms in: pushing on
+[auton t=35.9s] to (-35.0, 42.5, 270): 410 ms, LemLib ended it (its own exit or the timeout); ended 12.55 in off at (-22.4, 42.5), heading -9.8 deg off
+[auton t=36.0s] scoring started after pushing on 0.2 in: stalled at (-22.5, 42.3)
+[optical] hue 56  saturation 0.42  proximity 20
+[optical] hue 55  saturation 0.41  proximity 18
+[place] landed (slowed) at 198 (from 499) after 590 ms: claw opened
+[place] lift at 198 after the outtake (held at 238); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 56  saturation 0.43  proximity 18
+[optical] hue 54  saturation 0.39  proximity 15
+[home] lift on the bottom after 480 ms (read -2 there): zeroed, up to 90
+[optical] hue 50  saturation 0.45  proximity 16
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 54  saturation 0.42  proximity 15
+[optical] hue 52  saturation 0.44  proximity 16
+[auton t=39.1s] pin 6-8: straight in 16.2 in held on 90.0 (started at 91.4, ended at 89.0), caught the pin, sensor 69 mm
+[optical] hue 47  saturation 0.50  proximity 16
+[optical] hue 57  saturation 0.39  proximity 14
+[optical] hue 59  saturation 0.41  proximity 22
+[optical] hue 59  saturation 0.41  proximity 20
+[auton t=41.2s] back to goal 2: heading 89 at the start, 95 after backing straight, 224 after the turn (turned +128), at (-19.0, 44.0) 247 after the curve to the halfway spot
+[auton t=41.5s] stalled 15.8 in from the goal at (-19.3, 44.1), 350 ms in: pushing on
+[auton t=41.6s] to (-35.0, 42.5, 270): 380 ms, LemLib ended it (its own exit or the timeout); ended 15.79 in off at (-19.3, 44.1), heading -23.2 deg off
+[optical] hue 59  saturation 0.40  proximity 19
+[auton t=41.7s] scoring started after pushing on 0.2 in: stalled at (-19.4, 43.9)
+[optical] hue 59  saturation 0.40  proximity 18
+[place] reached the floor at 299 (from 699) after 490 ms: claw opened
+[place] lift at 299 after the outtake (held at 339); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 59  saturation 0.41  proximity 21
+[optical] hue 59  saturation 0.41  proximity 20
+[home] lift on the bottom after 510 ms (read -2 there): zeroed, up to 90
+[optical] hue 55  saturation 0.38  proximity 15
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 55  saturation 0.42  proximity 18
+[optical] hue 50  saturation 0.45  proximity 16
+[auton t=44.7s] pin 6-8: straight in 17.0 in held on 90.0 (started at 91.0, ended at 89.7), caught the pin, sensor 88 mm
+[optical] hue 53  saturation 0.43  proximity 15
+[optical] hue 51  saturation 0.48  proximity 15
+[optical] hue 55  saturation 0.41  proximity 16
+[optical] hue 61  saturation 0.41  proximity 21
+[optical] hue 60  saturation 0.42  proximity 19
+[auton t=47.2s] back to goal 2: heading 90 at the start, 82 after backing straight, 218 after the turn (turned +136), at (-18.6, 43.6) 243 after the curve to the halfway spot
+[optical] hue 61  saturation 0.41  proximity 22
+[optical] hue 61  saturation 0.41  proximity 23
+[optical] hue 60  saturation 0.39  proximity 22
+[optical] hue 61  saturation 0.41  proximity 23
+[optical] hue 60  saturation 0.39  proximity 21
+[auton t=49.7s] to (-35.0, 42.5, 270): 10 ms, LemLib ended it (its own exit or the timeout); ended 16.72 in off at (-18.3, 44.0), heading -22.7 deg off
+[auton t=49.9s] scoring started after pushing on 0.2 in: stalled at (-18.4, 43.9)
+[optical] hue 60  saturation 0.40  proximity 20
+[place] reached the floor at 496 (from 901) after 490 ms: claw opened
+[place] lift at 496 after the outtake (held at 536); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 59  saturation 0.42  proximity 20
+[optical] hue 58  saturation 0.41  proximity 23
+[optical] hue 55  saturation 0.39  proximity 15
+[home] lift on the bottom after 690 ms (read 3 there): zeroed, up to 90
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 54  saturation 0.43  proximity 17
+[optical] hue 52  saturation 0.44  proximity 16
+[auton t=52.8s] pin 9: straight in 15.5 in held on 90.0 (started at 91.0, ended at 85.6), caught the pin, sensor 73 mm
+[optical] hue 53  saturation 0.43  proximity 17
+[optical] hue 50  saturation 0.43  proximity 15
+[optical] hue 53  saturation 0.46  proximity 17
+[optical] hue 49  saturation 0.46  proximity 16
+[optical] hue 55  saturation 0.47  proximity 17
+[auton t=55.5s] pin 9: backed 58.7 in to (-50.2, 45.2), heading 2.2
+[test] routine 2 done in 55.5s  (OVER the 15s autonomous period)
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 55  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 13
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 18
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 13
+[optical] hue 52  saturation 0.40  proximity 18
+[optical] hue 52  saturation 0.40  proximity 11
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 13
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 18
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 13
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 12
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 18
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 18
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 13
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 52  saturation 0.40  proximity 13
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 15
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 52  saturation 0.40  proximity 13
+[optical] hue 52  saturation 0.40  proximity 16
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 53  saturation 0.39  proximity 18
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 53  saturation 0.39  proximity 17
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 52  saturation 0.40  proximity 17
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 18
+[optical] hue 53  saturation 0.39  proximity 17
+[optical] hue 52  saturation 0.40  proximity 14
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 54  saturation 0.39  proximity 16
+[optical] hue 51  saturation 0.38  proximity 18
+[optical] hue 53  saturation 0.37  proximity 16
+[optical] hue 51  saturation 0.38  proximity 16
+[optical] hue 51  saturation 0.38  proximity 16
+[optical] hue 51  saturation 0.38  proximity 15
+[optical] hue 51  saturation 0.38  proximity 17
+[optical] hue 51  saturation 0.38  proximity 14
+[optical] hue 53  saturation 0.37  proximity 16
+[optical] hue 53  saturation 0.37  proximity 15
+[optical] hue 51  saturation 0.38  proximity 13
+[optical] hue 51  saturation 0.38  proximity 13
+[optical] hue 54  saturation 0.38  proximity 13
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 17
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 12
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 17
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 17
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 17
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 18
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 19
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 18
+[optical] hue 53  saturation 0.39  proximity 18
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 53  saturation 0.39  proximity 12
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 53  saturation 0.39  proximity 17
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 13
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 53  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 12
+[optical] hue 53  saturation 0.39  proximity 14
+[optical] hue 53  saturation 0.39  proximity 17
+[optical] hue 50  saturation 0.38  proximity 14
+[optical] hue 51  saturation 0.41  proximity 16
+[optical] hue 53  saturation 0.47  proximity 15
+[optical] hue 55  saturation 0.49  proximity 14
+[optical] hue 63  saturation 0.51  proximity 22
+[optical] hue 57  saturation 0.39  proximity 14
+[optical] hue 57  saturation 0.38  proximity 18
+[optical] hue 56  saturation 0.39  proximity 13
+[optical] hue 58  saturation 0.39  proximity 16
+[optical] hue 61  saturation 0.39  proximity 13
+[optical] hue 60  saturation 0.44  proximity 15
+[optical] hue 54  saturation 0.44  proximity 17
+[optical] hue 61  saturation 0.38  proximity 15
+[optical] hue 60  saturation 0.38  proximity 14
+[home] lift on the bottom after 640 ms (read -15 there): zeroed, up to 250
+[optical] hue 57  saturation 0.38  proximity 13
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 57  saturation 0.44  proximity 14
+[optical] hue 58  saturation 0.40  proximity 20
+[optical] hue 58  saturation 0.42  proximity 20
+[optical] hue 58  saturation 0.40  proximity 21
+[optical] hue 57  saturation 0.41  proximity 19
+ERROR - pros.serial.terminal.terminal:reader - Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55 - pros-cli version:3.5.6
+  File "pros/serial/devices/vex/vex_device.py", line 115, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 75, in _rx_packet
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6
+Exception in thread serial-rx-term:
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 878, in user_fifo_read
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 115, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 75, in _rx_packet
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 878, in user_fifo_read
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 115, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 75, in _rx_packet
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 878, in user_fifo_read
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 115, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 75, in _rx_packet
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/serial/terminal/terminal.py", line 221, in reader
+  File "pros/serial/devices/vex/v5_user_device.py", line 39, in read
+  File "pros/serial/ports/v5_wireless_port.py", line 29, in read
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 55, in retries_wrapper
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 878, in user_fifo_read
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 115, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 75, in _rx_packet
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 652, in ft_transfer_channel
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+TypeError: argument must be an int, or have a fileno() method.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 652, in ft_transfer_channel
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+TypeError: argument must be an int, or have a fileno() method.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 652, in ft_transfer_channel
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+TypeError: argument must be an int, or have a fileno() method.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "threading.py", line 1016, in _bootstrap_inner
+  File "sentry_sdk/integrations/threading.py", line 130, in run
+  File "sentry_sdk/integrations/threading.py", line 125, in _run_old_run_func
+  File "sentry_sdk/utils.py", line 1751, in reraise
+  File "sentry_sdk/integrations/threading.py", line 123, in _run_old_run_func
+  File "threading.py", line 953, in run
+  File "pros/serial/terminal/terminal.py", line 248, in reader
+  File "pros/serial/terminal/terminal.py", line 289, in stop
+  File "pros/serial/devices/generic_device.py", line 9, in destroy
+  File "pros/serial/ports/v5_wireless_port.py", line 18, in destroy
+  File "pros/serial/devices/vex/v5_device.py", line 214, in __exit__
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 55, in retries_wrapper
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 652, in ft_transfer_channel
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+TypeError: argument must be an int, or have a fileno() method.
+^DTransferring V5 to download channel
+^DTransferring V5 to download channel
+Established terminal connection
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 65203430202073617475726174696f6e20302e3437202070726f78696d6974792031380a - pros-cli version:3.5.6
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 12
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 18
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.46  proximity 17
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[claw] open (sensor reads 2562 mm now, closes at 100 mm)
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 17
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.46  proximity 12
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 17
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 19
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 17
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 12
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 18
+[optical] hue 40  saturation 0.46  proximity 11
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 17
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 17
+[optical] hue 40  saturation 0.46  proximity 12
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 18
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 12
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 42  saturation 0.47  proximity 16
+[optical] hue 42  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 42  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 18
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 18
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 12
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 12
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 12
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 12
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 18
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.47  proximity 12
+[optical] hue 40  saturation 0.47  proximity 19
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 17
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.46  proximity 12
+[optical] hue 40  saturation 0.47  proximity 16
+[optical] hue 40  saturation 0.47  proximity 17
+[optical] hue 40  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.47  proximity 14
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 40  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.46  proximity 16
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 41  saturation 0.45  proximity 17
+[optical] hue 42  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.46  proximity 14
+[optical] hue 42  saturation 0.47  proximity 15
+[optical] hue 42  saturation 0.47  proximity 15
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 19
+[optical] hue 42  saturation 0.48  proximity 14
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 42  saturation 0.48  proximity 14
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.47  proximity 14
+[optical] hue 41  saturation 0.48  proximity 16
+[optical] hue 41  saturation 0.48  proximity 17
+[optical] hue 41  saturation 0.48  proximity 14
+[optical] hue 41  saturation 0.48  proximity 13
+[optical] hue 41  saturation 0.48  proximity 14
+[optical] hue 41  saturation 0.48  proximity 13
+[optical] hue 42  saturation 0.47  proximity 14
+[optical] hue 42  saturation 0.48  proximity 13
+[optical] hue 42  saturation 0.48  proximity 14
+[optical] hue 42  saturation 0.48  proximity 13
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 42  saturation 0.48  proximity 13
+[optical] hue 42  saturation 0.48  proximity 18
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 17
+[optical] hue 42  saturation 0.48  proximity 13
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 17
+[optical] hue 42  saturation 0.48  proximity 14
+[optical] hue 42  saturation 0.48  proximity 12
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 12
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 13
+[optical] hue 42  saturation 0.48  proximity 17
+[optical] hue 42  saturation 0.48  proximity 13
+[optical] hue 42  saturation 0.48  proximity 17
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 42  saturation 0.48  proximity 14
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 13
+[optical] hue 42  saturation 0.48  proximity 18
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 42  saturation 0.48  proximity 12
+[optical] hue 42  saturation 0.48  proximity 14
+[optical] hue 42  saturation 0.48  proximity 19
+[optical] hue 42  saturation 0.48  proximity 14
+[optical] hue 42  saturation 0.48  proximity 14
+[optical] hue 42  saturation 0.47  proximity 13
+[optical] hue 42  saturation 0.47  proximity 13
+[optical] hue 40  saturation 0.47  proximity 15
+[optical] hue 41  saturation 0.50  proximity 17
+[optical] hue 42  saturation 0.48  proximity 16
+[optical] hue 44  saturation 0.47  proximity 17
+[optical] hue 44  saturation 0.47  proximity 17
+[optical] hue 44  saturation 0.47  proximity 13
+[optical] hue 46  saturation 0.45  proximity 13
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 46  saturation 0.44  proximity 15
+[optical] hue 48  saturation 0.45  proximity 13
+[optical] hue 46  saturation 0.44  proximity 14
+[optical] hue 46  saturation 0.44  proximity 17
+[optical] hue 48  saturation 0.45  proximity 13
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 17
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 47  saturation 0.45  proximity 15
+[optical] hue 47  saturation 0.45  proximity 14
+[optical] hue 47  saturation 0.45  proximity 15
+[optical] hue 47  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 13
+[optical] hue 48  saturation 0.45  proximity 17
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 13
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 17
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 13
+[optical] hue 48  saturation 0.45  proximity 18
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 47  saturation 0.43  proximity 17
+[optical] hue 46  saturation 0.43  proximity 14
+[optical] hue 48  saturation 0.45  proximity 13
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 18
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 13
+[optical] hue 47  saturation 0.45  proximity 16
+[optical] hue 47  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 47  saturation 0.45  proximity 13
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.45  proximity 14
+[optical] hue 48  saturation 0.45  proximity 13
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 15
+[optical] hue 48  saturation 0.45  proximity 15
+^DTransferring V5 to download channel
+Established terminal connection
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  1 2026 17:22:12[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps 0.018 deg/s standing still, fine
+[optical] hue 55  saturation 0.81  proximity 255
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16588 bytes
+[optical] hue 50  saturation 0.75  proximity 255
+[optical] hue 50  saturation 0.75  proximity 255
+[test] running routine 2
+[auton] heading creep standing still before this run: -0.001 deg/s (good: under 0.02)
+[optical] hue 50  saturation 0.75  proximity 255
+[toggle] red alliance, sees red: stop
+[optical] hue 12  saturation 0.75  proximity 255
+[optical] hue 52  saturation 0.42  proximity 19
+[optical] hue 49  saturation 0.42  proximity 15
+[optical] hue 49  saturation 0.44  proximity 18
+[auton t=2.3s] scoring started 4.0 in from the goal
+[auton t=2.5s] to (-13.3, 20.6, 0): 1510 ms, LemLib ended it (its own exit or the timeout); ended 3.98 in off at (-13.0, 16.6), heading -1.8 deg off
+[optical] hue 49  saturation 0.46  proximity 19
+[place] landed (slowed) at -33 (from 299) after 430 ms: claw opened
+[optical] hue 48  saturation 0.45  proximity 14
+[place] lift at 7 after the outtake (held at 7); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 48  saturation 0.45  proximity 18
+[home] lift on the bottom after 390 ms (read -169 there): zeroed, up to 90
+[optical] hue 48  saturation 0.41  proximity 15
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 43  saturation 0.47  proximity 15
+[optical] hue 47  saturation 0.43  proximity 17
+[auton t=5.2s] to (-33.9, 20.3, -45): 40 ms, within the early exit range; ended 1.47 in off at (-32.8, 19.3), heading -0.5 deg off
+[auton t=5.4s] pin (-33.9, 20.3): claw closed (timed out, sensor 110 mm, 0.4 in from the point; early catch -1.0 in out)
+[optical] hue 51  saturation 0.42  proximity 15
+[optical] hue 45  saturation 0.45  proximity 14
+[optical] hue 47  saturation 0.42  proximity 13
+[optical] hue 48  saturation 0.42  proximity 13
+[auton t=7.2s] scoring started 12.3 in from the goal: stalled at (-19.6, 23.1), 1070 ms in
+[optical] hue 47  saturation 0.43  proximity 15
+[place] landed (slowed) at 258 (from 498) after 480 ms: claw opened
+[place] lift at 258 after the outtake (held at 298); outtake was 0%, claw motors at -0 rpm at its end
+[auton t=7.7s] to (-7.3, 24.5, 90): 1600 ms, LemLib ended it (its own exit or the timeout); ended 12.72 in off at (-20.0, 23.2), heading -8.1 deg off
+[optical] hue 47  saturation 0.43  proximity 15
+[optical] hue 49  saturation 0.44  proximity 15
+[home] lift on the bottom after 510 ms (read -9 there): zeroed, up to 90
+[optical] hue 45  saturation 0.45  proximity 15
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  1 2026 17:22:12[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps 0.015 deg/s standing still, fine
+[optical] hue 13  saturation 0.84  proximity 255
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16588 bytes
+[optical] hue 11  saturation 0.75  proximity 255
+[optical] hue 11  saturation 0.75  proximity 255
+[test] running routine 2
+[auton] heading creep standing still before this run: -0.000 deg/s (good: under 0.02)
+[optical] hue 11  saturation 0.74  proximity 255
+[toggle] red alliance, sees yellow: spin
+[toggle] red alliance, sees nothing: stop
+[optical] hue 87  saturation 0.13  proximity 80
+[optical] hue 51  saturation 0.43  proximity 16
+[optical] hue 47  saturation 0.41  proximity 15
+[auton t=2.1s] scoring started 3.9 in from the goal
+[optical] hue 47  saturation 0.43  proximity 17
+[auton t=2.5s] to (-13.3, 20.6, 0): 1510 ms, LemLib ended it (its own exit or the timeout); ended 2.09 in off at (-12.8, 18.6), heading 1.6 deg off
+[place] landed (slowed) at -40 (from 299) after 450 ms: claw opened
+[optical] hue 46  saturation 0.44  proximity 17
+[place] lift at 1 after the outtake (held at 0); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 48  saturation 0.43  proximity 17
+[home] lift on the bottom after 330 ms (read -93 there): zeroed, up to 90
+[optical] hue 47  saturation 0.42  proximity 16
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 42  saturation 0.48  proximity 17
+[optical] hue 45  saturation 0.45  proximity 15
+[auton t=4.9s] to (-33.9, 20.3, -45): 30 ms, within the early exit range; ended 1.51 in off at (-32.7, 19.4), heading 0.6 deg off
+[auton t=4.9s] pin (-33.9, 20.3): claw closed (caught, sensor 99 mm, 1.3 in from the point; early catch -1.0 in out)
+[optical] hue 51  saturation 0.42  proximity 13
+[optical] hue 50  saturation 0.48  proximity 16
+[optical] hue 49  saturation 0.46  proximity 18
+[optical] hue 49  saturation 0.43  proximity 14
+[auton t=6.8s] scoring started 8.5 in from the goal: stalled at (-15.8, 24.1), 1250 ms in
+[optical] hue 49  saturation 0.43  proximity 14
+[auton t=7.6s] to (-7.3, 24.5, 90): 2010 ms, LemLib ended it (its own exit or the timeout); ended 8.81 in off at (-16.1, 24.3), heading -1.7 deg off
+[place] landed (slowed) at 83 (from 499) after 790 ms: claw opened
+[place] lift at 83 after the outtake (held at 123); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 49  saturation 0.43  proximity 15
+[optical] hue 48  saturation 0.41  proximity 16
+[home] lift on the bottom after 330 ms (read 4 there): zeroed, up to 90
+[optical] hue 46  saturation 0.41  proximity 13
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 34  saturation 0.51  proximity 15
+[optical] hue 39  saturation 0.49  proximity 16
+[auton t=9.8s] to (-14.1, 44.5, 48): 30 ms, within the early exit range; ended 1.56 in off at (-15.0, 43.2), heading 1.0 deg off
+[auton t=9.9s] pin (-14.1, 44.5): claw closed (caught, sensor 86 mm, 0.4 in from the point; early catch -1.0 in out)
+[optical] hue 37  saturation 0.43  proximity 19
+[optical] hue 40  saturation 0.49  proximity 14
+[optical] hue 53  saturation 0.43  proximity 15
+[optical] hue 53  saturation 0.41  proximity 17
+[auton t=11.7s] scoring started 3.9 in from the goal
+[optical] hue 53  saturation 0.41  proximity 15
+[place] landed (slowed) at 322 (from 698) after 480 ms: claw opened
+[place] lift at 322 after the outtake (held at 362); outtake was 0%, claw motors at 21 rpm at its end
+[auton t=12.2s] to (-11.5, 26.0, 180): 1680 ms, LemLib ended it (its own exit or the timeout); ended 1.87 in off at (-11.7, 27.9), heading -1.8 deg off
+[optical] hue 53  saturation 0.42  proximity 14
+[optical] hue 42  saturation 0.48  proximity 15
+[home] lift on the bottom after 530 ms (read -2 there): zeroed, up to 90
+[optical] hue 44  saturation 0.45  proximity 16
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 50  saturation 0.47  proximity 15
+[optical] hue 49  saturation 0.42  proximity 17
+[auton t=14.8s] pin 3/4: straight in 17.0 in held on 90.0 (started at 90.7, ended at 91.0), caught the pin, sensor 61 mm
+[optical] hue 49  saturation 0.44  proximity 15
+[optical] hue 49  saturation 0.46  proximity 15
+[optical] hue 49  saturation 0.42  proximity 14
+[optical] hue 43  saturation 0.47  proximity 17
+[optical] hue 51  saturation 0.42  proximity 15
+[auton t=17.5s] scoring started 3.7 in from the goal: stalled at (-11.0, 25.6), 340 ms in
+[optical] hue 53  saturation 0.42  proximity 18
+[optical] hue 52  saturation 0.40  proximity 14
+[place] landed (slowed) at 372 (from 901) after 630 ms: claw opened
+[place] lift at 372 after the outtake (held at 412); outtake was 0%, claw motors at -7 rpm at its end
+[auton t=18.2s] to (-11.5, 22.0, 180): 1020 ms, LemLib ended it (its own exit or the timeout); ended 3.55 in off at (-11.0, 25.5), heading -6.8 deg off
+[optical] hue 59  saturation 0.38  proximity 15
+[optical] hue 42  saturation 0.51  proximity 16
+[home] lift on the bottom after 610 ms (read -2 there): zeroed, up to 90
+[optical] hue 45  saturation 0.45  proximity 15
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 46  saturation 0.46  proximity 16
+[optical] hue 46  saturation 0.49  proximity 15
+[auton t=20.9s] pin 3/4: straight in 18.1 in held on 90.0 (started at 90.4, ended at 86.2), caught the pin, sensor 87 mm
+[optical] hue 67  saturation 0.36  proximity 15
+[optical] hue 47  saturation 0.46  proximity 15
+[optical] hue 49  saturation 0.44  proximity 16
+[optical] hue 45  saturation 0.42  proximity 14
+[optical] hue 42  saturation 0.51  proximity 14
+[optical] hue 53  saturation 0.41  proximity 15
+[auton t=24.1s] scoring started 3.1 in from the goal: stalled at (-11.8, 25.1), 680 ms in
+[optical] hue 54  saturation 0.41  proximity 15
+[optical] hue 53  saturation 0.42  proximity 16
+[place] reached the floor at 496 (from 1102) after 700 ms: claw opened
+[place] lift at 496 after the outtake (held at 536); outtake was 0%, claw motors at -0 rpm at its end
+[auton t=24.9s] to (-11.5, 22.0, 180): 1430 ms, LemLib ended it (its own exit or the timeout); ended 3.12 in off at (-11.8, 25.1), heading -6.5 deg off
+[optical] hue 53  saturation 0.42  proximity 16
+[optical] hue 43  saturation 0.46  proximity 17
+[optical] hue 39  saturation 0.51  proximity 15
+[home] lift on the bottom after 680 ms (read 3 there): zeroed, up to 90
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 48  saturation 0.46  proximity 17
+[auton t=26.9s] pin 5: exact turn to 90.0, heading 90.75 -> 90.84 after 80 ms
+[optical] hue 50  saturation 0.45  proximity 16
+[optical] hue 48  saturation 0.47  proximity 15
+[auton t=27.9s] pin 5: from x -11.6, creeping from x -0.8, never touched (gave up) at x 7.2, backed off to x 7.2, sensor 76 mm
+[optical] hue 46  saturation 0.46  proximity 15
+[optical] hue 47  saturation 0.45  proximity 14
+[optical] hue 49  saturation 0.45  proximity 15
+[optical] hue 47  saturation 0.44  proximity 18
+[auton t=30.1s] back to goal 2: heading 92 at the start, 92 after backing straight, 204 after the turn (turned +112), at (-19.4, 44.9) 233 after the curve to the halfway spot
+[optical] hue 45  saturation 0.43  proximity 16
+[optical] hue 46  saturation 0.45  proximity 17
+[auton t=30.8s] stalled 10.9 in from the goal at (-24.1, 42.3), 670 ms in: pushing on
+[auton t=30.8s] to (-35.0, 42.5, 270): 700 ms, LemLib ended it (its own exit or the timeout); ended 10.94 in off at (-24.1, 42.3), heading 1.6 deg off
+[auton t=31.0s] scoring started after pushing on 0.0 in: stalled at (-24.1, 42.3)
+[optical] hue 46  saturation 0.45  proximity 19
+[place] landed (slowed) at 70 (from 399) after 430 ms: claw opened
+[optical] hue 47  saturation 0.46  proximity 16
+[place] lift at 110 after the outtake (held at 110); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 47  saturation 0.46  proximity 18
+[optical] hue 46  saturation 0.43  proximity 14
+[home] lift on the bottom after 320 ms (read -8 there): zeroed, up to 90
+[optical] hue 42  saturation 0.45  proximity 15
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 48  saturation 0.44  proximity 13
+[optical] hue 49  saturation 0.46  proximity 15
+[auton t=34.5s] pin 6-8: straight in 18.5 in held on 90.0 (started at 91.3, ended at 102.4), caught the pin, sensor 79 mm
+[optical] hue 44  saturation 0.46  proximity 13
+[optical] hue 49  saturation 0.43  proximity 18
+[optical] hue 52  saturation 0.43  proximity 15
+[optical] hue 47  saturation 0.40  proximity 14
+[optical] hue 45  saturation 0.44  proximity 16
+[optical] hue 47  saturation 0.44  proximity 16
+[auton t=37.2s] back to goal 2: heading 102 at the start, 104 after backing straight, 219 after the turn (turned +115), at (-19.4, 44.0) 247 after the curve to the halfway spot
+[auton t=37.6s] stalled 10.3 in from the goal at (-24.7, 42.6), 410 ms in: pushing on
+[auton t=37.7s] to (-35.0, 42.5, 270): 440 ms, LemLib ended it (its own exit or the timeout); ended 10.30 in off at (-24.7, 42.6), heading 2.7 deg off
+[optical] hue 46  saturation 0.45  proximity 18
+[auton t=37.9s] scoring started after pushing on 0.0 in: stalled at (-24.7, 42.5)
+[optical] hue 45  saturation 0.46  proximity 18
+[optical] hue 45  saturation 0.45  proximity 18
+[place] landed (slowed) at 25 (from 499) after 890 ms: claw opened
+[place] lift at 25 after the outtake (held at 65); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 48  saturation 0.46  proximity 16
+[optical] hue 47  saturation 0.43  proximity 15
+[home] lift on the bottom after 500 ms (read -12 there): zeroed, up to 90
+[optical] hue 41  saturation 0.46  proximity 14
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 48  saturation 0.44  proximity 15
+[optical] hue 46  saturation 0.46  proximity 15
+[auton t=41.2s] pin 6-8: straight in 19.1 in held on 90.0 (started at 91.8, ended at 86.2), timed out, closed anyway, sensor 180 mm
+[optical] hue 44  saturation 0.48  proximity 12
+[optical] hue 50  saturation 0.44  proximity 14
+[optical] hue 45  saturation 0.42  proximity 16
+[optical] hue 44  saturation 0.44  proximity 15
+[auton t=43.2s] back to goal 2: heading 86 at the start, 79 after backing straight, 208 after the turn (turned +129), at (-19.5, 44.8) 240 after the curve to the halfway spot
+[auton t=43.6s] stalled 11.8 in from the goal at (-23.2, 43.3), 360 ms in: pushing on
+[auton t=43.7s] to (-35.0, 42.5, 270): 390 ms, LemLib ended it (its own exit or the timeout); ended 11.84 in off at (-23.2, 43.3), heading -7.8 deg off
+[optical] hue 44  saturation 0.44  proximity 15
+[auton t=43.9s] scoring started after pushing on 0.0 in: stalled at (-23.2, 43.3)
+[optical] hue 46  saturation 0.45  proximity 16
+[place] reached the floor at 300 (from 701) after 490 ms: claw opened
+[place] lift at 300 after the outtake (held at 340); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 45  saturation 0.45  proximity 17
+[optical] hue 47  saturation 0.44  proximity 16
+[home] lift on the bottom after 510 ms (read -2 there): zeroed, up to 90
+[optical] hue 43  saturation 0.41  proximity 14
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 48  saturation 0.44  proximity 15
+[optical] hue 47  saturation 0.45  proximity 14
+[auton t=46.9s] pin 6-8: straight in 18.8 in held on 90.0 (started at 91.3, ended at 89.2), caught the pin, sensor 89 mm
+[optical] hue 46  saturation 0.46  proximity 13
+[optical] hue 47  saturation 0.45  proximity 17
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 46  saturation 0.43  proximity 17
+[auton t=48.9s] back to goal 2: heading 89 at the start, 75 after backing straight, 201 after the turn (turned +125), at (-19.7, 45.3) 231 after the curve to the halfway spot
+[optical] hue 45  saturation 0.44  proximity 17
+[auton t=49.3s] stalled 12.3 in from the goal at (-22.8, 44.0), 350 ms in: pushing on
+[auton t=49.3s] to (-35.0, 42.5, 270): 380 ms, LemLib ended it (its own exit or the timeout); ended 12.30 in off at (-22.8, 44.0), heading -10.6 deg off
+[auton t=49.5s] scoring started after pushing on 0.1 in: stalled at (-22.9, 44.0)
+[optical] hue 45  saturation 0.44  proximity 16
+[place] reached the floor at 492 (from 902) after 490 ms: claw opened
+[place] lift at 492 after the outtake (held at 532); outtake was 0%, claw motors at -0 rpm at its end
+[optical] hue 45  saturation 0.45  proximity 19
+[optical] hue 46  saturation 0.45  proximity 17
+[optical] hue 48  saturation 0.39  proximity 13
+[home] lift on the bottom after 690 ms (read 17 there): zeroed, up to 90
+[optical] hue 50  saturation 0.44  proximity 17
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 49  saturation 0.44  proximity 15
+[auton t=52.4s] pin 9: straight in 17.7 in held on 90.0 (started at 91.4, ended at 90.8), caught the pin, sensor 62 mm
+[optical] hue 48  saturation 0.47  proximity 15
+[optical] hue 47  saturation 0.45  proximity 14
+[optical] hue 47  saturation 0.45  proximity 15
+[optical] hue 50  saturation 0.44  proximity 15
+[optical] hue 45  saturation 0.45  proximity 14
+[optical] hue 49  saturation 0.42  proximity 14
+[auton t=55.6s] pin 9: backed 61.1 in to (-50.9, 55.1), heading 2.6
+[test] routine 2 done in 55.6s  (OVER the 15s autonomous period)
+[optical] hue 47  saturation 0.41  proximity 11
+[optical] hue 47  saturation 0.41  proximity 15
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 15
+[optical] hue 47  saturation 0.41  proximity 11
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 17
+[optical] hue 47  saturation 0.41  proximity 13
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 13
+[optical] hue 47  saturation 0.41  proximity 17
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 46  saturation 0.42  proximity 17
+[optical] hue 46  saturation 0.39  proximity 14
+[optical] hue 46  saturation 0.42  proximity 16
+[optical] hue 46  saturation 0.39  proximity 16
+[optical] hue 46  saturation 0.42  proximity 16
+[optical] hue 46  saturation 0.42  proximity 14
+[optical] hue 46  saturation 0.42  proximity 12
+[optical] hue 46  saturation 0.42  proximity 16
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 44  saturation 0.40  proximity 17
+[optical] hue 46  saturation 0.42  proximity 16
+[optical] hue 48  saturation 0.40  proximity 17
+[optical] hue 47  saturation 0.41  proximity 13
+[optical] hue 47  saturation 0.41  proximity 17
+[optical] hue 47  saturation 0.41  proximity 13
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 47  saturation 0.41  proximity 17
+[optical] hue 47  saturation 0.41  proximity 18
+[optical] hue 47  saturation 0.41  proximity 18
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 12
+[optical] hue 47  saturation 0.41  proximity 15
+[optical] hue 47  saturation 0.41  proximity 18
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 47  saturation 0.41  proximity 15
+[optical] hue 47  saturation 0.41  proximity 12
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 47  saturation 0.41  proximity 12
+[optical] hue 47  saturation 0.41  proximity 13
+[optical] hue 47  saturation 0.41  proximity 15
+[optical] hue 47  saturation 0.41  proximity 15
+[optical] hue 47  saturation 0.41  proximity 15
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 13
+[optical] hue 47  saturation 0.41  proximity 16
+[optical] hue 47  saturation 0.41  proximity 15
+[optical] hue 45  saturation 0.39  proximity 16
+[optical] hue 48  saturation 0.40  proximity 15
+[optical] hue 48  saturation 0.40  proximity 14
+[optical] hue 47  saturation 0.41  proximity 14
+[optical] hue 48  saturation 0.40  proximity 17
+[optical] hue 48  saturation 0.40  proximity 17
+[optical] hue 46  saturation 0.39  proximity 15
+[optical] hue 46  saturation 0.39  proximity 14
+[optical] hue 49  saturation 0.40  proximity 14
+[optical] hue 46  saturation 0.39  proximity 13
+[optical] hue 45  saturation 0.40  proximity 14
+[optical] hue 44  saturation 0.40  proximity 15
+[optical] hue 46  saturation 0.39  proximity 13
+[optical] hue 43  saturation 0.37  proximity 16
+[optical] hue 48  saturation 0.40  proximity 13
+[optical] hue 45  saturation 0.39  proximity 14
+[optical] hue 46  saturation 0.38  proximity 15
+[optical] hue 47  saturation 0.38  proximity 12
+[optical] hue 48  saturation 0.41  proximity 17
+[optical] hue 47  saturation 0.38  proximity 15
+[optical] hue 44  saturation 0.40  proximity 15
+[optical] hue 43  saturation 0.42  proximity 13
+[optical] hue 36  saturation 0.40  proximity 16
+[optical] hue 37  saturation 0.39  proximity 14
+[optical] hue 33  saturation 0.37  proximity 13
+[optical] hue 37  saturation 0.39  proximity 17
+[optical] hue 39  saturation 0.37  proximity 16
+[optical] hue 39  saturation 0.37  proximity 12
+[optical] hue 32  saturation 0.38  proximity 16
+[optical] hue 32  saturation 0.38  proximity 18
+[optical] hue 37  saturation 0.39  proximity 13
+[optical] hue 37  saturation 0.39  proximity 13
+[optical] hue 38  saturation 0.38  proximity 14
+[optical] hue 38  saturation 0.38  proximity 15
+[optical] hue 38  saturation 0.38  proximity 15
+[optical] hue 36  saturation 0.40  proximity 16
+[optical] hue 37  saturation 0.39  proximity 14
+[optical] hue 39  saturation 0.42  proximity 13
+[optical] hue 39  saturation 0.42  proximity 12
+[optical] hue 39  saturation 0.41  proximity 14
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 38  saturation 0.42  proximity 16
+[optical] hue 38  saturation 0.42  proximity 15
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 38  saturation 0.43  proximity 17
+[optical] hue 36  saturation 0.41  proximity 15
+[optical] hue 33  saturation 0.39  proximity 16
+[optical] hue 33  saturation 0.39  proximity 14
+[optical] hue 33  saturation 0.39  proximity 13
+[optical] hue 33  saturation 0.39  proximity 15
+[optical] hue 30  saturation 0.32  proximity 13
+[optical] hue 36  saturation 0.34  proximity 17
+[optical] hue 41  saturation 0.44  proximity 18
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 12
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 12
+[optical] hue 40  saturation 0.44  proximity 18
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 12
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 18
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 38  saturation 0.42  proximity 16
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 38  saturation 0.42  proximity 15
+[optical] hue 38  saturation 0.42  proximity 11
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 39  saturation 0.41  proximity 14
+[optical] hue 39  saturation 0.42  proximity 14
+[optical] hue 39  saturation 0.42  proximity 12
+[optical] hue 38  saturation 0.42  proximity 17
+[optical] hue 38  saturation 0.42  proximity 15
+[optical] hue 41  saturation 0.43  proximity 13
+[optical] hue 41  saturation 0.43  proximity 12
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 12
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 12
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 12
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 12
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 11
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 18
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 38  saturation 0.42  proximity 17
+[optical] hue 41  saturation 0.44  proximity 14
+[optical] hue 38  saturation 0.43  proximity 16
+[optical] hue 41  saturation 0.43  proximity 13
+[optical] hue 40  saturation 0.44  proximity 16
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 41  saturation 0.43  proximity 13
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 13
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 12
+[optical] hue 41  saturation 0.43  proximity 13
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 38  saturation 0.42  proximity 14
+[optical] hue 38  saturation 0.42  proximity 15
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 41  saturation 0.43  proximity 18
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 38  saturation 0.42  proximity 15
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 38  saturation 0.42  proximity 17
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 41  saturation 0.43  proximity 12
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 41  saturation 0.43  proximity 13
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 38  saturation 0.42  proximity 14
+[optical] hue 40  saturation 0.41  proximity 14
+[optical] hue 41  saturation 0.43  proximity 13
+[optical] hue 41  saturation 0.43  proximity 15
+[optical] hue 39  saturation 0.42  proximity 14
+[optical] hue 39  saturation 0.42  proximity 15
+[optical] hue 40  saturation 0.41  proximity 16
+[optical] hue 39  saturation 0.42  proximity 15
+[optical] hue 41  saturation 0.43  proximity 14
+[optical] hue 42  saturation 0.42  proximity 16
+[optical] hue 41  saturation 0.43  proximity 17
+[optical] hue 39  saturation 0.42  proximity 16
+[optical] hue 41  saturation 0.43  proximity 16
+[optical] hue 39  saturation 0.42  proximity 15
+[optical] hue 39  saturation 0.42  proximity 13
+[optical] hue 38  saturation 0.42  proximity 13
+[optical] hue 41  saturation 0.43  proximity 13
+[optical] hue 39  saturation 0.41  proximity 14
+[optical] hue 40  saturation 0.41  proximity 15
+[optical] hue 31  saturation 0.27  proximity 18
+[optical] hue 30  saturation 0.30  proximity 15
+[optical] hue 30  saturation 0.28  proximity 13
+[optical] hue 30  saturation 0.28  proximity 16
+[optical] hue 31  saturation 0.27  proximity 14
+[optical] hue 31  saturation 0.29  proximity 14
+[optical] hue 29  saturation 0.32  proximity 16
+[optical] hue 35  saturation 0.35  proximity 15
+[optical] hue 28  saturation 0.34  proximity 16
+[optical] hue 28  saturation 0.34  proximity 15
+[optical] hue 28  saturation 0.34  proximity 16
+[optical] hue 28  saturation 0.34  proximity 16
+[optical] hue 36  saturation 0.33  proximity 15
+[optical] hue 33  saturation 0.37  proximity 15
+[optical] hue 38  saturation 0.43  proximity 14
+[optical] hue 40  saturation 0.45  proximity 11
+[optical] hue 37  saturation 0.43  proximity 14
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 39  saturation 0.46  proximity 14
+[optical] hue 39  saturation 0.45  proximity 13
+[optical] hue 42  saturation 0.45  proximity 14
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 42  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 41  saturation 0.46  proximity 11
+[optical] hue 41  saturation 0.46  proximity 11
+[optical] hue 39  saturation 0.45  proximity 13
+[optical] hue 42  saturation 0.45  proximity 11
+[optical] hue 41  saturation 0.46  proximity 14
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 14
+[optical] hue 41  saturation 0.46  proximity 14
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 12
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 13
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 11
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 13
+[optical] hue 41  saturation 0.46  proximity 12
+[optical] hue 41  saturation 0.46  proximity 17
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 41  saturation 0.46  proximity 12
+[optical] hue 39  saturation 0.45  proximity 13
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 13
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 42  saturation 0.45  proximity 17
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 16
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 16
+[optical] hue 41  saturation 0.46  proximity 14
+[optical] hue 41  saturation 0.46  proximity 14
+[optical] hue 42  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 42  saturation 0.45  proximity 15
+[optical] hue 42  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 13
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 40  saturation 0.44  proximity 15
+[optical] hue 40  saturation 0.44  proximity 14
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 12
+[optical] hue 41  saturation 0.46  proximity 16
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 41  saturation 0.46  proximity 14
+[optical] hue 41  saturation 0.46  proximity 14
+[optical] hue 41  saturation 0.46  proximity 12
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 12
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 12
+[optical] hue 39  saturation 0.45  proximity 13
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 17
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 12
+[optical] hue 39  saturation 0.45  proximity 12
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 39  saturation 0.45  proximity 16
+[optical] hue 39  saturation 0.45  proximity 15
+[optical] hue 39  saturation 0.45  proximity 17
+[optical] hue 39  saturation 0.45  proximity 14
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 16
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 12
+[optical] hue 41  saturation 0.46  proximity 13
+[optical] hue 40  saturation 0.44  proximity 17
+[optical] hue 41  saturation 0.47  proximity 14
+[optical] hue 41  saturation 0.46  proximity 18
+[optical] hue 41  saturation 0.46  proximity 16
+[optical] hue 41  saturation 0.46  proximity 14
+[optical] hue 41  saturation 0.46  proximity 15
+[optical] hue 41  saturation 0.46  proximity 14
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 66736f757456657273696f6e3a1b5b316d20202006736f75740a - pros-cli version:3.5.6
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  1 2026 17:22:12[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps 0.017 deg/s standing still, fine
+[optical] hue 146  saturation 0.33  proximity 230
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16588 bytes
+[optical] hue 175  saturation 0.19  proximity 233
+[optical] hue 181  saturation 0.19  proximity 228
+[optical] hue 181  saturation 0.18  proximity 230
+[optical] hue 175  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 230
+[optical] hue 180  saturation 0.19  proximity 232
+[optical] hue 175  saturation 0.19  proximity 233
+[optical] hue 181  saturation 0.19  proximity 231
+[optical] hue 181  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 234
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 232
+[optical] hue 175  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 234
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 234
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 231
+[optical] hue 180  saturation 0.19  proximity 235
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 231
+[optical] hue 180  saturation 0.19  proximity 231
+[optical] hue 180  saturation 0.19  proximity 230
+[optical] hue 180  saturation 0.19  proximity 231
+[optical] hue 180  saturation 0.19  proximity 233
+[optical] hue 180  saturation 0.19  proximity 231
+[optical] hue 180  saturation 0.19  proximity 232
+[optical] hue 180  saturation 0.19  proximity 234
+[test] running routine 2
+[auton] heading creep standing still before this run: -0.001 deg/s (good: under 0.02)
+[optical] hue 180  saturation 0.19  proximity 231
+[toggle] red alliance, sees red: stop
+[optical] hue 21  saturation 0.64  proximity 71
+[optical] hue 52  saturation 0.39  proximity 17
+[optical] hue 51  saturation 0.39  proximity 14
+[optical] hue 51  saturation 0.42  proximity 19
+[auton t=2.2s] scoring started 3.9 in from the goal
+[auton t=2.4s] to (-13.3, 20.6, 0): 1510 ms, LemLib ended it (its own exit or the timeout); ended 2.82 in off at (-12.9, 17.8), heading 4.1 deg off
+[optical] hue 52  saturation 0.41  proximity 19
+[place] landed (slowed) at -162 (from 299) after 570 ms: claw opened
+[place] lift at -121 after the outtake (held at -122); outtake was 0%, claw motors at -9 rpm at its end
+[optical] hue 52  saturation 0.41  proximity 16
+[optical] hue 53  saturation 0.42  proximity 15
+[home] lift on the bottom after 320 ms (read -233 there): zeroed, up to 90
+[optical] hue 50  saturation 0.41  proximity 15
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 41  saturation 0.49  proximity 16
+[optical] hue 52  saturation 0.39  proximity 16
+[auton t=5.3s] to (-33.9, 20.3, -45): 30 ms, within the early exit range; ended 1.64 in off at (-32.7, 19.1), heading -0.5 deg off
+[auton t=5.6s] pin (-33.9, 20.3): claw closed (timed out, sensor 9999 mm, 0.2 in from the point; early catch -1.0 in out)
+[optical] hue 56  saturation 0.39  proximity 15
+[optical] hue 43  saturation 0.44  proximity 15
+[optical] hue 53  saturation 0.39  proximity 15
+[optical] hue 56  saturation 0.40  proximity 13
+[auton t=7.6s] scoring started 8.0 in from the goal: stalled at (-15.3, 23.8), 1200 ms in
+[optical] hue 56  saturation 0.39  proximity 16
+[optical] hue 53  saturation 0.39  proximity 16
+[place] landed (slowed) at 131 (from 498) after 710 ms: claw opened
+[place] lift at 131 after the outtake (held at 171); outtake was 0%, claw motors at -0 rpm at its end
+[auton t=8.3s] to (-7.3, 24.5, 90): 1960 ms, LemLib ended it (its own exit or the timeout); ended 8.15 in off at (-15.4, 23.8), heading -4.6 deg off
+[optical] hue 53  saturation 0.39  proximity 17
+[home] lift on the bottom after 390 ms (read 0 there): zeroed, up to 90
+[optical] hue 53  saturation 0.39  proximity 17
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 42  saturation 0.48  proximity 15
+[optical] hue 43  saturation 0.47  proximity 16
+[auton t=10.6s] to (-14.1, 44.5, 48): 40 ms, within the early exit range; ended 1.60 in off at (-15.0, 43.2), heading -0.3 deg off
+[optical] hue 49  saturation 0.39  proximity 17
+[auton t=10.8s] pin (-14.1, 44.5): claw closed (timed out, sensor 732 mm, 0.4 in from the point; early catch -1.0 in out)
+[optical] hue 44  saturation 0.43  proximity 16
+[optical] hue 53  saturation 0.41  proximity 16
+[optical] hue 55  saturation 0.41  proximity 15
+[optical] hue 58  saturation 0.41  proximity 18
+[auton t=12.7s] scoring started 3.9 in from the goal
+ERROR - pros.serial.terminal.terminal:reader - [Errno 6] Device not configured - pros-cli version:3.5.6
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+OSError: [Errno 6] Device not configured
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6
+Exception in thread serial-rx-term:
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 878, in user_fifo_read
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 115, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 75, in _rx_packet
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 878, in user_fifo_read
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 115, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 75, in _rx_packet
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "serial/serialposix.py", line 575, in read
+OSError: [Errno 6] Device not configured
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/serial/ports/direct_port.py", line 45, in read
+  File "serial/serialposix.py", line 581, in read
+serial.serialutil.SerialException: read failed: [Errno 6] Device not configured
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 878, in user_fifo_read
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 115, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 63, in _rx_packet
+  File "pros/serial/ports/direct_port.py", line 54, in read
+pros.serial.ports.base_port.PortConnectionException: read failed: [Errno 6] Device not configured
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/serial/terminal/terminal.py", line 221, in reader
+  File "pros/serial/devices/vex/v5_user_device.py", line 39, in read
+  File "pros/serial/ports/v5_wireless_port.py", line 29, in read
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 55, in retries_wrapper
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 878, in user_fifo_read
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+OSError: [Errno 6] Device not configured
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 652, in ft_transfer_channel
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+TypeError: argument must be an int, or have a fileno() method.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 652, in ft_transfer_channel
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+TypeError: argument must be an int, or have a fileno() method.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 652, in ft_transfer_channel
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+TypeError: argument must be an int, or have a fileno() method.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "threading.py", line 1016, in _bootstrap_inner
+  File "sentry_sdk/integrations/threading.py", line 130, in run
+  File "sentry_sdk/integrations/threading.py", line 125, in _run_old_run_func
+  File "sentry_sdk/utils.py", line 1751, in reraise
+  File "sentry_sdk/integrations/threading.py", line 123, in _run_old_run_func
+  File "threading.py", line 953, in run
+  File "pros/serial/terminal/terminal.py", line 248, in reader
+  File "pros/serial/terminal/terminal.py", line 289, in stop
+  File "pros/serial/devices/generic_device.py", line 9, in destroy
+  File "pros/serial/ports/v5_wireless_port.py", line 18, in destroy
+  File "pros/serial/devices/vex/v5_device.py", line 214, in __exit__
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 53, in retries_wrapper
+  File "pros/common/utils.py", line 55, in retries_wrapper
+  File "pros/common/utils.py", line 50, in retries_wrapper
+  File "pros/serial/devices/vex/v5_device.py", line 652, in ft_transfer_channel
+  File "pros/serial/devices/vex/v5_device.py", line 1025, in _txrx_ext_packet
+  File "pros/serial/devices/vex/vex_device.py", line 114, in _txrx_packet
+  File "pros/serial/devices/vex/vex_device.py", line 98, in _tx_packet
+  File "pros/serial/ports/base_port.py", line 12, in read_all
+  File "pros/serial/ports/direct_port.py", line 39, in read
+  File "serial/serialutil.py", line 652, in read_all
+  File "serial/serialposix.py", line 549, in in_waiting
+TypeError: argument must be an int, or have a fileno() method.
+^DERROR - pros.cli.common:resolve_v5_port - No v5 ports were found! If you think you have a v5 plugged in, run this command again with the --debug flag - pros-cli version:3.5.6
+Sentry is attempting to send 1 pending events
+Waiting up to 2 seconds
+Press Ctrl-C to quit
+^DERROR - pros.cli.common:resolve_v5_port - No v5 ports were found! If you think you have a v5 plugged in, run this command again with the --debug flag - pros-cli version:3.5.6
+Sentry is attempting to send 1 pending events
+Waiting up to 2 seconds
+Press Ctrl-C to quit
+^DERROR - pros.cli.common:resolve_v5_port - No v5 ports were found! If you think you have a v5 plugged in, run this command again with the --debug flag - pros-cli version:3.5.6
+Sentry is attempting to send 1 pending events
+Waiting up to 2 seconds
+Press Ctrl-C to quit
+^DERROR - pros.cli.common:resolve_v5_port - No v5 ports were found! If you think you have a v5 plugged in, run this command again with the --debug flag - pros-cli version:3.5.6
+Sentry is attempting to send 1 pending events
+Waiting up to 2 seconds
+Press Ctrl-C to quit
+^DERROR - pros.cli.common:resolve_v5_port - No v5 ports were found! If you think you have a v5 plugged in, run this command again with the --debug flag - pros-cli version:3.5.6
+Sentry is attempting to send 1 pending events
+Waiting up to 2 seconds
+Press Ctrl-C to quit

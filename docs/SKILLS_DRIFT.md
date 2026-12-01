@@ -99,3 +99,44 @@ each cycle then nets 0 turning and the odometry's per-turn sideways error cancel
 ## Results
 
 (Add here: date, the three runs' notes from your user, what the lines above read, the `[MARK]` reading.)
+
+### 2026-12-01 capture (robot laptop), log `docs/logs/skills_drift.log`
+
+Code: this branch at 300094e plus the robot laptop's changes since (goal 2 always pushes on to a stall,
+`GOAL5_ALWAYS_PUSH`; driver-only lift heights). Boot creep 0.014 deg/s.
+
+**Run 1** (55.5 s; creep before the run -0.001 deg/s). User: pins 3 and 4 about 2 in too far right; goal 2's
+scores about 2 in too far right; everything else fine.
+Log:
+- pin 5 touched the loader at x 4.6 (0.9-2.6 in earlier runs today).
+- Goal 2's stalls (the robot against the goal) at x -24.4, -22.5, -19.3, -18.4 for pins 5-8 (the goal's point is
+  -35; earlier runs stalled at -33 to -35), heading at the stall 14.7, 9.8, 23.2, 22.7 deg clockwise of 270. The
+  pins still landed on the goal (lift landings normal), so the pose was 10-17 in off in x there, growing pin by pin.
+- The turn toward goal 2 after backing out: +107, +143, +128, +136 deg (73-100 in earlier runs).
+- Straight-in grabs: pins 3/4 15.0, 14.5 in; pins 6-8 16.9, 16.2, 17.0; pin 9 15.5 (7.7-11.4 in earlier runs).
+- Pin 9 "backed 58.7 in" for a 47 in back-up, ending at (-50.2, 45.2).
+
+**Run 2** (not in the log: the terminal froze on its serial error at 17:16, before the run). User: goal 2's scores
+all fine; pins 3 and 4 too far right (no distance given).
+In runs 1 and 2 pin 8 waited about 2.5 s at goal 2 before scoring: its slow zone (the last 8 in at speed 50) waits
+without watching for a stall, and the pose read 16.7 in out while the robot was already against the goal. Pin 8's
+slow zone was taken out after run 2 (it now drives in as pins 5-7 do); runs from here on have that change.
+
+**Run 3** (55.6 s; creep before the run -0.000 deg/s; pin 8 without its slow zone). User: pins 2, 3 and 4 at
+their goal (-11.5, 22-26, facing 180) too far right; goal 2's scores all fine.
+Log:
+- Pins 3/4 straight in 17.0 and 18.1 in; pins 6-8 18.5, 19.1 (hit its 19 in limit, sensor 180 mm, closed anyway),
+  18.8; pin 9 17.7.
+- Pin 5 never touched the loader: gave up creeping at x 7.2 (4.6 in run 1; 0.9-2.6 in the 2026-11-30 runs).
+- Goal 2's stalls at x -24.1, -24.7, -23.2, -22.8 (run 1: -24.4 growing to -18.4; 2026-11-30: -33 to -35).
+- Turns toward goal 2 after backing out: +112, +115, +129, +125.
+- Pin 9 "backed 61.1 in" for 47.
+
+Reading runs 1 and 3 together: from pin 5 on, the pose's x reads about 10 in more (toward the loader) than in
+the 2026-11-30 runs at the same physical places: the loader touch at +4.6/+7.2 instead of about +2, goal 2's
+stall at about -24 instead of -34, so loader-to-goal-2 measures about 29-31 in instead of about 37. Facing 180 at
+pins 2-4's goal, x too large puts the robot to its right, which is what the user saw. Not yet known: whether the
+field (loader, goal 2) was set up in the same place as on 2026-11-30, or whether something on the robot changed.
+
+**Run 4** (17:30): failed part way, the drive motors overheated; the terminal also froze during it (restarted
+17:31:45), so the log has only part of it. Not used. The return-to-start `[MARK]` run (step 6) is still to do.
