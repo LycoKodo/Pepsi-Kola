@@ -18,7 +18,10 @@ constexpr float lemlib::sanitizeAngle(float angle, bool radians) {
 float lemlib::angleError(float target, float position, bool radians, AngularDirection direction) {
     // bound angles from 0 to 2pi or 0 to 360
     target = sanitizeAngle(target, radians);
-    target = sanitizeAngle(target, radians);
+    // (2026-12-02) the position too: upstream LemLib sanitised the target twice and never the position, so with the
+    // heading outside 0-360 (it runs on unwrapped, e.g. -289 in a skills run) a turn forced clockwise or
+    // counter-clockwise went the long way, a full extra turn. The shortest-path case below was not affected
+    position = sanitizeAngle(position, radians);
     const float max = radians ? 2 * M_PI : 360;
     const float rawError = target - position;
     switch (direction) {
