@@ -431,6 +431,32 @@ void printHealth(const char* when) {
     std::printf(" C (a motor cuts its power from 55 C)\n");
 }
 
+// HOT MOTOR warning (2026-12-02): before a test run, any drive, lift or intake motor at HOT_MOTOR_C or more makes the
+// controller rumble and show which, and puts a warning in the log. It does not stop the run. Why: a skills run that
+// day started with the lift at 60 C, and five of its nine scores started 110 to 600 short of their height; the run
+// said nothing about the code, and that was only found reading the log afterwards
+constexpr double HOT_MOTOR_C = 55;
+
+// the hottest motor at HOT_MOTOR_C or more: its group's name (short, for the controller's screen), its temperature in
+// `celsius`; nullptr when none is. A motor that is not connected reads infinity and is skipped
+const char* hottestMotor(double& celsius) {
+    struct Group {
+            const char* name;
+            const pros::MotorGroup* group;
+    };
+    const Group groups[] = {{"LIFT", &cascade}, {"DRIVE L", &leftMotors}, {"DRIVE R", &rightMotors},
+                            {"INTAKE", &xMotors}};
+    const char* hot = nullptr;
+    celsius = 0;
+    for (const Group& g : groups)
+        for (const double c : g.group->get_temperature_all())
+            if (std::isfinite(c) && c >= HOT_MOTOR_C && c > celsius) {
+                hot = g.name;
+                celsius = c;
+            }
+    return hot;
+}
+
 // TURN MEASURE (hold A + LEFT, below): the mean of one side's motors
 double groupMean(const std::vector<double>& values) {
     double sum = 0;
@@ -739,6 +765,16 @@ void driverControl() {
 
                 // the battery and the motors' temperatures before and after the run (2026-12-02; printHealth, above)
                 printHealth("before the run");
+                double hotC = 0;
+                if (const char* hot = hottestMotor(hotC)) {
+                    std::printf("[HEALTH] WARNING: %s motor at %.0f C before the run (power is cut from %.0f C): this "
+                                "run will be weak, do not judge the code by it\n", hot, hotC, HOT_MOTOR_C);
+                    std::snprintf(line, sizeof(line), "HOT %s %.0fC      ", hot, hotC);
+                    pros::delay(60); // the controller takes one message per 50 ms, and RUN # was just sent
+                    master.set_text(0, 0, line);
+                    pros::delay(60);
+                    master.rumble("- - -");
+                }
 
                 const std::uint32_t t0 = pros::millis();
                 setTestRun(true); // Y stops it from here on (autons.cpp)
