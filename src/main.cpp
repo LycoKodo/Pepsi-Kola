@@ -66,6 +66,15 @@ LV_IMG_DECLARE(image); //TKSRC Logo
 static bool imuOkAtBoot = false; // set once in initialize(), right after chassis.calibrate()
 bool imuCalibratedAtBoot() { return imuOkAtBoot; }
 
+// The turn balance's numbers (include/lemlib/pid.hpp): left forwards, left backwards, right forwards, right
+// backwards, each {volts before it moves, volts more per motor rpm}. Measured on the robot 2026-12-02 with hold A +
+// LEFT (docs/logs/turn_balance.log), drive motors at 50 C, battery 85 %. With them a clockwise 180 walked 1.05 in
+// (3.0 without) and a counter-clockwise one 1.2 in (1.1), two spins each; the counter-clockwise turns took about
+// 0.35 s longer (1.7 s, 1.3 before), not yet looked into. Set at start-up below; hold A + LEFT measures again and
+// uses the new numbers until the program restarts. The last `true` to `false` switches it off
+constexpr lemlib::TurnBalance TURN_BALANCE_MEASURED = {
+    {2.224f, 0.02396f}, {2.292f, 0.01661f}, {1.904f, 0.02337f}, {2.541f, 0.01686f}, true};
+
 void initialize() {
     std::printf("[build] Yoake V0.1, small-upload test 1\n"); // shows which upload is running; bump the number to check a new one
     // ------------------------------------------
@@ -81,6 +90,7 @@ void initialize() {
     // @note - LLEMU CANNOT BE USED WITH LVGL | pros::lcd::initialize(); // initialize brain screen
     // the IMU scale is set before calibrate(), which starts the odometry task that reads it
     lemlib::setImuScale(IMU_SCALE_CLOCKWISE, IMU_SCALE_COUNTER_CLOCKWISE); // 1.0 and 1.0 until measured
+    lemlib::setTurnBalance(TURN_BALANCE_MEASURED); // each side's share of a turn's power (above)
     // The horizontal tracking sensor counts the wrong way and is reversed in the sensor itself. Its constructor
     // (robot-config.cpp, negative port) asks for that once, before initialize(), and nothing checks it took:
     // if the sensor was not ready then, X counts backwards for the whole run and every move steers the wrong

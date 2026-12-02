@@ -22,6 +22,11 @@ void lemlib::Chassis::turnToPoint(float x, float y, int timeout, TurnToPointPara
     float motorPower;
     float prevMotorPower = 0;
     float startTheta = getPose().theta;
+    // the place hold (TURN_HOLD_KP / TURN_HOLD_KV, pid.hpp): where the turn started, the pose one update ago, and
+    // how fast the robot is creeping along its own nose, smoothed
+    const Pose holdAt = getPose();
+    Pose holdPrev = holdAt;
+    float holdSpeed = 0;
     bool settling = false;
     std::optional<float> prevRawDeltaTheta = std::nullopt;
     std::optional<float> prevDeltaTheta = std::nullopt;
@@ -76,8 +81,35 @@ void lemlib::Chassis::turnToPoint(float x, float y, int timeout, TurnToPointPara
         infoSink()->debug("Turn Motor Power: {} ", motorPower);
 
         // move the drivetrain
-        drivetrain.leftMotors->move(motorPower);
-        drivetrain.rightMotors->move(-motorPower);
+        // hold the robot's place (TURN_HOLD_KP / TURN_HOLD_KV, pid.hpp, 2026-12-02): a turn on the spot should not
+        // move the robot. Both sides together push against (a) how far it now is from where the turn started,
+        // measured along the way it faces at this moment (what was sideways comes round to forwards as it turns),
+        // and (b) how fast it is creeping along its nose, smoothed. Both 0 = off (plus 0: nothing changes)
+        float hold = 0;
+        if (TURN_HOLD_KP != 0 || TURN_HOLD_KV != 0) {
+            const float facing = degToRad(pose.theta);
+            const float away = (pose.x - holdAt.x) * std::sin(facing) + (pose.y - holdAt.y) * std::cos(facing);
+            const float step = (pose.x - holdPrev.x) * std::sin(facing) + (pose.y - holdPrev.y) * std::cos(facing);
+            holdPrev = pose;
+            holdSpeed += 0.3f * (step * 100 - holdSpeed); // in/s (the loop runs every 10 ms), smoothed over about 30 ms
+            hold = std::fmax(-TURN_HOLD_MAX,
+                             std::fmin(TURN_HOLD_MAX, -(TURN_HOLD_KP * away + TURN_HOLD_KV * holdSpeed)));
+        }
+        // each side gets the power it needs for the two to run at the same speed (turn balance, pid.hpp,
+        // 2026-12-02). Off = the power as it is
+        // and both sides together push against the robot rolling along its nose, read from the drive motors' own
+        // speeds (turn speed correction, pid.hpp, 2026-12-02). Off = plus 0
+        float speedFix = 0;
+        if (getTurnSpeedKp() != 0) {
+            float leftRpm = 0, rightRpm = 0;
+            const std::vector<double> leftAll = drivetrain.leftMotors->get_actual_velocity_all();
+            const std::vector<double> rightAll = drivetrain.rightMotors->get_actual_velocity_all();
+            for (const double v : leftAll) leftRpm += v / leftAll.size();
+            for (const double v : rightAll) rightRpm += v / rightAll.size();
+            speedFix = turnSpeedFix(leftRpm, rightRpm);
+        }
+        drivetrain.leftMotors->move(turnBalanced(true, motorPower + hold) + speedFix);
+        drivetrain.rightMotors->move(turnBalanced(false, -motorPower + hold) + speedFix);
 
         pros::delay(10);
     }

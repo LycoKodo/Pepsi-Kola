@@ -92,7 +92,8 @@ void setPlaceOuttakePercent(int percent); // 0 = no outtake, just the 0.3 s wait
 void setPlaceAfterMs(int ms);
 /**
  * @brief The next B reset (ResetAll) only: after homing, take the lift up to `deg` instead of CASCADE_LOAD; the one
- * after goes to CASCADE_LOAD again. Driver control's B sets it before each press; the autons never do (2026-12-01).
+ * after goes to CASCADE_LOAD again. Driver control's B sets it before each press (2026-12-01); james_67 sets 0 for
+ * the resets before pins 3 to 9, the lift staying on the bottom until the grab (autons.cpp, 2026-12-02).
  * A negative `deg` clears it
  */
 void setResetLiftDeg(double deg);

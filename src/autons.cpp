@@ -450,7 +450,15 @@ constexpr int PIN5_GOAL_TURN_TIMEOUT_MS = 1300;
 // Tried x -29, -31, -33; y 45, 43, 42, 44, 42.5
 // -35 (2026-11-30), about 5 in into the goal: every drive in to goal 2 ends against it, and the score starts on that
 // stall (GOAL5_SCORE_EARLY_IN). (-30 reached the goal's face exactly; -33, -27 tried before)
-constexpr float GOAL5_X = -35;
+// (2026-12-02) Where goal 2 stops the robot when it arrives square (the pose's x, robot against the goal): -24.4,
+// -24.1 and -23.6 in three runs on two fields (2026-12-01/02), 1.6 to 9.3 deg twisted at most. The -35 above (and the
+// "face about x -31") is 7 to 11 in further than the robot can go: the spot to square up at, 9 in short of -35, was
+// then 2 in past the goal, so the robot met the goal still turning, 10 to 27 deg twisted and more each cycle, at
+// x -18 to -22, and the grabs after it started crooked (the "drift 35-40 s in"). The goal's point is now
+// GOAL5_PAST_CONTACT_IN past where it really stops, so every drive in still ends against it and scores on that stall
+constexpr float GOAL5_CONTACT_X = -24;
+constexpr float GOAL5_PAST_CONTACT_IN = 6;
+constexpr float GOAL5_X = GOAL5_CONTACT_X - GOAL5_PAST_CONTACT_IN; // -30 (-35 before, 2026-12-02)
 constexpr float GOAL5_Y = 42.5; // 2 in to the robot's left of 44.5 (42 and 41.5 tried) (facing 270: left is -y), 2026-11-30 (43, 42, 44 tried)
 constexpr float GOAL5_THETA = 270;
 // goal 2's drives in (pins 5-8): a move to the point ending facing 270 (moveToPose), from the halfway spot, so the
@@ -481,6 +489,19 @@ constexpr bool GOAL5_ALWAYS_PUSH = true;
 // took 1.6-2.1 s doing the rest. 7 in nearer the goal, that cut-off falls about where the spot was, and the curve has 7
 // in more to reach the line first
 constexpr float GOAL5_STAGE_IN = 9;
+// (2026-12-02) false: no curve to the halfway spot. From the back-up out of the loader: turn on the spot to face a
+// square-up spot on goal 2's line, drive straight to it, turn on the spot to face the goal (270), waited for, and the
+// drive in (liftDrive) goes straight from there, square. This is the way of 2026-11-30's afternoon runs, when all
+// four scored, with the spot measured from where the goal really is. Why not the curve: the back-up ends about 13 in
+// from the goal (x -11 to -24) and 13.5 in to the side of its line, and LemLib ends a rolling curve 7.5 in before
+// its spot, so there is no room for it to come round to 270 before the goal. Costs about 0.5 s a cycle (two turns on
+// the spot). true: the curve, as before. Not yet run on the robot
+constexpr bool GOAL5_CURVED_APPROACH = false;
+// the square-up spot: this far before where the goal stops the robot (x -15), on goal 2's line. The robot's corners
+// swing about 12 in from its centre and the goal's face is about 9 in past where it stops the centre: 6 in clear
+constexpr float GOAL5_SQUARE_UP_IN = 9;
+// the drive to that spot ends this close to it (HOLD stops it within about an inch more)
+constexpr float GOAL5_SPOT_EXIT_IN = 1.5;
 constexpr float GOAL5_STAGE_EXIT_IN = 3; // the drive there ends this close to it (1.5 before, 2026-11-30: faster)
 // the turns on the way to goal 2 end once within this of facing their point (2026-11-30: faster than LemLib settling)
 constexpr float GOAL5_FAST_TURN_EXIT_DEG = 3;
@@ -1213,13 +1234,33 @@ void turnToPointFast(float x, float y, int timeoutMs) {
     chassis.waitUntilDone();
 }
 
+// The lift rides on its bottom stop while the robot backs off a goal and turns round, and comes up to the loading
+// height (CASCADE_LOAD) only as the drive in to the pin starts (2026-12-02). Before, B's reset took it straight back
+// up to CASCADE_LOAD and it rode there. The intake hangs on the lift on rubber bands: on the stop it cannot swing.
+// Pins 3 to 9 only: pins 1 and 2 start their grab while B's reset is still running, and stay as they were.
+// false = as before. Not yet run on the robot
+constexpr bool LIFT_DOWN_WHILE_DRIVING = true;
+// B's reset, its lift staying on the bottom this once (setResetLiftDeg is for the next reset only)
+void resetWithLiftDown() {
+    if (LIFT_DOWN_WHILE_DRIVING) macros::setResetLiftDeg(subsystems::CASCADE_MIN);
+    macros::request(macros::Macro::ResetAll, true);
+}
+// As a grab's drive in starts: the lift up to the loading height. Waits for B's reset first: it zeroes the lift where
+// it stops going down, so a move sent to the lift during it would be zeroed in the wrong place. Normally long over
+// by now (it starts part way through the back-up, and a turn comes between)
+void liftToLoad() {
+    if (!LIFT_DOWN_WHILE_DRIVING) return;
+    while (macros::isRunning(macros::Macro::ResetAll) && !stopAsked()) pros::delay(10);
+    if (!stopAsked()) cascade.move_absolute(subsystems::CASCADE_LOAD, subsystems::rpm(100));
+}
+
 // From just after scoring at the third goal: back away (B's reset once clear of the goal), then turn to face the
 // third pin. The scoring motion is completely over first (its outtake too): starting a macro cancels the one
 // running. B carries on in the macro task during the next drive
 // backIn: how far back (pin 5's is less, PIN5_BACK3_IN)
 void backUpAndTurn(float backIn = BACK3_IN) {
     while (macros::isBusy()) pros::delay(10);
-    driveBack(backIn, BACK3_TIMEOUT_MS, [] { macros::request(macros::Macro::ResetAll, true); }, RESET_AFTER_BACK3_IN);
+    driveBack(backIn, BACK3_TIMEOUT_MS, [] { resetWithLiftDown(); }, RESET_AFTER_BACK3_IN);
     chassis.turnToHeading(PIN3_TURN_THETA, PIN3_TURN_TIMEOUT_MS);
     chassis.waitUntilDone();
 }
@@ -1583,6 +1624,27 @@ void backOntoGoal5Line(bool stopIntake = true, double liftDeg = -1, float backIn
         chassis.cancelMotion();
         chassis.waitUntilDone();
     };
+    if (!GOAL5_CURVED_APPROACH) {
+        // (2026-12-02) turn, straight to the square-up spot, turn to 270 (GOAL5_CURVED_APPROACH's note)
+        const lemlib::Pose spot(GOAL5_CONTACT_X + GOAL5_SQUARE_UP_IN, GOAL5_Y);
+        turnToFast(spot.x, spot.y);
+        const float hTurn = chassis.getPose().theta;
+        chassis.moveToPoint(spot.x, spot.y, GOAL5_STAGE_TIMEOUT_MS, {.forwards = true});
+        while (chassis.isInMotion() && chassis.getPose().distance(spot) > GOAL5_SPOT_EXIT_IN && !stopAsked())
+            pros::delay(10);
+        chassis.cancelMotion();
+        chassis.waitUntilDone();
+        const lemlib::Pose atSpot = chassis.getPose();
+        if (!stopAsked()) {
+            chassis.turnToHeading(GOAL5_THETA, PIN5_GOAL_TURN_TIMEOUT_MS);
+            chassis.waitUntilDone();
+        }
+        std::printf("[auton t=%.1fs] back to goal 2: heading %.0f at the start, %.0f after backing straight, %.0f after "
+                    "the turn (turned %+.0f), at (%.1f, %.1f) after the drive to the square-up spot (%.1f, %.1f), "
+                    "heading %.1f after the turn to the goal\n", runS(), from.theta, hBack, hTurn, hTurn - hBack,
+                    atSpot.x, atSpot.y, spot.x, spot.y, chassis.getPose().theta);
+        return;
+    }
     // (2026-11-30) one curved move to the halfway spot that arrives already facing the goal (270), still rolling
     // (LemLib's minSpeed), handing straight over to the drive in (liftDrive): no stop and no turn on the spot at the
     // spot. (Before, the same day: a straight drive to the spot, then a turn there to face the goal.) First a turn to
@@ -1643,6 +1705,7 @@ constexpr float PIN9_END_THETA = 0;           // then turn to face this
 constexpr int PIN9_TURN_TIMEOUT_MS = 1300;
 std::uint32_t straightInGrab(const char* what, float heading, float maxIn) {
     while (macros::isRunning(macros::Macro::PlaceRelease)) pros::delay(10);
+    liftToLoad(); // it rode on the bottom up to here (LIFT_DOWN_WHILE_DRIVING, 2026-12-02)
     subsystems::setClaw(true);
     xMotors.move_velocity(subsystems::rpm(100));
     const std::uint32_t start = pros::millis();
@@ -1705,12 +1768,12 @@ void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = m
         bool reset = false;
         while (chassis.isInMotion() && chassis.getPose().distance(to) > BACK_EXIT_WITHIN_IN && !stopAsked()) {
             if (!reset && chassis.getPose().distance(from) >= RESET_AFTER_BACK_IN) {
-                macros::request(macros::Macro::ResetAll, true);
+                resetWithLiftDown();
                 reset = true;
             }
             pros::delay(10);
         }
-        if (!reset && !stopAsked()) macros::request(macros::Macro::ResetAll, true);
+        if (!reset && !stopAsked()) resetWithLiftDown();
         chassis.cancelMotion();
         chassis.waitUntilDone();
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
@@ -1896,6 +1959,7 @@ void james_67() {
     // the same day and taken out)
     const lemlib::Pose from5 = chassis.getPose();
     while (macros::isRunning(macros::Macro::PlaceRelease)) pros::delay(10); // its outtake would stop the intake
+    liftToLoad(); // it rode on the bottom up to here (LIFT_DOWN_WHILE_DRIVING, 2026-12-02)
     subsystems::setClaw(false);
     xMotors.move_velocity(subsystems::rpm(100));
     lastCatch.valid = false;

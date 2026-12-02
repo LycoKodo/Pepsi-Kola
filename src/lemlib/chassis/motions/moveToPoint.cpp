@@ -98,7 +98,11 @@ void lemlib::Chassis::moveToPoint(float x, float y, int timeout, MoveToPointPara
 
         // get output from PIDs
         float lateralOut = lateralPID.update(lateralError);
-        float angularOut = angularPID.update(radToDeg(angularError));
+        // Steering while travelling goes through PID::updateSteering (2026-12-02): the turn PID's integral can be
+        // turned down for it (DRIVE_STEER_INTEGRAL, pid.hpp; 1 = no change). Inside the settle zone, holding the fixed
+        // settle heading, it is always the full PID
+        float angularOut = close ? angularPID.update(radToDeg(angularError))
+                                 : angularPID.updateSteering(radToDeg(angularError));
         if (close && !settleHeading) angularOut = 0; // settling with no heading to hold: no steering, as before
 
         // apply restrictions on angular speed
@@ -126,9 +130,12 @@ void lemlib::Chassis::moveToPoint(float x, float y, int timeout, MoveToPointPara
 
         infoSink()->debug("Angular Out: {}, Lateral Out: {}", angularOut, lateralOut);
 
+        // side bias (DRIVE_BIAS_FORWARD / DRIVE_BIAS_BACKWARD, pid.hpp, 2026-12-02): the slower side gets that
+        // share more of the forward power and the other that much less. 0 = none (times 1: nothing changes)
+        const float sideBias = lateralOut >= 0 ? DRIVE_BIAS_FORWARD : DRIVE_BIAS_BACKWARD;
         // ratio the speeds to respect the max speed
-        float leftPower = lateralOut + angularOut;
-        float rightPower = lateralOut - angularOut;
+        float leftPower = lateralOut * (1 + sideBias) + angularOut;
+        float rightPower = lateralOut * (1 - sideBias) - angularOut;
         const float ratio = std::max(std::fabs(leftPower), std::fabs(rightPower)) / params.maxSpeed;
         if (ratio > 1) {
             leftPower /= ratio;

@@ -412,6 +412,60 @@ void calControls() {
     if (Y.released() && !yHoldDone) calPrintMark();
 }
 
+// HEALTH line (2026-12-02): the battery and every motor's temperature, one line, in the log of every test (the test
+// run, the spin test, the turn measurement, the bias test). A V5 motor cuts its own power as it heats (to a half at
+// 55 C, a quarter at 60 C), so a hot motor makes the robot slow and one side hotter than the other makes it pull to
+// that side; a low battery makes every move weaker. (The lift's are in it since a skills run's lift stopped moving
+// 12 s in, 2026-12-02: every score after that started with the lift reading 0)
+void printHealth(const char* when) {
+    std::printf("[HEALTH] %s: battery %.0f%% %.2f V %.1f A %.0f C; drive left", when, pros::battery::get_capacity(),
+                pros::battery::get_voltage() / 1000.0, pros::battery::get_current() / 1000.0,
+                pros::battery::get_temperature());
+    for (const double c : leftMotors.get_temperature_all()) std::printf(" %.0f", c);
+    std::printf(" C, drive right");
+    for (const double c : rightMotors.get_temperature_all()) std::printf(" %.0f", c);
+    std::printf(" C, lift");
+    for (const double c : cascade.get_temperature_all()) std::printf(" %.0f", c);
+    std::printf(" C, intake");
+    for (const double c : xMotors.get_temperature_all()) std::printf(" %.0f", c);
+    std::printf(" C (a motor cuts its power from 55 C)\n");
+}
+
+// TURN MEASURE (hold A + LEFT, below): the mean of one side's motors
+double groupMean(const std::vector<double>& values) {
+    double sum = 0;
+    for (const double v : values) sum += v;
+    return values.empty() ? 0 : sum / values.size();
+}
+
+// one side's speed (motor rpm)
+double groupRpm(const pros::MotorGroup& group) { return groupMean(group.get_actual_velocity_all()); }
+
+// the straight line volts = kS + kV x rpm through one side's measured points (least squares; a level where the side
+// barely moved is left out). {0, 0}, which the library refuses, when there are too few points
+lemlib::SideLaw fitSideLaw(const float rpm[], const int mv[], int count) {
+    double sx = 0, sy = 0, sxx = 0, sxy = 0;
+    int n = 0;
+    for (int k = 0; k < count; k++) {
+        if (rpm[k] < 15) continue;
+        const double x = rpm[k], y = mv[k] / 1000.0;
+        sx += x;
+        sy += y;
+        sxx += x * x;
+        sxy += x * y;
+        ++n;
+    }
+    const double den = n * sxx - sx * sx;
+    if (n < 3 || den <= 0) return {0, 0};
+    double kV = (n * sxy - sx * sy) / den;
+    double kS = (sy - kV * sx) / n;
+    if (kS < 0) { // a line that would start below zero volts: through zero in its place
+        kS = 0;
+        kV = sxy / sxx;
+    }
+    return {static_cast<float>(kS), static_cast<float>(kV)};
+}
+
 } // namespace
 
 void driverControl() {
@@ -439,6 +493,218 @@ void driverControl() {
         if (ctrlselect::ENABLED) ctrlselect::pump();
         const bool dpadFree = !(ctrlselect::ENABLED && A.now);
 
+        // BIAS TEST: hold A, press UP (forwards) or DOWN (backwards), 2026-12-02. Both sides get the same power
+        // (with the side bias the library's drives use, lemlib::DRIVE_BIAS_FORWARD / _BACKWARD in pid.hpp) and no
+        // steering at all, for BIAS_TEST_IN, and the [BIAS] line says how far the heading moved meanwhile and what
+        // bias to try: a robot whose sides match drives dead straight. Needs about 4 ft clear ahead (or behind).
+        // A stick stops it. Never under field control. Blocks this loop until it ends
+        if (A.now && (UP.pressed() || DOWN.pressed()) && !pros::competition::is_connected()) {
+            constexpr int BIAS_TEST_POWER = 80;    // out of 127
+            constexpr float BIAS_TEST_IN = 36;
+            constexpr int BIAS_TEST_MAX_MS = 2500;
+            constexpr int BIAS_TEST_SKIP_MS = 300; // getting up to speed: the heading is taken from after this
+            constexpr float BIAS_TRACK_IN = 11.61; // track width (robot-config.cpp)
+            const bool forwards = UP.pressed();
+            const int way = forwards ? 1 : -1;
+            const float bias = forwards ? lemlib::DRIVE_BIAS_FORWARD : lemlib::DRIVE_BIAS_BACKWARD;
+            macros::cancel();
+            pathStop("a bias test started");
+            chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+            const lemlib::Pose start = chassis.getPose();
+            lemlib::Pose from = start; // where the measuring starts, once up to speed
+            bool measuring = false;
+            const std::uint32_t t0 = pros::millis();
+            while (pros::millis() - t0 < BIAS_TEST_MAX_MS && chassis.getPose().distance(start) < BIAS_TEST_IN) {
+                if (std::abs(master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) > 20 ||
+                    std::abs(master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y)) > 20)
+                    break;
+                if (!measuring && pros::millis() - t0 >= BIAS_TEST_SKIP_MS) {
+                    from = chassis.getPose();
+                    measuring = true;
+                }
+                leftMotors.move(static_cast<int>(way * BIAS_TEST_POWER * (1 + bias)));
+                rightMotors.move(static_cast<int>(way * BIAS_TEST_POWER * (1 - bias)));
+                pros::delay(10);
+            }
+            const lemlib::Pose cut = chassis.getPose(); // as the power is cut: the braking adds a twist of its own
+            leftMotors.brake();
+            rightMotors.brake();
+            const float dist = from.distance(cut);
+            const float turned = cut.theta - from.theta; // deg, + = clockwise
+            // the left side minus the right side, as a share of their speed: track x turn (rad) / distance. Going
+            // backwards a faster left side turns the robot the other way, hence `way`. Half of it goes on each side
+            const float diff = dist > 1 ? way * BIAS_TRACK_IN * turned * 0.0174533f / dist : 0;
+            if (measuring && dist > 12)
+                std::printf("[BIAS] %s power=%d bias=%+.3f: %.1f in, heading %+.2f deg (%s): the left side ran %.1f%% "
+                            "%s than the right. Try DRIVE_BIAS_%s = %+.3f\n", forwards ? "FORWARDS" : "BACKWARDS",
+                            BIAS_TEST_POWER, bias, dist, turned, turned > 0 ? "clockwise" : "counter-clockwise",
+                            std::fabs(diff) * 100, diff > 0 ? "faster" : "slower", forwards ? "FORWARD" : "BACKWARD",
+                            bias - diff / 2);
+            else
+                std::printf("[BIAS] %s: stopped after %.1f in, too short to tell\n",
+                            forwards ? "FORWARDS" : "BACKWARDS", start.distance(cut));
+            printHealth("after the bias test");
+            char biasLine[20];
+            std::snprintf(biasLine, sizeof(biasLine), "BIAS %+.2f deg     ", turned);
+            master.set_text(0, 0, biasLine);
+            pros::delay(300);
+            chassis.setBrakeMode(braking ? pros::E_MOTOR_BRAKE_BRAKE : pros::E_MOTOR_BRAKE_COAST);
+            for (Button* b : ALL) b->update(); // presses during the drive are stale
+            for (Button* b : ALL) b->update();
+            aUsed = true; // holding A on after it must not swap the heights
+            continue;
+        }
+
+        // TURN SPEED CORRECTION on / off: hold A, press RIGHT (2026-12-02; pid.hpp). Off at start-up; each press
+        // switches it, until the program restarts. The spin test's line (hold A + X) says which it was, and a test
+        // run (hold A + B) after it runs with it. Never under field control
+        if (A.now && RIGHT.pressed() && !ctrlselect::ENABLED && !pros::competition::is_connected()) {
+            const bool on = lemlib::getTurnSpeedKp() == 0;
+            lemlib::setTurnSpeedKp(on ? lemlib::TURN_SPEED_KP_ON : 0);
+            std::printf("[SPEED] turn speed correction %s (%.3f V per rpm); turn balance %s\n", on ? "ON" : "off",
+                        lemlib::getTurnSpeedKp(), lemlib::getTurnBalance().on ? "on" : "off");
+            master.set_text(0, 0, on ? "SPEED FIX on     " : "SPEED FIX off    ");
+            aUsed = true; // holding A on after it must not swap the heights
+        }
+
+        // TURN MEASURE: hold A, press LEFT (2026-12-02). Measures each side of the drive for the turn balance
+        // (pid.hpp): the robot spins in place, clockwise and then back counter-clockwise, at four fixed voltages
+        // each way (the same on both sides, no PID), and each side's motor speed is averaged over the end of every
+        // level. A straight line through each side's four points gives its kS and kV; the [MEASURE] lines print the
+        // points and the numbers, and the balance is switched on with them until the program restarts (the spin
+        // test, hold A + X, then shows what it does). About 7 s, a little over one whole turn each way: lift down,
+        // 3 ft clear all round. A stick stops it and changes nothing. Never under field control. Blocks this loop
+        if (A.now && LEFT.pressed() && !ctrlselect::ENABLED && !pros::competition::is_connected()) {
+            constexpr int LEVELS = 4;
+            constexpr int LEVEL_MV[LEVELS] = {3500, 5000, 6500, 8000};
+            constexpr int LEVEL_MS = 700;
+            constexpr int LEVEL_AVG_MS = 300; // the speed is averaged over this much at the end of each level
+            constexpr int MEASURE_REST_MS = 500;
+            macros::cancel();
+            pathStop("a turn measurement started");
+            printHealth("before the turn measurement");
+            chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+            float rpm[2][2][LEVELS] = {}; // [0 clockwise, 1 counter-clockwise][0 left, 1 right][level]
+            bool stickStop = false;
+            for (int dir = 0; dir < 2 && !stickStop; dir++) {
+                const int way = dir == 0 ? 1 : -1; // clockwise: the left side forwards, the right side backwards
+                for (int k = 0; k < LEVELS && !stickStop; k++) {
+                    double sum[2] = {0, 0};
+                    double watts[2] = {0, 0}; // each side's electrical power per motor, over the same stretch
+                    int n = 0;
+                    const std::uint32_t t0 = pros::millis();
+                    while (pros::millis() - t0 < LEVEL_MS) {
+                        if (std::abs(master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)) > 20 ||
+                            std::abs(master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y)) > 20) {
+                            stickStop = true;
+                            break;
+                        }
+                        leftMotors.move_voltage(way * LEVEL_MV[k]);
+                        rightMotors.move_voltage(-way * LEVEL_MV[k]);
+                        if (pros::millis() - t0 >= LEVEL_MS - LEVEL_AVG_MS) {
+                            sum[0] += std::fabs(groupRpm(leftMotors));
+                            sum[1] += std::fabs(groupRpm(rightMotors));
+                            watts[0] += groupMean(leftMotors.get_power_all());
+                            watts[1] += groupMean(rightMotors.get_power_all());
+                            ++n;
+                        }
+                        pros::delay(10);
+                    }
+                    if (stickStop || n == 0) break;
+                    rpm[dir][0][k] = static_cast<float>(sum[0] / n);
+                    rpm[dir][1][k] = static_cast<float>(sum[1] / n);
+                    std::printf("[MEASURE] turn %s %.1f V: left %.0f rpm %.1f W (%s), right %.0f rpm %.1f W (%s), "
+                                "battery %.2f V\n", dir == 0 ? "CW" : "CCW", LEVEL_MV[k] / 1000.0, rpm[dir][0][k],
+                                watts[0] / n, dir == 0 ? "forwards" : "backwards", rpm[dir][1][k], watts[1] / n,
+                                dir == 0 ? "backwards" : "forwards", pros::battery::get_voltage() / 1000.0);
+                }
+                leftMotors.brake();
+                rightMotors.brake();
+                pros::delay(MEASURE_REST_MS);
+            }
+            if (stickStop) {
+                std::printf("[MEASURE] stopped by a stick: nothing changed\n");
+                master.set_text(0, 0, "MEASURE stopped   ");
+            } else {
+                const lemlib::SideLaw leftFwd = fitSideLaw(rpm[0][0], LEVEL_MV, LEVELS);
+                const lemlib::SideLaw rightRev = fitSideLaw(rpm[0][1], LEVEL_MV, LEVELS);
+                const lemlib::SideLaw leftRev = fitSideLaw(rpm[1][0], LEVEL_MV, LEVELS);
+                const lemlib::SideLaw rightFwd = fitSideLaw(rpm[1][1], LEVEL_MV, LEVELS);
+                lemlib::setTurnBalance({leftFwd, leftRev, rightFwd, rightRev, true});
+                const bool on = lemlib::getTurnBalance().on;
+                std::printf("[MEASURE] TURN_BALANCE_DEFAULT = {{%.3f, %.5f}, {%.3f, %.5f}, {%.3f, %.5f}, {%.3f, %.5f}, "
+                            "true}; // left fwd, left rev, right fwd, right rev: kS volts, kV volts per rpm. %s\n",
+                            leftFwd.kS, leftFwd.kV, leftRev.kS, leftRev.kV, rightFwd.kS, rightFwd.kV, rightRev.kS,
+                            rightRev.kV, on ? "Balance ON until the program restarts" : "REFUSED: balance stays off");
+                // what it does to a turn at 6 V (power 63.5)
+                std::printf("[MEASURE] a 6.0 V turn now sends: clockwise left %.2f V, right %.2f V; counter-clockwise "
+                            "left %.2f V, right %.2f V\n", lemlib::turnBalanced(true, 63.5f) * 12 / 127,
+                            -lemlib::turnBalanced(false, -63.5f) * 12 / 127,
+                            -lemlib::turnBalanced(true, -63.5f) * 12 / 127,
+                            lemlib::turnBalanced(false, 63.5f) * 12 / 127);
+                master.set_text(0, 0, on ? "BALANCE on       " : "BALANCE refused  ");
+            }
+            printHealth("after the turn measurement");
+            pros::delay(300);
+            chassis.setBrakeMode(braking ? pros::E_MOTOR_BRAKE_BRAKE : pros::E_MOTOR_BRAKE_COAST);
+            for (Button* b : ALL) b->update(); // presses during it are stale
+            for (Button* b : ALL) b->update();
+            aUsed = true; // holding A on after it must not swap the heights
+            continue;
+        }
+
+        // SPIN TEST: hold A, press X (2026-12-02; the teaching run that stopped after turn 2 was on this button,
+        // and is off it for now: hold A + Y still stops after turn 3). The robot turns 180 on the spot with LemLib's
+        // own turn, clockwise on the first press, back counter-clockwise on the next, and so on, and prints the pose
+        // before and after as a [SPIN] line. A robot that spins exactly on its tracking centre leaves x and y where
+        // they were; what the line shows is what the odometry adds per turn plus what the robot really moved (mark
+        // the floor under a corner to tell the two apart). The raw wheel readings are in it too: over 180 deg the
+        // sideways wheel, 3.78 in from the spin point, should roll about 685 deg and the forward one, 0.42 in from
+        // it, about 76. Never under field control. Blocks this loop until the turn ends (2.5 s at most)
+        if (A.now && X.pressed() && !pros::competition::is_connected()) {
+            static int spinCount = 0;
+            constexpr int SPIN_TIMEOUT_MS = 2500;
+            constexpr int SPIN_REST_MS = 400; // standing still before the "after" reading
+            macros::cancel();
+            pathStop("a spin test started");
+            const bool clockwise = spinCount % 2 == 0;
+            ++spinCount;
+            chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+            const lemlib::Pose before = chassis.getPose();
+            const double vert0 = verticalEncoder.get_position() / 100.0;   // centidegrees -> degrees
+            const double horiz0 = horizontalEncoder.get_position() / 100.0;
+            const std::uint32_t t0 = pros::millis();
+            // the base class's turn: the team's own adds a minimum speed to small turns, and this must settle
+            // (the way round is given: at exactly 180 either way is "the short way")
+            chassis.lemlib::Chassis::turnToHeading(
+                before.theta + (clockwise ? 180.0f : -180.0f), SPIN_TIMEOUT_MS,
+                {.direction = clockwise ? lemlib::AngularDirection::CW_CLOCKWISE
+                                        : lemlib::AngularDirection::CCW_COUNTERCLOCKWISE});
+            chassis.waitUntilDone();
+            const std::uint32_t ms = pros::millis() - t0;
+            pros::delay(SPIN_REST_MS);
+            const lemlib::Pose after = chassis.getPose();
+            std::printf("[SPIN] n=%d dir=%s before x=%.3f y=%.3f theta=%.2f after x=%.3f y=%.3f theta=%.2f "
+                        "moved dx=%+.3f dy=%+.3f (%.2f in) turned=%+.2f ms=%lu vert_deg=%+.1f horiz_deg=%+.1f "
+                        "balance=%s speedfix=%s\n",
+                        spinCount, clockwise ? "CW" : "CCW", before.x, before.y, before.theta, after.x, after.y,
+                        after.theta, after.x - before.x, after.y - before.y, before.distance(after),
+                        after.theta - before.theta, static_cast<unsigned long>(ms),
+                        verticalEncoder.get_position() / 100.0 - vert0,
+                        horizontalEncoder.get_position() / 100.0 - horiz0,
+                        lemlib::getTurnBalance().on ? "on" : "off", lemlib::getTurnSpeedKp() != 0 ? "on" : "off");
+            printHealth("after the spin");
+            char spinLine[20];
+            std::snprintf(spinLine, sizeof(spinLine), "SPIN %s %.2f in   ", clockwise ? "CW" : "CCW",
+                          before.distance(after));
+            master.set_text(0, 0, spinLine);
+            chassis.setBrakeMode(braking ? pros::E_MOTOR_BRAKE_BRAKE : pros::E_MOTOR_BRAKE_COAST);
+            for (Button* b : ALL) b->update(); // presses during the turn are stale
+            for (Button* b : ALL) b->update();
+            aUsed = true; // holding A on after it must not swap the heights
+            continue;
+        }
+
         // TEST RUN: hold A, press B -> run the auton picked on the brain.
         // Never with field control or a competition switch attached: there,
         // autonomous() is how autons run. Blocks this loop until the routine ends
@@ -447,8 +713,9 @@ void driverControl() {
         // wherever it is; after that the
         // path is recorded without zeroing the pose, so pushing the robot on by hand and tapping Y gives the rest
         // of the way in the routine's own coordinates
-        // hold A + X: stop after turn 2 (facing along the wall); hold A + Y: after turn 3 (the scoop)
-        const int teachStop = !A.now ? 0 : X.pressed() ? 2 : Y.pressed() ? 3 : 0;
+        // hold A + Y: stop after turn 3 (the scoop). (hold A + X stopped after turn 2, facing along the wall, until
+        // 2026-12-02: that button is the spin test above now)
+        const int teachStop = !A.now ? 0 : Y.pressed() ? 3 : 0;
         const bool teachRun = teachStop > 0;
         if (A.now && (B.pressed() || teachRun) && !pros::competition::is_connected()) {
             const int routine = lemlib::selector::auton;
@@ -470,12 +737,16 @@ void driverControl() {
                 std::snprintf(line, sizeof(line), "RUN #%-13d", routine);
                 master.set_text(0, 0, line);
 
+                // the battery and the motors' temperatures before and after the run (2026-12-02; printHealth, above)
+                printHealth("before the run");
+
                 const std::uint32_t t0 = pros::millis();
                 setTestRun(true); // Y stops it from here on (autons.cpp)
                 setTeachRun(teachStop); // a teaching run also stops by itself after that turn
                 runAuton(routine);
                 setTestRun(false);
                 setTeachRun(0);
+                printHealth("after the run");
                 yHoldDone = true; // a Y that started or stopped the run must not zero the pose or print a mark
                 if (testRunWasStopped()) {
                     pathStartHere();
