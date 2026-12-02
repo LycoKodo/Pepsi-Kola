@@ -741,8 +741,8 @@ constexpr float GOAL5_EXIT_WITHIN_IN = 0;
 double scoreFloorDeg = macros::NO_PLACE_FLOOR;
 // TEMPORARY, for testing on the practice field (2026-12-03): every score in the autons lifts at most to pin 6's height
 // (GOAL2_LIFT_DEG, 550): higher, the lift hits a wall that stands on that field. A capped score lets go with no floor.
-// false = the real heights. Set back to false before a real run
-constexpr bool TEST_LIFT_CAP_ON = true;
+// false = the real heights (false again 2026-12-03, after the test runs)
+constexpr bool TEST_LIFT_CAP_ON = false;
 double testLiftCap(double deg) { return TEST_LIFT_CAP_ON ? std::min(deg, GOAL2_LIFT_DEG) : deg; }
 // the next scoring motion the old way (macros::setPlaceClassic): the preload's and pin 5's scores (2026-11-29)
 bool scoreClassic = false;
