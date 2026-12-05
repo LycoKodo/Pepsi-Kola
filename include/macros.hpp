@@ -36,7 +36,9 @@
  */
 namespace macros {
 
-enum class Macro { None, Score, CycleHeight, ToggleRoller, ResetAll, Home, Unload, StowRoller, PickUp, RaiseRight, CascadeLevel, PickUpY, PlaceRelease };
+enum class Macro { None, Score, CycleHeight, ToggleRoller, ResetAll, Home, Unload, StowRoller, PickUp, RaiseRight, CascadeLevel, PickUpY, PlaceRelease,
+                   HomeLift }; // HomeLift: B's lift homing only (to the bottom, zeroed, up to CASCADE_LOAD); the roller
+                               // is not touched. For the autons (2026-12-03)
 
 /** @brief Start the macro task. Call once, in initialize() */
 void init();
@@ -61,6 +63,8 @@ bool isRunning(Macro macro);
 
 /** @brief Next R2 preset goes back to 1 (the Blocks "Height = 1") */
 void resetHeight();
+// R2's next height step (1 = its first height), for the Y press print
+int nextHeight();
 
 /**
  * @brief How fast R1's PlaceRelease drives the lift down, percent, from its next run on. Driver control's R1 sets
@@ -74,6 +78,13 @@ void setPlaceDownPercent(int percent);
  */
 constexpr double NO_PLACE_FLOOR = -1e9;
 void setPlaceFloorDeg(double deg);
+/**
+ * @brief PlaceRelease from its next run on: a landing (the lift slowing or standing still) only counts once the lift
+ * is at or below `deg`, motor degrees. If it stands still above that for PLACE_HIGH_STALL_MS it lets go anyway, so a
+ * pin stuck on a goal's rim is still let go. NO_LAND_BELOW = no such limit (2026-12-03, pin 5)
+ */
+constexpr double NO_LAND_BELOW = 1e9;
+void setPlaceLandBelowDeg(double deg);
 /**
  * @brief PlaceRelease the way it was before 2026-11-29, from its next run on: full speed down, landing only once the
  * lift stands still (200 ms settle, 40 ms still), then brake() and let go. false = today's (the autons pick it per
@@ -90,6 +101,9 @@ void setPlaceOuttakePercent(int percent); // 0 = no outtake, just the 0.3 s wait
  * normally; the autons set 0 for scores that leave as soon as the claw opens (2026-11-30)
  */
 void setPlaceAfterMs(int ms);
+// the next PlaceRelease only: after letting go, the lift keeps going down through the wait (placeAfterMs) instead of
+// holding where it landed (the preload's score, 2026-12-05)
+void setPlaceDownAfterLetGo(bool on);
 /**
  * @brief The next B reset (ResetAll) only: after homing, take the lift up to `deg` instead of CASCADE_LOAD; the one
  * after goes to CASCADE_LOAD again. Driver control's B sets it before each press (2026-12-01); james_67 sets 0 for

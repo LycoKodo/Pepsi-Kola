@@ -98,6 +98,9 @@ void intakeControls(bool dpadFree) {
 enum class Claw { Idle, Grabbing, Caught } claw = Claw::Idle;
 std::uint32_t clawOpenedAt = 0;
 std::uint32_t xMotorsStopAt = 0; // millis() to stop motors 14 and 16 at; 0 = no timer
+// L1's grab, measured (2026-12-04, for pin 5): where the press was and the closest the sensor read while held
+lemlib::Pose l1From(0, 0, 0);
+std::int32_t l1MinMm = 9999;
 
 
 void clawClose() {
@@ -112,12 +115,18 @@ void clawControls() {
         xMotors.move_velocity(rpm(100));
         claw = Claw::Grabbing;
         clawOpenedAt = pros::millis();
-        std::printf("[claw] open (sensor reads %d mm now, closes at %d mm)\n",
-                    static_cast<int>(clawSensor.get_distance()), static_cast<int>(CLAW_CATCH_MM));
+        l1From = chassis.getPose();
+        l1MinMm = 9999;
+        std::printf("[claw] open (sensor reads %d mm now, closes at %d mm) x=%.2f y=%.2f theta=%.1f\n",
+                    static_cast<int>(clawSensor.get_distance()), static_cast<int>(CLAW_CATCH_MM), l1From.x, l1From.y,
+                    l1From.theta);
     }
     if (claw == Claw::Grabbing && pros::millis() - clawOpenedAt >= CLAW_IGNORE_MS &&
         clawSensor.get_distance() > 0 && clawSensor.get_distance() <= CLAW_CATCH_MM) {
-        std::printf("[claw] caught (%d mm): close, intake 2 s more\n", static_cast<int>(clawSensor.get_distance()));
+        const lemlib::Pose p = chassis.getPose();
+        std::printf("[claw] caught (%d mm): close, intake 2 s more; moved %.2f in since the press, x=%.2f y=%.2f "
+                    "theta=%.1f, %d ms\n", static_cast<int>(clawSensor.get_distance()), p.distance(l1From), p.x, p.y,
+                    p.theta, static_cast<int>(pros::millis() - clawOpenedAt));
         setClaw(false); // caught something: close, but keep intaking a moment
         xMotorsStopAt = pros::millis() + CLAW_INTAKE_AFTER_MS;
         claw = Claw::Caught;
@@ -126,7 +135,16 @@ void clawControls() {
         xMotors.brake();
         xMotorsStopAt = 0;
     }
+    if (L1.now) {
+        const std::int32_t mm = clawSensor.get_distance();
+        if (mm > 0 && mm < l1MinMm) l1MinMm = mm;
+    }
     if (L1.released()) {
+        const lemlib::Pose p = chassis.getPose();
+        std::printf("[claw] L1 let go (%s): moved %.2f in since the press, x=%.2f y=%.2f theta=%.1f, sensor %d mm, "
+                    "closest %d mm, held %d ms\n", claw == Claw::Grabbing ? "nothing caught" : "after the catch",
+                    p.distance(l1From), p.x, p.y, p.theta, static_cast<int>(clawSensor.get_distance()),
+                    static_cast<int>(l1MinMm), static_cast<int>(pros::millis() - clawOpenedAt));
         if (claw == Claw::Grabbing) clawClose(); // let go before it caught anything
         claw = Claw::Idle;
     }
@@ -214,11 +232,32 @@ struct PickupHold {
 PickupHold yHold{"Y", ROLLER_Y, Y_PICKUP_MM, macros::Macro::PickUpY}; // ends at alliance L1, then L2
 PickupHold leftHold{"LEFT", ROLLER_LEFT, LEFT_PICKUP_MM, macros::Macro::PickUp};
 
+// driver skills (the Skills tab's DRIVER button, routine DRIVER_SKILLS_ROUTINE): each UP press lifts the lift this
+// much from where it is, instead of moving it while UP is held (2026-12-03)
+constexpr int DRIVER_SKILLS_ROUTINE = 102;
+constexpr double DRIVER_SKILLS_UP_DEG = 400;
+
+// Y (2026-12-03): the lift to the preload's score height, the one james_67 lifts to on the way to its first goal
+// (TO_GOAL_LIFT_DEG in autons.cpp: change both together). Always that height: no stepping like R2
+constexpr double Y_PRELOAD_LIFT_DEG = 500; // (300, the preload's auton height, before 2026-12-04: B leaves it at 295)
+
 void cascadeControls(bool dpadFree) {
-    const bool up = dpadFree && UP.now;
+    if (Y.pressed() && !A.now) { // A+Y is the test runs' stop
+        // (2026-12-04) the lift to 300, and R2's next press starts again from its first height (its count carried
+        // on across Y: R2, Y, R2 went to the next alliance level). No macro cancel
+        std::printf("[Y] press: lift at %.0f -> %.0f\n", cascade.get_position(), Y_PRELOAD_LIFT_DEG);
+        cascade.move_absolute(Y_PRELOAD_LIFT_DEG, rpm(100));
+        macros::resetHeight();
+    }
+    const bool driverSkills = lemlib::selector::auton == DRIVER_SKILLS_ROUTINE;
+    if (driverSkills && dpadFree && UP.pressed()) {
+        macros::cancel();
+        cascade.move_relative(DRIVER_SKILLS_UP_DEG, rpm(100));
+    }
+    const bool up = dpadFree && UP.now && !driverSkills;
     const bool down = dpadFree && DOWN.now;
     const bool grabbed = dpadFree && (UP.pressed() || DOWN.pressed());
-    const bool letGo = dpadFree && (UP.released() || DOWN.released());
+    const bool letGo = dpadFree && ((UP.released() && !driverSkills) || DOWN.released());
 
     // the driver grabbing the cascade always beats a macro
     if (grabbed) macros::cancel();
@@ -243,18 +282,48 @@ void cascadeControls(bool dpadFree) {
 
 // R1's lift-down speed when driving, percent (the autons use 100)
 constexpr int R1_PLACE_DOWN_PCT = 80;
+// R1 at R2's level 1 alliance height (within R1_LEVEL1_WITHIN_DEG of it): the auton's soft score speed (2026-12-04)
+constexpr int R1_LEVEL1_DOWN_PCT = 50;
+constexpr double R1_LEVEL1_WITHIN_DEG = 60;
 // B in driver control: after finding the bottom, the lift goes this far above CASCADE_LOAD (90), driver only; the
 // autons' B reset still goes to CASCADE_LOAD (2026-12-01; 50, 100, then 140 first: not high enough). 160: up to 250
-constexpr double B_LIFT_EXTRA_DEG = 160;
+constexpr double B_LIFT_EXTRA_DEG = subsystems::DRIVER_B_EXTRA_DEG; // (the number is in subsystems.hpp since 2026-12-05) // (160 before 2026-12-04: B went to 250; 195, 200, 205, 215, 225, 235 tried; 2026-12-05: 215, then 15 less)
 // R1's outtake after letting go, percent: 0 = none, only the 0.3 s wait (2026-11-30, to try in driver control whether
 // the outtake does anything; 100 before)
 constexpr int R1_PLACE_OUTTAKE_PCT = 0;
 constexpr int R1_PLACE_AFTER_MS = 300; // the wait after letting go (the auton sets its own)
 
+// L2's grab, measured (2026-12-04, for pin 5's auton grab): the press prints the pose and the claw sensor, the
+// release prints them again with how far the robot went while L2 was held and the closest the sensor read. One line
+// each, no printing while held
+lemlib::Pose l2From(0, 0, 0);
+std::int32_t l2MinMm = 9999;
+void l2GrabLog() {
+    const std::int32_t mm = clawSensor.get_distance();
+    if (L2.pressed()) {
+        l2From = chassis.getPose();
+        l2MinMm = mm > 0 ? mm : 9999;
+        std::printf("[L2] press x=%.2f y=%.2f theta=%.1f sensor=%d mm\n", l2From.x, l2From.y, l2From.theta,
+                    static_cast<int>(mm));
+    } else if (L2.now) {
+        if (mm > 0 && mm < l2MinMm) l2MinMm = mm;
+    } else if (L2.released()) {
+        const lemlib::Pose p = chassis.getPose();
+        std::printf("[L2] release x=%.2f y=%.2f theta=%.1f sensor=%d mm, moved %.2f in while held, closest %d mm\n",
+                    p.x, p.y, p.theta, static_cast<int>(mm), p.distance(l2From), static_cast<int>(l2MinMm));
+    }
+}
+
 void macroControls(bool dpadFree) {
     // R1: lift down onto the pin/cup, then open the claw (the Unload macro is off the buttons now)
     if (R1.pressed()) {
-        macros::setPlaceDownPercent(R1_PLACE_DOWN_PCT);
+        // (2026-12-04) at R2's level 1 alliance height the lift comes down softer, as the auton's level 1 score
+        // (pin 1's, scoreSoft: SOFT_PLACE_DOWN_PCT 50 in autons.cpp)
+        const bool level1 = std::fabs(cascade.get_position() - (subsystems::CASCADE_ALLIANCE[0] +
+                                                                subsystems::DRIVER_ALLIANCE_EXTRA_DEG)) <=
+                            R1_LEVEL1_WITHIN_DEG;
+        std::printf("[R1] lift at %.0f: %s score\n", cascade.get_position(), level1 ? "level 1, soft" : "normal");
+        macros::setPlaceDownPercent(level1 ? R1_LEVEL1_DOWN_PCT : R1_PLACE_DOWN_PCT);
         macros::setPlaceFloorDeg(macros::NO_PLACE_FLOOR); // the driver's R1 goes all the way down if it must
         macros::setPlaceClassic(false);
         macros::setPlaceOuttakePercent(R1_PLACE_OUTTAKE_PCT);
@@ -269,6 +338,7 @@ void macroControls(bool dpadFree) {
     // X held: they outtake (spin out), and the press opens the claw.
     // (L2 was the claw toggle; Y, the old roller toggle / pickup, and X's roller toggle are off the buttons)
     if (L2.pressed()) setClaw(false);
+    l2GrabLog();
     if (X.pressed()) setClaw(true);
     if (L2.now) xMotors.move_velocity(rpm(100));
     else if (X.now) xMotors.move_velocity(-rpm(100));
@@ -401,6 +471,10 @@ void calControls() {
     if (calZeroTicks > 0 && --calZeroTicks == 0) chassis.setPose(0, 0, 0);
     if (pros::competition::is_connected()) return pathStop("field control");
     pathTick();
+    // (2026-12-04) Y's marks and pose zeroing are off: every Y press (the lift to 300) printed a [MARK] too, and a
+    // held Y would zero the pose. true = back on
+    constexpr bool Y_CAL_MARKS = false;
+    if (!Y_CAL_MARKS) return;
     if (Y.pressed()) {
         yDownAt = pros::millis();
         yHoldDone = false;
@@ -493,6 +567,28 @@ lemlib::SideLaw fitSideLaw(const float rpm[], const int mv[], int count) {
 }
 
 } // namespace
+
+// (2026-12-04) at program start, before any auton or driver control: B's reset once (the lift down to its bottom
+// stop and zeroed there, then up to B's height; the roller homed), so the lift's zero is right from the start. Not
+// while disabled (under field control the motors can't move, and the homing would zero wherever the lift sits)
+// (2026-12-04, later) run STARTUP_RESET_DELAY_MS after initialize() asks for it, from a task of its own: asked for
+// straight away in initialize(), the lift never moved (read 0 and "on the bottom" after 290 ms, zeroed in the air)
+constexpr int STARTUP_RESET_DELAY_MS = 1000;
+void startupReset() {
+    static bool started = false;
+    if (started) return;
+    started = true;
+    new pros::Task([] {
+        pros::delay(STARTUP_RESET_DELAY_MS);
+        if (pros::competition::is_disabled()) {
+            std::printf("[startup] B's reset skipped: disabled\n");
+            return;
+        }
+        std::printf("[startup] B's reset: lift at %.0f\n", cascade.get_position());
+        macros::setResetLiftDeg(subsystems::CASCADE_LOAD + B_LIFT_EXTRA_DEG);
+        macros::request(macros::Macro::ResetAll, true);
+    }, "startupReset");
+}
 
 void driverControl() {
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);

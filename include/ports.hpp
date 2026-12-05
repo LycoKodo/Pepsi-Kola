@@ -22,10 +22,11 @@
  *    1  drive left A      motor, blue,  rev
  *    2  drive left B      motor, blue,  rev
  *    3  horizontal odom   rotation sensor  (was placeholder 6)
- *    4  rollerMain        motor, green           A  toggleLift   (unused)
- *    5  rollerTurn        motor, green, rev      B  intakeLift   (unused)
+ *    4  x motor B         motor, green           A  pistonH      claw: L1 (see controls.cpp)
+ *    5  x motor A         motor, green, rev      B  intakeLift   (unused)
  *                                                C  sideToggle   (no button now)
- *                                                H  pistonH      claw: L1 (see controls.cpp)
+ *                                                H  toggleLift   (unused)
+ *    6  claw distance     distance sensor  (L1 closes the claw at 10 cm; was 15 until 2026-12-05)
  *    7  gps               GPS sensor       (read by GPS fusion, gpsfusion::step, only when it is not Off)
  *    8  cascade A        motor, green       (was 10)
  *    9  cascade B         motor, green, rev  (was 14)
@@ -33,9 +34,9 @@
  *   11  drive right A     motor, blue
  *   12  drive right B     motor, blue
  *   13  imu               inertial sensor
- *   14  x motor A         motor, green, rev  (X held: spins with 16)
- *   15  claw distance     distance sensor  (L1 closes the claw at 10 cm)
- *   16  x motor B         motor, green       (X held: spins with 14)
+ *   14  rollerMain        motor, green       (was 4; 2026-12-05)
+ *   15  (free; the claw's sensor until 2026-12-05)
+ *   16  rollerTurn        motor, green, rev  (was 5; 2026-12-05)
  *   17  toggle B          motor, green       (spins when 18 sees yellow/other alliance)
  *   18  optical           colour sensor    (drives toggle B)
  *   19  distance          distance sensor  (PLACEHOLDER; was 17. Hold-Y pickup)
@@ -60,12 +61,12 @@ constexpr std::int8_t RIGHT_B = 12;
 // mechanisms
 constexpr std::int8_t TOGGLE_A = -10; // was intakeBottom. Reversed vs the Blocks project
 constexpr std::int8_t TOGGLE_B = 17; // spins when OPTICAL sees yellow or the other alliance's colour. Not reversed (was the wrong way reversed)
-constexpr std::int8_t ROLLER_MAIN = 4;
-constexpr std::int8_t ROLLER_TURN = -5;
+constexpr std::int8_t ROLLER_MAIN = 14; // (4 until 2026-12-05: swapped with the claw's motors; nothing reads back from it, the [home] lines say "inf")
+constexpr std::int8_t ROLLER_TURN = -16; // (-5 until 2026-12-05, swapped with the claw's motors)
 constexpr std::int8_t CASCADE_A = 8;
 constexpr std::int8_t CASCADE_B = -9;
-constexpr std::int8_t X_MOTOR_A = -14; // X held: spins, with X_MOTOR_B. Reversed
-constexpr std::int8_t X_MOTOR_B = 16;
+constexpr std::int8_t X_MOTOR_A = -5; // X held: spins, with X_MOTOR_B. Reversed (-14 until 2026-12-05)
+constexpr std::int8_t X_MOTOR_B = 4; // (16 until 2026-12-05)
 
 // sensors
 constexpr std::uint8_t VERTICAL_ODOM = 20; // new robot (was 11)
@@ -73,14 +74,14 @@ constexpr std::uint8_t IMU = 13;
 constexpr std::uint8_t HORIZONTAL_ODOM = 3;  // new robot: rolls sideways, 2" omni (was placeholder 6, switched off). Counts reversed: robot-config.cpp constructs it with -HORIZONTAL_ODOM (2026-11-23, pushing right lowered X)
 constexpr std::uint8_t DISTANCE = 19; // PLACEHOLDER (was 17, now toggle B)
 constexpr std::uint8_t OPTICAL = 18;  // colour sensor for TOGGLE_B
-constexpr std::uint8_t CLAW_DISTANCE = 15; // the claw's distance sensor
+constexpr std::uint8_t CLAW_DISTANCE = 6; // the claw's distance sensor (15 until 2026-12-05)
 constexpr std::uint8_t GPS = 7; // GPS sensor: read only by GPS fusion's odometry step, and only when fusion is not Off
 
 // 3-wire ports on the brain
-constexpr char TOGGLE_LIFT = 'A';
+constexpr char TOGGLE_LIFT = 'H'; // unused ('A' until 2026-12-05, swapped with the claw)
 constexpr char INTAKE_LIFT = 'B';
 constexpr char SIDE_TOGGLE = 'C';
-constexpr char PISTON_H = 'H'; // the claw: L1 opens it, closes on CLAW_DISTANCE
+constexpr char PISTON_H = 'A'; // the claw: L1 opens it, closes on CLAW_DISTANCE ('H' until 2026-12-05)
 
 // ---------------------------------------------------------------------------
 // Compile-time wiring check. Two devices on one smart port is the bug that

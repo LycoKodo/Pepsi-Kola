@@ -27,12 +27,15 @@ std::atomic<int> height{1};
 std::atomic<int> placeDownPct{100};
 // the lowest PlaceRelease goes (setPlaceFloorDeg): reaching it counts as landed
 std::atomic<double> placeFloorDeg{NO_PLACE_FLOOR};
+// a landing above this doesn't count (setPlaceLandBelowDeg)
+std::atomic<double> placeLandBelowDeg{NO_LAND_BELOW};
 // PlaceRelease the old way (setPlaceClassic)
 std::atomic<bool> placeClassic{false};
 // the outtake after letting go, percent (setPlaceOuttakePercent)
 std::atomic<int> placeOuttakePct{100};
 // how long PlaceRelease outtakes (or, at 0 percent, waits) after letting go, ms (setPlaceAfterMs)
 std::atomic<int> placeAfterMs{300};
+std::atomic<bool> placeDownAfterLetGo{false}; // setPlaceDownAfterLetGo: the next PlaceRelease only
 // where B's reset leaves the lift after homing, for its next run only (setResetLiftDeg); NO_RESET_LIFT = CASCADE_LOAD
 constexpr double NO_RESET_LIFT = -1;
 std::atomic<double> resetLiftDeg{NO_RESET_LIFT};
@@ -125,7 +128,7 @@ void cycleHeight() {
     height = std::min(step + 1, heights);
 
     // only the lift moves: no intake, no roller (R2 used to start the intake and send the roller out)
-    moveTo(cascade, (neutralHeights ? CASCADE_NEUTRAL : CASCADE_ALLIANCE)[step - 1]);
+    moveTo(cascade, neutralHeights ? CASCADE_NEUTRAL[step - 1] : CASCADE_ALLIANCE[step - 1] + DRIVER_ALLIANCE_EXTRA_DEG);
 }
 
 // X
@@ -157,6 +160,27 @@ void home() {
 // position reading, so a gear that slipped can't leave it stopping too high or pushing on: every B
 // puts 0 back at the real bottom, and R2's heights line up again. Then it goes up to CASCADE_LOAD,
 // the loading height (it doesn't wait for that). @return false if cancelled
+// both lift motors' own positions, for the [home] and [place] lines (2026-12-03): the lift sometimes doesn't go up in
+// the autons, one side seemingly fighting the other; cascade.get_position() reads the first motor only. Flags a gap
+// between the two over LIFT_SIDES_GAP_DEG
+constexpr double LIFT_SIDES_GAP_DEG = 30;
+const char* liftSides() {
+    static char text[64];
+    const std::vector<double> p = cascade.get_position_all();
+    const double a = p.size() > 0 ? p[0] : 0, b = p.size() > 1 ? p[1] : 0;
+    std::snprintf(text, sizeof(text), "[lift A %.0f B %.0f%s]", a, b,
+                  std::fabs(a - b) > LIFT_SIDES_GAP_DEG ? " SIDES DISAGREE" : "");
+    return text;
+}
+// the higher of the two lift motors' positions (2026-12-03): the landing and homing checks use it, so one motor that
+// is stuck or has slipped can't make them think the lift is down while the other side is still up (a run that day:
+// A stuck at -128 while B was up at 222, and the score let go at once, "landed" after 150 ms)
+double liftHigh() {
+    const std::vector<double> p = cascade.get_position_all();
+    if (p.empty()) return cascade.get_position();
+    return p.size() > 1 ? std::max(p[0], p[1]) : p[0];
+}
+
 bool homeCascade() {
     constexpr int HOME_DOWN_PCT = 100; // was 70
     constexpr int HOME_SETTLE_MS = 200;
@@ -165,7 +189,7 @@ bool homeCascade() {
     constexpr int HOME_MAX_MS = 4000;
 
     cascade.move_velocity(-rpm(HOME_DOWN_PCT));
-    const double startPos = cascade.get_position();
+    const double startPos = liftHigh();
     double windowPos = startPos;
     int windowMs = 0;
     for (int t = 0; t < HOME_MAX_MS; t += 10) {
@@ -174,11 +198,12 @@ bool homeCascade() {
             return false;
         }
         pros::delay(10);
-        const double pos = cascade.get_position();
+        const double pos = liftHigh(); // both sides still (was motor A only)
         if (t < HOME_SETTLE_MS || std::fabs(pos - windowPos) >= HOME_STILL_DEG) {
             windowPos = pos; // still moving
             windowMs = 0;
         } else if ((windowMs += 10) >= HOME_STALL_MS) {
+            std::printf("[home] on the bottom, before zeroing: %s\n", liftSides());
             cascade.tare_position_all(); // on the bottom stop: this is 0
             // then up a little, to the loading height (or, for a driver's B, setResetLiftDeg's height; once only)
             const double setDeg = resetLiftDeg.exchange(NO_RESET_LIFT);
@@ -233,7 +258,7 @@ void pickUpY() {
     const int level = yLevel.load();
     yLevel = (level + 1) % Y_LEVELS; // counts as soon as it starts, like R2
     if (!pickUp()) return;
-    moveTo(cascade, CASCADE_ALLIANCE[level]); // intake still running
+    moveTo(cascade, CASCADE_ALLIANCE[level] + DRIVER_ALLIANCE_EXTRA_DEG); // intake still running
 }
 
 // No button (was RIGHT). Outtakes the way R1 does, without R1's drop: outtake for 0.2 s, then keep
@@ -279,8 +304,14 @@ void placeRelease() {
     height = 1;
     const int downPct = classic ? 100 : placeDownPct.load();
     cascade.move_velocity(-rpm(downPct)); // was 50, then 100 (now 80 in autons and driving; 100 classic)
-    const double startPos = cascade.get_position();
+    const double startPos = liftHigh(); // both sides (was motor A only, 2026-12-03)
+    std::printf("[place] starting down from %s\n", liftSides());
     const double floorDeg = placeFloorDeg.load();
+    const double landBelowDeg = placeLandBelowDeg.exchange(NO_LAND_BELOW); // this run only
+    const bool downAfter = placeDownAfterLetGo.exchange(false); // this run only
+    // standing still this long above landBelowDeg lets go anyway (the pin stuck on the goal's rim)
+    constexpr int PLACE_HIGH_STALL_MS = 400;
+    int highStillMs = 0;
     double windowPos = startPos; // where it was at the start of the current still window
     int windowMs = 0;
     // full speed down, in degrees per 10 ms (green cartridge: 1 rpm = 6 deg/s)
@@ -293,12 +324,23 @@ void placeRelease() {
             return;
         }
         pros::delay(10);
-        const double pos = cascade.get_position();
+        const double pos = liftHigh(); // landed only once BOTH sides are down (was motor A only)
         const bool atFloor = pos <= floorDeg; // as low as this score may go: let go here
         const double speed = lastPos - pos; // degrees down this tick
         lastPos = pos;
         slowMs = t >= PLACE_SETTLE_MS && speed < PLACE_SLOW_FRACTION * fullDegPerTick ? slowMs + 10 : 0;
-        const bool slowed = !classic && slowMs >= PLACE_SLOW_MS;
+        bool slowed = !classic && slowMs >= PLACE_SLOW_MS;
+        if (pos > landBelowDeg) { // too high to count as landed: keep pushing down, unless it is truly stuck there
+            const bool still = t >= PLACE_SETTLE_MS && std::fabs(pos - windowPos) < PLACE_STILL_DEG;
+            highStillMs = still ? highStillMs + 10 : 0;
+            if (!still) windowPos = pos;
+            if (highStillMs < PLACE_HIGH_STALL_MS) {
+                windowMs = 0;
+                continue;
+            }
+            std::printf("[place] stuck above %.0f at %.0f for %d ms: letting go there\n", landBelowDeg, pos, highStillMs);
+            slowed = true;
+        }
         if (!atFloor && !slowed && (t < PLACE_SETTLE_MS || std::fabs(pos - windowPos) >= PLACE_STILL_DEG)) {
             windowPos = pos; // still moving: start the window again from here
             windowMs = 0;
@@ -306,19 +348,26 @@ void placeRelease() {
             // landed: hold here, actively (no more going down). brake() alone, with the lift still moving down when the
             // landing was seen, let it carry on down after the claw had let go (2026-11-29): a position target holds
             // it where it landed, PLACE_HOLD_UP_DEG up so it stops pressing on the stack
-            if (classic) cascade.brake(); // (the old way: brake where it is)
+            if (downAfter) cascade.move_velocity(-rpm(downPct)); // keeps going down through the wait (preload)
+            else if (classic) cascade.brake(); // (the old way: brake where it is)
             else cascade.move_absolute(pos + PLACE_HOLD_UP_DEG, rpm(100));
             setClaw(true);   // ...let go of the pin...
-            std::printf("[place] %s at %.0f (from %.0f) after %d ms: claw opened\n",
-                        atFloor ? "reached the floor" : slowed ? "landed (slowed)" : "landed", pos, startPos, t);
+            std::printf("[place] %s at %.0f (from %.0f) after %d ms: claw opened %s\n",
+                        atFloor ? "reached the floor" : slowed ? "landed (slowed)" : "landed", pos, startPos, t,
+                        liftSides());
             // ...and outtake with the claw's motors (14 and 16) for PLACE_OUTTAKE_MS
             // (0 percent: no outtake, just the same wait with the motors stopped, setPlaceOuttakePercent)
-            if (placeOuttakePct.load() > 0) xMotors.move_velocity(-rpm(placeOuttakePct.load()));
+            // (2026-12-05) going down after letting go (the preload, pin 5): the claw's motors outtake meanwhile
+            constexpr int DOWN_AFTER_OUTTAKE_PCT = 100;
+            if (downAfter) xMotors.move_velocity(-rpm(DOWN_AFTER_OUTTAKE_PCT));
+            else if (placeOuttakePct.load() > 0) xMotors.move_velocity(-rpm(placeOuttakePct.load()));
             else xMotors.brake();
             for (int out = 0; out < PLACE_OUTTAKE_MS && !aborted(); out += 10) pros::delay(10);
             std::printf("[place] lift at %.0f after the outtake (%s %.0f); outtake was %d%%, claw motors at %.0f rpm "
-                        "at its end\n", cascade.get_position(), classic ? "old way: braked at" : "held at",
-                        classic ? pos : pos + PLACE_HOLD_UP_DEG, placeOuttakePct.load(), xMotors.get_actual_velocity());
+                        "at its end %s\n", cascade.get_position(), classic ? "old way: braked at" : "held at",
+                        classic ? pos : pos + PLACE_HOLD_UP_DEG, placeOuttakePct.load(), xMotors.get_actual_velocity(),
+                        liftSides());
+            if (downAfter) cascade.brake(); // went down through the wait: stop there
             xMotors.brake();
             return;
         }
@@ -348,6 +397,7 @@ void run(Macro macro) {
         case Macro::RaiseRight: raiseRight(); break;
         case Macro::CascadeLevel: cascadeLevel(); break;
         case Macro::PlaceRelease: placeRelease(); break;
+        case Macro::HomeLift: homeCascade(); break;
         case Macro::None: break;
     }
 }
@@ -402,12 +452,15 @@ bool resetY() {
 bool isRunning(Macro macro) { return current.load() == macro || pending.load() == macro; }
 
 void resetHeight() { height = 1; }
+int nextHeight() { return height.load(); }
 
 void setPlaceDownPercent(int percent) { placeDownPct = percent; }
 void setPlaceFloorDeg(double deg) { placeFloorDeg = deg; }
+void setPlaceLandBelowDeg(double deg) { placeLandBelowDeg = deg; }
 void setPlaceClassic(bool classic) { placeClassic = classic; }
 void setPlaceOuttakePercent(int percent) { placeOuttakePct = percent; }
 void setPlaceAfterMs(int ms) { placeAfterMs = ms; }
+void setPlaceDownAfterLetGo(bool on) { placeDownAfterLetGo = on; }
 void setResetLiftDeg(double deg) { resetLiftDeg = deg; }
 
 bool toggleNeutralHeights() {

@@ -73,7 +73,8 @@ bool imuCalibratedAtBoot() { return imuOkAtBoot; }
 // 0.35 s longer (1.7 s, 1.3 before), not yet looked into. Set at start-up below; hold A + LEFT measures again and
 // uses the new numbers until the program restarts. The last `true` to `false` switches it off
 constexpr lemlib::TurnBalance TURN_BALANCE_MEASURED = {
-    {2.224f, 0.02396f}, {2.292f, 0.01661f}, {1.904f, 0.02337f}, {2.541f, 0.01686f}, true};
+    {2.224f, 0.02396f}, {2.292f, 0.01661f}, {1.904f, 0.02337f}, {2.541f, 0.01686f},
+    false}; // off 2026-12-03 (the user, trying james_67 without it); true = on
 
 void initialize() {
     std::printf("[build] Yoake V0.1, small-upload test 1\n"); // shows which upload is running; bump the number to check a new one
@@ -153,6 +154,7 @@ void initialize() {
     subsystems::holdColourToggleUntilAuton([] { return routineExists(lemlib::selector::auton); });
     subsystems::startColourToggle();
     macros::init();
+    startupReset(); // B's reset once at start (2026-12-04)
 
     lv_obj_del(img); // stop displaying TKSRC Logo as Calibration has ended
 
@@ -164,9 +166,10 @@ void initialize() {
     // (see the button handlers in src/lemlib/selector.cpp for how a button maps to a number).
     // Every tab needs at least one button (LVGL crashes on an empty map), so Qual and AI
     // have a "NONE" placeholder that runAuton() treats as "nothing selected"
-    static const char* qualBtnmMap[] = {"NONE", "james_67", "67james", nullptr};
+    static const char* qualBtnmMap[] = {"NONE", "james_67", "67james", "simple67", nullptr};
     static const char* qualBtnmDesc[] = {"No routine", "james_67: spins toggleB until it sees our alliance colour",
-                                        "67james: new routine, being written", nullptr};
+                                        "67james: new routine, being written",
+                                        "simple67: james_67's points, plain LemLib moves only (no stall checks)", nullptr};
 
     // The Tests tab (the old AI tab, numbers -1, -2...): test runs only, never in a match. Button names must
     // differ (the handler finds the button by its text).
@@ -190,12 +193,16 @@ void initialize() {
         "the claw, lift down. Hold A, press B",
         nullptr};
 
-    // Every tab needs at least one button (LVGL crashes on an empty map): Skills has none yet
-    static const char* skillsBtnmMap[] = {"NONE", nullptr};
-    static const char* skillsBtnmDesc[] = {"No routines yet", nullptr};
+    // Every tab needs at least one button (LVGL crashes on an empty map)
+    // DRIVER (102, 2026-12-03): driver skills. No autonomous runs; in driver control UP lifts the lift a set step
+    // (controls.cpp, DRIVER_SKILLS_UP_DEG) instead of moving while held
+    static const char* skillsBtnmMap[] = {"NONE", "DRIVER", nullptr};
+    static const char* skillsBtnmDesc[] = {"No routine",
+                                           "Driver skills: nothing in autonomous; UP lifts the lift 400 deg a press",
+                                           nullptr};
 
     // 2 = james_67 (Qual tab, second button; 67james is 3); -4 = PIN5 TEST, pins 5-8; 999 = none
-    constexpr int DEFAULT_AUTON = 2;
+    constexpr int DEFAULT_AUTON = 3; // 67james (2026-12-06; james_67, 2, on 2026-12-05; none, 999, on 2026-12-04)
     lemlib::selector::init(DEFAULT_AUTON, qualBtnmMap, AIBtnmMap, skillsBtnmMap, qualBtnmDesc, AIBtnmDesc, skillsBtnmDesc); // declaring default auton
     pidtuner::init(lemlib::selector::tabview); // PID tuning tab, added after the selector's tabs
 }
@@ -244,6 +251,7 @@ void runAuton(int routine) {
     switch (routine) {
         case 2: james_67(); break;              // Qual tab, second button
         case 3: james67b(); break;              // Qual tab, third button ("67james")
+        case 4: simple67(); break;              // Qual tab, fourth button ("simple67")
         // the Tests tab (negative numbers): test runs, each refuses under field control
         case -1: umbmarkSquare(true); break;  // "UMB CW": odometry test, clockwise square
         case -2: umbmarkSquare(false); break; // "UMB CCW": the same, counter-clockwise

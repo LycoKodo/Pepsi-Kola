@@ -15,4 +15,9 @@
  */
 void driverControl();
 
+/**
+ * @brief B's reset once at program start (not while disabled), so the lift is zeroed on its bottom stop.
+ */
+void startupReset();
+
 #endif // CONTROLS_HPP
