@@ -134,11 +134,25 @@ void nextFile() {
 }
 
 // @return false if the card refused (pulled out, full)
+// (2026-12-07) a file that is not there yet is made with "w", and only then added to with "a". On the robot the
+// first test runs left nothing on the card at all (the dump: "no run files on the SD card"), with the card in. The
+// likely cause, not confirmed: the brain's card driver opens "a" only for a file that already exists (VEX's own
+// file call for appending does not create one), so every write was refused, and the note saying so went into the
+// same file that could not be written. "w" on an existing file would empty it, so it is only used when the file is
+// not there. A refusal is now also said on the terminal, once per file (refusedSaid)
+int refusedSaid = 0; // the file number the terminal was last told about
 bool append(const char* text, std::size_t length) {
     if (length == 0) return true;
     if (fileNumber == 0) nextFile();
     FILE* f = std::fopen(fileName, "a");
-    if (f == nullptr) return false;
+    if (f == nullptr && !exists(fileNumber)) f = std::fopen(fileName, "w");
+    if (f == nullptr) {
+        if (refusedSaid != fileNumber) {
+            refusedSaid = fileNumber;
+            std::printf("[runlog] the SD card refused %s: this run is not being saved\n", fileName + 5);
+        }
+        return false;
+    }
     const std::size_t wrote = std::fwrite(text, 1, length, f);
     return std::fclose(f) == 0 && wrote == length; // closed every time: a power cut loses under a second
 }

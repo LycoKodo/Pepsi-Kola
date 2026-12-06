@@ -1,0 +1,223 @@
+Established terminal connection
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  7 2026 02:33:01[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps 7.16 deg/s standing still. Calibrating again
+[imu] STILL creeping 4.84 deg/s after calibrating again (or the robot moved). Restart the program with the robot completely still
+[optical] hue 49  saturation 0.54  proximity 94
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16572 bytes
+[optical] hue 42  saturation 0.49  proximity 88
+[startup] B's reset: lift at 0
+[optical] hue 42  saturation 0.49  proximity 93
+[home] on the bottom, before zeroing: [lift A -216 B -214]
+[home] lift on the bottom after 380 ms (read -214 there): zeroed, up to 320
+[optical] hue 45  saturation 0.61  proximity 190
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 696f6e20302e3635202070726f78696d697479203233350a - pros-cli version:3.5.6
+[optical] hue 44  saturation 0.65  proximity 234
+[optical] hue 44  saturation 0.66  proximity 236
+[optical] hue 47  saturation 0.68  proximity 236
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 79203235350a - pros-cli version:3.5.6
+[optical] hue 48  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+[optical] hue 48  saturation 0.73  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 746f67676c655d2072656420616c6c69616e63652c20736565732079656c6c6f773a207370696e0a - pros-cli version:3.5.6
+[optical] hue 46  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 745b6f70746963616c5d20687565203239202073617475726174696f6e20302e3634202070726f78696d697479203138390a - pros-cli version:3.5.6
+[toggle] red alliance, sees yellow: spin
+[optical] hue 45  saturation 0.59  proximity 199
+[optical] hue 45  saturation 0.58  proximity 188
+[toggle] red alliance, sees red: stop
+[optical] hue 13  saturation 0.69  proximity 241
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 736f75745b6f70746963616c5d20687565203438202073617475726174696f6e20302e3638202070726f78696d697479203233390a - pros-cli version:3.5.6
+[optical] hue 48  saturation 0.68  proximity 239
+[optical] hue 48  saturation 0.69  proximity 234
+[optical] hue 47  saturation 0.69  proximity 247
+[toggle] red alliance, sees red: stop
+[optical] hue 18  saturation 0.69  proximity 252
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 7374696c6c0a - pros-cli version:3.5.6
+[optical] hue 13  saturation 0.70  proximity 239
+[toggle] red alliance, sees yellow: spin
+[optical] hue 45  saturation 0.61  proximity 195
+[optical] hue 46  saturation 0.62  proximity 218
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 67207374696c6c3a2072657374617274207468652070726f6772616d20776974682074686520726f626f7420636f6d706c6574656c79207374696c6c0a - pros-cli version:3.5.6
+[optical] hue 47  saturation 0.66  proximity 245
+[toggle] red alliance, sees nothing: stop
+[optical] hue 12  saturation 0.69  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 5d2072656420616c6c69616e63652c2073656573206e6f7468696e673a2073746f700a - pros-cli version:3.5.6
+[optical] hue 11  saturation 0.73  proximity 255
+[imu] heading creeps 4.85 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 11  saturation 0.72  proximity 255
+ERROR - pros.serial.terminal.terminal:reader - Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55 - pros-cli version:3.5.6
+    raise IOError(f"Couldn't find the response header in the device response after {timeout} s. "
+                  f"Got {rx.hex()} but was expecting {response_header.hex()}")
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6
+Established terminal connection
+
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6e20302e3037202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 267  saturation 0.09  proximity 255
+[optical] hue 251  saturation 0.09  proximity 255
+[imu] heading creeps 4.83 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 253  saturation 0.08  proximity 255
+[toggle] red alliance, sees blue: spin
+[optical] hue 222  saturation 0.27  proximity 255
+[optical] hue 204  saturation 0.27  proximity 255
+[optical] hue 208  saturation 0.29  proximity 250
+[toggle] red alliance, sees red: stop
+[toggle] red alliance, sees blue: spin
+[optical] hue 211  saturation 0.34  proximity 255
+[toggle] red alliance, sees nothing: stop
+[toggle] red alliance, sees blue: spin
+[optical] hue 205  saturation 0.29  proximity 255
+[toggle] red alliance, sees nothing: stop
+[imu] heading creeps 4.98 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 13  saturation 0.70  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 45  saturation 0.67  proximity 255
+[optical] hue 47  saturation 0.58  proximity 217
+[toggle] red alliance, sees nothing: stop
+[optical] hue 182  saturation 0.12  proximity 221
+[toggle] red alliance, sees yellow: spin
+[optical] hue 48  saturation 0.59  proximity 255
+[toggle] red alliance, sees nothing: stop
+[optical] hue 12  saturation 0.72  proximity 255
+[imu] heading creeps 4.79 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 13  saturation 0.70  proximity 255
+[optical] hue 12  saturation 0.71  proximity 255
+[optical] hue 12  saturation 0.71  proximity 255
+[SDLOG] no run files on the SD card
+[optical] hue 12  saturation 0.71  proximity 255
+[optical] hue 12  saturation 0.72  proximity 255
+[optical] hue 13  saturation 0.71  proximity 255
+[imu] heading creeps 4.82 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 11  saturation 0.73  proximity 255
+[optical] hue 12  saturation 0.73  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 202  saturation 0.24  proximity 255
+[toggle] red alliance, sees red: stop
+[toggle] red alliance, sees yellow: spin
+[optical] hue 47  saturation 0.71  proximity 255
+[toggle] red alliance, sees nothing: stop
+[optical] hue 11  saturation 0.74  proximity 255
+[optical] hue 11  saturation 0.73  proximity 255
+[imu] heading creeps 4.83 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 13  saturation 0.73  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 200  saturation 0.28  proximity 255
+[toggle] red alliance, sees red: stop
+[optical] hue 11  saturation 0.74  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 44  saturation 0.68  proximity 255
+[toggle] red alliance, sees nothing: stop
+[optical] hue 195  saturation 0.15  proximity 235
+[optical] hue 195  saturation 0.16  proximity 235
+[toggle] red alliance, sees blue: spin
+[toggle] red alliance, sees nothing: stop
+[imu] heading creeps 4.81 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 193  saturation 0.20  proximity 223
+[toggle] red alliance, sees yellow: spin
+[optical] hue 48  saturation 0.54  proximity 235
+[optical] hue 49  saturation 0.52  proximity 247
+[toggle] red alliance, sees nothing: stop
+[optical] hue 33  saturation 0.46  proximity 255
+[optical] hue 30  saturation 0.55  proximity 230
+[optical] hue 27  saturation 0.62  proximity 255
+[imu] heading creeps 4.85 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 27  saturation 0.58  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 45  saturation 0.70  proximity 255
+[toggle] red alliance, sees nothing: stop
+[optical] hue 41  saturation 0.13  proximity 194
+[toggle] red alliance, sees yellow: spin
+[optical] hue 43  saturation 0.70  proximity 255
+[toggle] red alliance, sees red: stop
+[optical] hue 14  saturation 0.72  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6f70746963616c5d20687565203131202073617475726174696f6e20302e3733202070726f78696d697479203235350a - pros-cli version:3.5.6
+[toggle] red alliance, sees yellow: spin
+[optical] hue 47  saturation 0.58  proximity 255
+[toggle] red alliance, sees red: stop
+[optical] hue 13  saturation 0.73  proximity 255
+[optical] hue 15  saturation 0.71  proximity 253
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 73656573207265643a2073746f700a - pros-cli version:3.5.6
+[toggle] red alliance, sees blue: spin
+[optical] hue 202  saturation 0.31  proximity 253
+[toggle] red alliance, sees red: stop
+[imu] heading creeps 4.79 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 11  saturation 0.72  proximity 255
+[SDLOG] no run files on the SD card
+[optical] hue 30  saturation 0.67  proximity 247
+[toggle] red alliance, sees yellow: spin
+[optical] hue 48  saturation 0.53  proximity 241
+[optical] hue 13  saturation 0.73  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 49  saturation 0.52  proximity 239
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 696f6e20302e3732202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 11  saturation 0.73  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 48  saturation 0.72  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 79203234380a - pros-cli version:3.5.6
+[toggle] red alliance, sees nothing: stop
+[optical] hue 12  saturation 0.71  proximity 255
+[optical] hue 11  saturation 0.71  proximity 255
+[optical] hue 32  saturation 0.67  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6465672f7320776974682074686520726f626f74207374616e64696e67207374696c6c3a2072657374617274207468652070726f6772616d20776974682074686520726f626f7420636f6d706c6574656c79207374696c6c0a - pros-cli version:3.5.6
+[optical] hue 47  saturation 0.61  proximity 227
+[optical] hue 47  saturation 0.47  proximity 233
+[optical] hue 47  saturation 0.67  proximity 255
+[toggle] red alliance, sees nothing: stop
+[optical] hue 12  saturation 0.71  proximity 251
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 7374696c6c0a - pros-cli version:3.5.6
+[optical] hue 12  saturation 0.73  proximity 251
+[optical] hue 12  saturation 0.72  proximity 252
+[optical] hue 12  saturation 0.72  proximity 250
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 67207374696c6c3a2072657374617274207468652070726f6772616d20776974682074686520726f626f7420636f6d706c6574656c79207374696c6c0a - pros-cli version:3.5.6
+[optical] hue 13  saturation 0.73  proximity 249
+[optical] hue 12  saturation 0.72  proximity 251
+[imu] heading creeps 4.80 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 12  saturation 0.72  proximity 250
+[optical] hue 12  saturation 0.73  proximity 251
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 79203235300a - pros-cli version:3.5.6
+[optical] hue 13  saturation 0.72  proximity 251
+[optical] hue 13  saturation 0.72  proximity 250
+[optical] hue 12  saturation 0.72  proximity 250
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 79203235320a - pros-cli version:3.5.6
+[optical] hue 12  saturation 0.72  proximity 251
+[optical] hue 12  saturation 0.72  proximity 251
+[optical] hue 13  saturation 0.72  proximity 249
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 7374696c6c0a - pros-cli version:3.5.6
+[optical] hue 12  saturation 0.70  proximity 253
+[optical] hue 13  saturation 0.71  proximity 252
+[optical] hue 12  saturation 0.71  proximity 252
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 67207374696c6c3a2072657374617274207468652070726f6772616d20776974682074686520726f626f7420636f6d706c6574656c79207374696c6c0a - pros-cli version:3.5.6
+[optical] hue 12  saturation 0.72  proximity 251
+[optical] hue 12  saturation 0.72  proximity 252
+[imu] heading creeps 4.83 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 13  saturation 0.72  proximity 251
+[optical] hue 13  saturation 0.72  proximity 251
+[imu] heading creeps 4.81 deg/s with the robot standing still: restart the program with the robot completely still
+[optical] hue 22  saturation 0.62  proximity 255
+[optical] hue 20  saturation 0.68  proximity 255
+ERROR - pros.serial.terminal.terminal:reader - Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55 - pros-cli version:3.5.6
+    raise IOError(f"Couldn't find the response header in the device response after {timeout} s. "
+                  f"Got {rx.hex()} but was expecting {response_header.hex()}")
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6

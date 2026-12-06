@@ -6139,3 +6139,59 @@ ERROR - pros.serial.terminal.terminal:reader - [Errno 6] Device not configured -
     s = fcntl.ioctl(self.fd, TIOCINQ, TIOCM_zero_str)
 OSError: [Errno 6] Device not configured
 WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6
+Established terminal connection
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  7 2026 02:33:01[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps 0.001 deg/s standing still, fine
+[optical] hue 55  saturation 0.21  proximity 13
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16572 bytes
+[optical] hue 49  saturation 0.22  proximity 17
+[startup] B's reset: lift at 0
+[optical] hue 44  saturation 0.20  proximity 16
+[home] on the bottom, before zeroing: [lift A 0 B -0]
+[home] lift on the bottom after 290 ms (read 0 there): zeroed, up to 320
+[optical] hue 44  saturation 0.20  proximity 19
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 35  saturation 0.25  proximity 19
+[optical] hue 36  saturation 0.26  proximity 21
+[optical] hue 43  saturation 0.21  proximity 18
+[optical] hue 40  saturation 0.18  proximity 16
+[optical] hue 37  saturation 0.19  proximity 15
+[optical] hue 40  saturation 0.18  proximity 15
+[optical] hue 45  saturation 0.20  proximity 18
+[optical] hue 39  saturation 0.19  proximity 16
+[optical] hue 40  saturation 0.18  proximity 17
+[optical] hue 42  saturation 0.18  proximity 18
+[optical] hue 39  saturation 0.19  proximity 16
+[optical] hue 40  saturation 0.19  proximity 19
+[optical] hue 34  saturation 0.17  proximity 16
+[optical] hue 36  saturation 0.15  proximity 17
+[MARK] set=0 mark=1 x=-0.000 y=0.000 theta=-0.006 imu_deg=-0.006 vert_deg=0.00 horiz_deg=0.00
+[optical] hue 40  saturation 0.20  proximity 19
+[optical] hue 35  saturation 0.23  proximity 14
+[optical] hue 33  saturation 0.27  proximity 23
+[optical] hue 33  saturation 0.26  proximity 18
+ERROR - pros.serial.terminal.terminal:reader - Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55 - pros-cli version:3.5.6
+    raise IOError(f"Couldn't find the response header in the device response after {timeout} s. "
+                  f"Got {rx.hex()} but was expecting {response_header.hex()}")
+OSError: Couldn't find the response header in the device response after 2.0 s. Got  but was expecting aa55
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6

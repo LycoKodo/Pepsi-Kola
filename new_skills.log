@@ -1,0 +1,234 @@
+Established terminal connection
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  7 2026 02:33:01[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps 0.000 deg/s standing still, fine
+[optical] hue 48  saturation 0.74  proximity 255
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16572 bytes
+[optical] hue 47  saturation 0.72  proximity 255
+[startup] B's reset skipped: disabled
+[optical] hue 47  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.72  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 79656c6c6f773a207370696e0a - pros-cli version:3.5.6
+[optical] hue 47  saturation 0.72  proximity 255
+[toggle] red alliance, sees red: stop
+[optical] hue 11  saturation 0.73  proximity 254
+[auton t=1.0s] swing start: 520 ms, at (-2.2, 4.0) heading -35.7
+[optical] hue 37  saturation 0.39  proximity 21
+[optical] hue 47  saturation 0.34  proximity 14
+[optical] hue 48  saturation 0.36  proximity 16
+[auton t=2.5s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 579
+[auton t=2.5s] scoring started 4.0 in from the goal
+[place] starting down from [lift A 579 B 578]
+[optical] hue 44  saturation 0.34  proximity 17
+[optical] hue 44  saturation 0.34  proximity 15
+[place] landed (slowed) at 56 (from 579) after 620 ms: claw opened [lift A 48 B 56]
+[auton t=3.1s] to (-13.8, 20.1, 0): 1410 ms, LemLib ended it (its own exit or the timeout); ended 3.11 in off at (-13.1, 17.1), heading -1.7 deg off
+[place] lift at -208 after the outtake (held at 96); outtake was 0%, claw motors at -195 rpm at its end [lift A -208 B -212]
+[auton t=3.4s] preload: pushed in 270 ms while scoring
+[optical] hue 44  saturation 0.35  proximity 16
+[optical] hue 44  saturation 0.34  proximity 16
+[home] on the bottom, before zeroing: [lift A -239 B -236]
+[home] lift on the bottom after 290 ms (read -236 there): zeroed, up to 320
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 42  saturation 0.36  proximity 14
+[optical] hue 38  saturation 0.36  proximity 17
+[auton t=5.5s] pin (-33.9, 20.3): claw closed (caught on the way, sensor 100 mm, 3.2 in from the point; early catch 3.9 in out)
+[auton t=5.5s] pin (-33.9, 20.3): robot at (-31.0, 17.8) heading -45.6 when the claw closed (wanted -45.0), 0.3 in to the right of its line in, 3.9 in short of the point
+[optical] hue 47  saturation 0.35  proximity 16
+[optical] hue 41  saturation 0.35  proximity 15
+[optical] hue 42  saturation 0.35  proximity 16
+[optical] hue 44  saturation 0.34  proximity 14
+[auton t=7.5s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 625
+[auton t=7.5s] scoring started 6.7 in from the goal: stalled at (-18.0, 22.9) heading 91.9, 1330 ms in
+[place] starting down from [lift A 625 B 623]
+[optical] hue 43  saturation 0.35  proximity 16
+[optical] hue 42  saturation 0.34  proximity 16
+[auton t=8.4s] to (-11.3, 23.5, 90): 2220 ms, LemLib ended it (its own exit or the timeout); ended 6.67 in off at (-17.9, 22.9), heading 2.0 deg off
+[place] landed (slowed) at 192 (from 625) after 840 ms: claw opened [lift A 194 B 196]
+[place] lift at 194 after the outtake (held at 232); outtake was 0%, claw motors at -11 rpm at its end [lift A 194 B 196]
+[optical] hue 43  saturation 0.35  proximity 12
+[optical] hue 43  saturation 0.35  proximity 14
+[home] on the bottom, before zeroing: [lift A -4 B -0]
+[home] lift on the bottom after 420 ms (read -0 there): zeroed, up to 320
+[optical] hue 36  saturation 0.36  proximity 13
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 31  saturation 0.48  proximity 16
+[auton t=10.4s] pin (-14.1, 44.5): claw closed (caught on the way, sensor 89 mm, 5.4 in from the point; early catch 6.1 in out)
+[auton t=10.4s] pin (-14.1, 44.5): robot at (-18.4, 40.2) heading 45.0 when the claw closed (wanted 47.5), 0.2 in to the right of its line in, 6.1 in short of the point
+[optical] hue 43  saturation 0.33  proximity 15
+[optical] hue 43  saturation 0.36  proximity 17
+[optical] hue 43  saturation 0.37  proximity 15
+[optical] hue 48  saturation 0.33  proximity 16
+[auton t=12.5s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 824
+[auton t=12.5s] scoring started 4.0 in from the goal: stalled at (-12.0, 26.0) heading -174.1, 1450 ms in
+[place] starting down from [lift A 824 B 824]
+[optical] hue 46  saturation 0.32  proximity 16
+[optical] hue 46  saturation 0.32  proximity 15
+[auton t=13.1s] to (-11.5, 22.0, 180): 2070 ms, LemLib ended it (its own exit or the timeout); ended 3.90 in off at (-12.1, 25.8), heading 5.6 deg off
+[place] landed (slowed) at 375 (from 824) after 570 ms: claw opened [lift A 377 B 338 SIDES DISAGREE]
+[place] lift at 377 after the outtake (held at 415); outtake was 0%, claw motors at -0 rpm at its end [lift A 377 B 338 SIDES DISAGREE]
+[optical] hue 46  saturation 0.34  proximity 15
+[optical] hue 31  saturation 0.41  proximity 16
+[home] on the bottom, before zeroing: [lift A 2 B -3]
+[home] lift on the bottom after 570 ms (read 2 there): zeroed, up to 320
+[optical] hue 39  saturation 0.39  proximity 16
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 40  saturation 0.34  proximity 15
+[optical] hue 42  saturation 0.32  proximity 14
+[auton t=15.6s] pin 3/4: straight in 7.8 in held on 90.0 (started at 89.7, ended at 89.1), caught the pin, sensor 81 mm
+[auton t=15.6s] pin 3/4: heading when the sensor saw the pin 89.0, lowest 88.8, highest 89.7 on the way in, y 56.4 -> 56.4 (steered to y nan)
+[optical] hue 42  saturation 0.34  proximity 14
+[optical] hue 41  saturation 0.34  proximity 13
+[optical] hue 27  saturation 0.44  proximity 13
+[optical] hue 38  saturation 0.41  proximity 17
+[auton t=18.0s] pin 3/4: lined up (no stop) at (-12.9, 45.2) (spot (-12.0, 38.0)), heading 163.3
+[optical] hue 36  saturation 0.40  proximity 16
+[optical] hue 38  saturation 0.38  proximity 15
+[optical] hue 46  saturation 0.33  proximity 14
+[auton t=19.3s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 1026
+[auton t=19.3s] scoring started 3.1 in from the goal: stalled at (-12.5, 25.1) heading -174.0, 350 ms in
+[place] starting down from [lift A 1026 B 1026]
+[optical] hue 46  saturation 0.33  proximity 15
+[auton t=20.0s] to (-12.0, 22.0, 180): 1090 ms, LemLib ended it (its own exit or the timeout); ended 3.23 in off at (-12.6, 25.2), heading 0.0 deg off
+[place] landed (slowed) at 463 (from 1026) after 690 ms: claw opened [lift A 468 B 467]
+[place] lift at 468 after the outtake (held at 503); outtake was 0%, claw motors at -4 rpm at its end [lift A 468 B 467]
+[optical] hue 46  saturation 0.32  proximity 16
+[optical] hue 45  saturation 0.33  proximity 13
+[optical] hue 35  saturation 0.40  proximity 13
+[home] on the bottom, before zeroing: [lift A -2 B 2]
+[home] lift on the bottom after 640 ms (read 2 there): zeroed, up to 320
+[optical] hue 42  saturation 0.34  proximity 17
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 39  saturation 0.35  proximity 16
+[auton t=22.5s] pin 3/4: straight in 8.8 in held on 90.0 (started at 89.7, ended at 89.8), caught the pin, sensor 84 mm
+[auton t=22.5s] pin 3/4: heading when the sensor saw the pin 90.5, lowest 89.7, highest 90.6 on the way in, y 54.8 -> 54.3 (steered to y nan)
+[optical] hue 44  saturation 0.33  proximity 13
+[optical] hue 44  saturation 0.33  proximity 14
+[optical] hue 40  saturation 0.33  proximity 14
+[optical] hue 32  saturation 0.40  proximity 17
+[optical] hue 31  saturation 0.40  proximity 16
+[optical] hue 33  saturation 0.39  proximity 14
+[optical] hue 46  saturation 0.33  proximity 15
+[auton t=25.7s] pin 4 (curve): straight in 29.5 in held on 180.0, stalled at (-13.1, 23.9) heading -175.7, 1580 ms
+[auton t=25.7s] pin 4 (curve) path, ms:(x,y) then deg clockwise of 180 it points/aims (line x -12.0): 0:(-15.9,53.3)-16/-12 200:(-15.9,53.2)-14/-12 400:(-15.4,51.4)-14/-10 600:(-14.3,47.1)-12/-7 800:(-13.5,41.8)-7/-4 1000:(-13.1,35.7)-3/-3 1200:(-12.9,29.4)-3/-3 1400:(-13.2,23.9)+3/-3
+[optical] hue 46  saturation 0.32  proximity 16
+[auton t=26.3s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 1176
+[place] starting down from [lift A 1176 B 1176]
+[optical] hue 47  saturation 0.33  proximity 14
+[place] landed (slowed) at 698 (from 1176) after 600 ms: claw opened [lift A 705 B 706]
+[place] lift at 705 after the outtake (held at 738); outtake was 0%, claw motors at -0 rpm at its end [lift A 705 B 706]
+[optical] hue 47  saturation 0.32  proximity 13
+[optical] hue 48  saturation 0.33  proximity 13
+[optical] hue 38  saturation 0.39  proximity 16
+[optical] hue 38  saturation 0.36  proximity 15
+[home] on the bottom, before zeroing: [lift A 1 B -2]
+[home] lift on the bottom after 850 ms (read 1 there): zeroed, up to 0
+[optical] hue 40  saturation 0.31  proximity 15
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[auton t=29.3s] pin 5: backed from (-13.1, 23.9) heading -177.4 to the point pin 4's back-up aimed at (-11.7, 49.2), 25.4 in away; at (-10.5, 54.3) heading 90.5 after the turn
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 206174207820302e302c206261636b6564206f666620746f207820302e302c2073656e736f72203733206d6d20287361772069742061742078202d302e32290a - pros-cli version:3.5.6
+[optical] hue 42  saturation 0.34  proximity 13
+[optical] hue 42  saturation 0.34  proximity 14
+[optical] hue 42  saturation 0.33  proximity 15
+[optical] hue 42  saturation 0.36  proximity 15
+[auton t=32.0s] goal 2's side: the turn to 225.0 took 820 ms
+[auton t=32.0s] to goal 2's side: from (1.3, 54.3) heading 86.6, backed to (-14.9, 56.4) (spot (-18.7, 56.3)), at (-26.1, 52.6) heading 225.6 after the turn
+[optical] hue 42  saturation 0.48  proximity 19
+[auton t=32.5s] goal 2: straight in 7.1 in held on 225.0, got there at (-31.7, 48.3) heading -128.4, 430 ms
+[optical] hue 44  saturation 0.37  proximity 14
+[auton t=32.8s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 398
+[place] starting down from [lift A 398 B 398]
+[optical] hue 40  saturation 0.36  proximity 16
+[place] landed (slowed) at 58 (from 398) after 570 ms: claw opened [lift A 62 B 61]
+[optical] hue 40  saturation 0.36  proximity 15
+[place] lift at 100 after the outtake (held at 98); outtake was 0%, claw motors at -0 rpm at its end [lift A 100 B 98]
+[auton t=33.8s] pin 5: pushed in 400 ms more while the score finished
+[optical] hue 43  saturation 0.35  proximity 12
+[auton t=34.2s] off goal 2: backed 7.1 of 7.0 in in 430 ms, to (-29.6, 51.0) heading -134.5
+[home] on the bottom, before zeroing: [lift A -4 B -0]
+[home] lift on the bottom after 310 ms (read -0 there): zeroed, up to 0
+[optical] hue 44  saturation 0.37  proximity 15
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[auton t=35.0s] back to the loader: turned to 76.08 (target 75.0) at (-22.0, 53.2) (aimed at y 54.3)
+[auton t=35.0s] back from goal 2's side: at (-22.0, 53.2) heading 76.1 before the grab (last grab ended at (1.3, 54.3), the grabs' line y 54.3)
+[optical] hue 42  saturation 0.34  proximity 15
+[optical] hue 43  saturation 0.33  proximity 13
+[auton t=35.9s] pin 6-8: straight in 19.9 in held on 90.0 (started at 76.1, ended at 95.0), caught the pin, sensor 78 mm
+[auton t=35.9s] pin 6-8: heading when the sensor saw the pin 92.7, lowest 74.9, highest 95.6 on the way in, y 53.2 -> 53.6 (steered to y 54.3)
+[auton t=35.9s] pin 6-8: slowed by distance from x nan, ended at x -2.1 (the last grab ended at x 1.3), 890 ms for the drive in
+[optical] hue 44  saturation 0.33  proximity 17
+[auton t=36.4s] rollers stopped 500 ms after the claw closed (time, lift at 319); they were turning at 214 and 238 rpm
+[optical] hue 42  saturation 0.32  proximity 14
+[optical] hue 33  saturation 0.47  proximity 16
+[auton t=37.4s] goal 2's side: the turn to 225.0 took 680 ms
+[auton t=37.4s] to goal 2's side: from (-2.1, 53.6) heading 95.0, backed to (-18.5, 52.4) (spot (-22.1, 56.3)), at (-32.9, 48.7) heading 221.9 after the turn
+[optical] hue 41  saturation 0.35  proximity 15
+[optical] hue 44  saturation 0.34  proximity 16
+[auton t=38.1s] goal 2: straight in 4.0 in held on 225.0, stalled at (-33.0, 44.7) heading -168.6, 690 ms
+[auton t=38.1s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 624
+[place] starting down from [lift A 624 B 624]
+[optical] hue 43  saturation 0.33  proximity 14
+[place] landed (slowed) at 287 (from 624) after 550 ms: claw opened [lift A 291 B 294]
+[place] lift at 291 after the outtake (held at 327); outtake was 0%, claw motors at -0 rpm at its end [lift A 291 B 294]
+[optical] hue 41  saturation 0.35  proximity 13
+[auton t=39.4s] off goal 2: backed 7.0 of 7.0 in in 600 ms, to (-31.4, 51.5) heading -171.4
+[optical] hue 42  saturation 0.36  proximity 16
+[home] on the bottom, before zeroing: [lift A 3 B -0]
+[home] lift on the bottom after 490 ms (read 3 there): zeroed, up to 0
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 42  saturation 0.34  proximity 14
+[optical] hue 40  saturation 0.33  proximity 16
+[auton t=40.7s] back to the loader: turned to 167.88 (target 76.2) at (-31.1, 51.2) (aimed at y 54.3)
+[auton t=40.7s] back from goal 2's side: at (-31.1, 51.2) heading 167.9 before the grab (last grab ended at (-2.1, 53.6), the grabs' line y 54.3)
+[optical] hue 41  saturation 0.33  proximity 16
+[optical] hue 42  saturation 0.34  proximity 15
+[optical] hue 42  saturation 0.34  proximity 15
+[optical] hue 42  saturation 0.34  proximity 15
+[optical] hue 40  saturation 0.33  proximity 16
+[auton t=43.2s] pin 6-8: straight in 3.7 in held on 90.0 (started at 167.9, ended at -178.0), timed out, closed anyway, sensor 696 mm
+[auton t=43.2s] pin 6-8: heading when the sensor saw the pin nan, lowest -180.0, highest 179.8 on the way in, y 51.2 -> 47.5 (steered to y 54.3)
+[auton t=43.2s] pin 6-8: slowed by distance from x nan, ended at x -31.0 (the last grab ended at x -2.1), 2500 ms for the drive in
+[optical] hue 44  saturation 0.34  proximity 13
+[auton t=43.7s] rollers stopped 500 ms after the claw closed (time, lift at 319); they were turning at 216 and 206 rpm
+[optical] hue 41  saturation 0.35  proximity 13
+[optical] hue 40  saturation 0.36  proximity 16
+[optical] hue 41  saturation 0.35  proximity 15
+[optical] hue 40  saturation 0.36  proximity 16
+[optical] hue 40  saturation 0.36  proximity 14
+[optical] hue 41  saturation 0.35  proximity 14
+[optical] hue 42  saturation 0.34  proximity 16
+[optical] hue 45  saturation 0.34  proximity 15
+[optical] hue 39  saturation 0.42  proximity 16
+[optical] hue 42  saturation 0.38  proximity 15
+[optical] hue 40  saturation 0.40  proximity 15
+[optical] hue 41  saturation 0.37  proximity 15
+[optical] hue 38  saturation 0.38  proximity 16
+[optical] hue 40  saturation 0.36  proximity 17
+[optical] hue 41  saturation 0.38  proximity 17
+[optical] hue 37  saturation 0.39  proximity 17
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6
