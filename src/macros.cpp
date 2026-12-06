@@ -39,6 +39,8 @@ std::atomic<bool> placeDownAfterLetGo{false}; // setPlaceDownAfterLetGo: the nex
 // where B's reset leaves the lift after homing, for its next run only (setResetLiftDeg); NO_RESET_LIFT = CASCADE_LOAD
 constexpr double NO_RESET_LIFT = -1;
 std::atomic<double> resetLiftDeg{NO_RESET_LIFT};
+// true once homeCascade has zeroed the lift on its bottom stop (liftHomed, 2026-12-06)
+std::atomic<bool> liftZeroedOnBottom{false};
 // Which heights R2's presets 1-3 use: true = CASCADE_NEUTRAL, false = CASCADE_ALLIANCE (boot)
 std::atomic<bool> neutralHeights{false};
 // Which LEFT press is next: 1 = cascade to level 1, 2 = level 2 (and every press after it).
@@ -205,6 +207,7 @@ bool homeCascade() {
         } else if ((windowMs += 10) >= HOME_STALL_MS) {
             std::printf("[home] on the bottom, before zeroing: %s\n", liftSides());
             cascade.tare_position_all(); // on the bottom stop: this is 0
+            liftZeroedOnBottom = true;
             // then up a little, to the loading height (or, for a driver's B, setResetLiftDeg's height; once only)
             const double setDeg = resetLiftDeg.exchange(NO_RESET_LIFT);
             const double upTo = setDeg >= 0 ? setDeg : CASCADE_LOAD;
@@ -462,6 +465,7 @@ void setPlaceOuttakePercent(int percent) { placeOuttakePct = percent; }
 void setPlaceAfterMs(int ms) { placeAfterMs = ms; }
 void setPlaceDownAfterLetGo(bool on) { placeDownAfterLetGo = on; }
 void setResetLiftDeg(double deg) { resetLiftDeg = deg; }
+bool liftHomed() { return liftZeroedOnBottom.load(); }
 
 bool toggleNeutralHeights() {
     const bool now = !neutralHeights.load(); // only the driver loop writes it

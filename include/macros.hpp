@@ -111,6 +111,13 @@ void setPlaceDownAfterLetGo(bool on);
  * A negative `deg` clears it
  */
 void setResetLiftDeg(double deg);
+/**
+ * @brief true once the lift has been driven onto its bottom stop and zeroed there since the program started (B's
+ * reset; the start-up one counts). false: its zero is still where the lift sat at power-on, which today's boots
+ * found 126 to 272 deg above the bottom. That happens when the program starts while field control holds the robot
+ * disabled: the start-up reset is skipped (controls.cpp), so only in a match (2026-12-06)
+ */
+bool liftHomed();
 /** @brief Swap R2's heights between neutral and alliance goal (A held 1 s). @return true = neutral now */
 bool toggleNeutralHeights();
 /** @brief Next LEFT press goes back to cascade level 1 (RIGHT) */

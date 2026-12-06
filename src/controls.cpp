@@ -582,6 +582,10 @@ void startupReset() {
         pros::delay(STARTUP_RESET_DELAY_MS);
         if (pros::competition::is_disabled()) {
             std::printf("[startup] B's reset skipped: disabled\n");
+            // (2026-12-06) say so on the controller: the lift's zero is then its power-on spot (126 to 272 above the
+            // bottom on today's boots) until the first B, and closeSide's first lift is a guess (startLiftReady,
+            // autons.cpp). Starting the program before the field cable goes in avoids it
+            master.set_text(2, 0, "LIFT NOT ZEROED   ");
             return;
         }
         std::printf("[startup] B's reset: lift at %.0f\n", cascade.get_position());

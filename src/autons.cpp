@@ -457,7 +457,13 @@ constexpr float GOAL_THETA = 0;
 // usually does, but it just takes a while, and it's not predictable"). At 2000 a slow get-away left the drive out of
 // time short of the goal. A clean run is no slower: the score starts 4 in out and the claw opening ends the drive.
 // Where it may score is set by place, not by this (PRELOAD_STALL_WITHIN_IN)
-constexpr int TO_GOAL_TIMEOUT_MS = 5000; // was 2000, and 3000 before that
+// (2026-12-06, later) 5000 -> 14000: time must never decide the preload. In a match with the 5 s limit the robot hung
+// on the wall, then "slammed scored onto the mat": when the clock ran out inside PRELOAD_STALL_WITHIN_IN it scored
+// where it was, and outside it the routine carried on with the pin in the claw (the back-up's B reset drives the
+// lift down with it, pin 1's grab opens the claw), the same to look at. The user: "its okay if we take longer for
+// this movement. because if this misses everything afterwards cant score". 14 s is the rest of a 15 s period: the
+// same drive just keeps going until the robot is at the goal by the odometry
+constexpr int TO_GOAL_TIMEOUT_MS = 14000; // was 5000, 2000, and 3000 before that
 // the preload's score: the robot drives on in at this power (held on GOAL_THETA) until the scoring motion is over,
 // PRELOAD_PUSH_MAX_MS at most (2026-12-05)
 constexpr int PRELOAD_PUSH_POWER = 40; // out of 127 (first guess)
@@ -1230,7 +1236,12 @@ bool scoreSquareUp = false;
 // out; on 2026-12-06 the one run that caught the tunnel pin put it down 8.8 in short, 0.35 s into that drive, the
 // robot slow to get going after a back-out that had run out of time
 float scoreStallWithinIn = 0;
-constexpr float PRELOAD_STALL_WITHIN_IN = 10;
+// (2026-12-06, later) 10 -> 6, the user: "the robot is very close to the goal. 10 inch is like a decent amount". All
+// 11 logged preload scores started 3.8 to 4.0 in out (the robot meets the goal about 4 in before its point); in
+// tools/sim the robot 10 in out is still turned 22 deg and doing 26 in/s, at 6 in out 10 deg and 18 in/s. 6 leaves
+// 2 in for a goal that sits closer on another field: nearer than that and the robot would push on it and never score.
+// The "not getting anywhere" check (SCORE_STUCK_*) is held to the same limit now: it used its own 10 in
+constexpr float PRELOAD_STALL_WITHIN_IN = 6;
 constexpr float FAR_SCORE2_STALL_WITHIN_IN = 6;
 constexpr bool PIN1_SQUARE_UP = false; // false = pin 1 scores where it stalls, as before
 // (2026-12-06) closeSide's preload squares up on the first goal before it scores (the same square-up, 0.4 s at most).
@@ -1306,7 +1317,8 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
         // (only within SCORE_STUCK_WITHIN_IN of the point: pin 2's score once started way too early, probably here,
         // with the robot slow to get going after its turn, 2026-11-30)
         const bool stuck = stuckFilled == STUCK_SLOTS && pros::millis() - driveStart >= SCORE_STALL_IGNORE_MS &&
-                           now.distance(then) < SCORE_STUCK_MOVE_IN && now.distance(goal) <= SCORE_STUCK_WITHIN_IN;
+                           now.distance(then) < SCORE_STUCK_MOVE_IN && now.distance(goal) <= SCORE_STUCK_WITHIN_IN &&
+                           stallCounts; // (2026-12-06) and inside scoreStallWithinIn when that is set
         if (stillMs >= SCORE_STALL_MS || stuck) {
             // stallEndsDrive (goal 2, 2026-12-01): a stall here only ends the drive; the push on (pushOnIn) always
             // follows and scores on its own stall, against the goal itself. The robot slowing to a stop at the point
@@ -3158,6 +3170,50 @@ constexpr bool PIN5_TEST_FROM_PIN4 = true;
 // TEMPORARY: closeSide stops after pin 5's grab, holding it at the loader (2026-12-03, to measure points)
 constexpr bool STOP_AT_PIN5 = false;
 
+// (2026-12-06) A match's start made the same as a practice run's. The user: "the same issue that happened in the
+// match before where we just immediately donk happened again. Is it a competition field thing? ... on practice field
+// for the 12 times ... it never had that issue". No match can be captured, so this is from the code and the logs:
+// - Every practice run starts with the lift zeroed on its bottom stop and HELD at 290 by its motors (the start-up
+//   reset ran on all 16 boots in today's captures, and B leaves it there too), the claw closed, the rollers stopped.
+// - Under field control the lift has no power while the robot waits, and with no power it sits lower: those boots
+//   found it 126 to 272 above the bottom. The routine did not move it until PRELOAD_LIFT_DELAY_MS into the first
+//   drive, after toggleB's turn: the preload rode that much lower than it ever has in practice.
+// - If the program starts while field control holds the robot disabled, the start-up reset is skipped (controls.cpp):
+//   the lift's zero is then its power-on spot, 126 to 272 too high, and so is the preload's lift (580 asked).
+// - stopMechanisms() (main.cpp) does not stop the claw's rollers: a command left from driver control would start
+//   again when the field enables the robot.
+// So, before anything moves: rollers stopped, claw closed, and the lift brought up to START_LIFT_DEG if it is below
+// it (never down: a practice run, already there, loses no time). With the lift never zeroed (macros::liftHomed), its
+// zero is taken to be UNHOMED_ZERO_ABOVE_BOTTOM_DEG above the bottom, the mean of those boots, and the first lift
+// is asked that much lower (startLiftReady returns it); the first B reset zeroes it properly
+constexpr double START_LIFT_DEG = subsystems::CASCADE_LOAD + subsystems::DRIVER_B_EXTRA_DEG; // 290, where B leaves it
+constexpr double UNHOMED_ZERO_ABOVE_BOTTOM_DEG = 190; // 15 boots on 2026-12-06 read 126 to 272, mean 191
+constexpr double START_LIFT_NEAR_DEG = 15;
+constexpr int START_LIFT_MAX_MS = 300;
+// (2026-12-06, later) off: the match failure was the robot hung on the wall and then scoring early (the user), not
+// the lift's height at the start, and the user wants nothing changed but the scoring control. Never run on the robot
+constexpr bool START_LIFT_READY = false; // false = the start as before
+double startLiftReady() {
+    if (!START_LIFT_READY) return 0;
+    xMotors.brake();
+    subsystems::setClaw(false);
+    const bool homed = macros::liftHomed();
+    const double zeroUp = homed ? 0 : UNHOMED_ZERO_ABOVE_BOTTOM_DEG;
+    const double want = START_LIFT_DEG - zeroUp;
+    const double was = cascade.get_position();
+    const std::uint32_t t0 = pros::millis();
+    if (was < want - START_LIFT_NEAR_DEG) {
+        cascade.move_absolute(want, subsystems::rpm(100));
+        while (cascade.get_position() < want - START_LIFT_NEAR_DEG && pros::millis() - t0 < START_LIFT_MAX_MS &&
+               !stopAsked())
+            pros::delay(10);
+    }
+    std::printf("[auton] start: lift read %.0f, %s; wanted %.0f, at %.0f after %lu ms; claw closed, rollers stopped\n",
+                was, homed ? "zeroed on the bottom" : "NEVER ZEROED (started under field control): heights are a guess",
+                want, cascade.get_position(), static_cast<unsigned long>(pros::millis() - t0));
+    return zeroUp;
+}
+
 // Qual routine 2
 void closeSide() {
     runStartMs = pros::millis();
@@ -3183,6 +3239,8 @@ void closeSide() {
     back3TargetSet = false; // set again by this run's pin 3/4 back-ups
     goal5SideLineY = NAN; // set again by pin 5's grab
     chassis.setPose(0, 0, 0);
+    pros::delay(20); // twice, as farSide: the odometry task can write over a setPose that lands in the middle of its
+    chassis.setPose(0, 0, 0); // update (2026-12-06; once until then)
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD); // driver control sets it back to COAST when it starts
 
     // TEST (2026-11-30): start where pin 4's score should end, at its goal point facing 180, and run from pin 5's
@@ -3210,6 +3268,10 @@ void closeSide() {
     }
     if (!fromPin4) { // (the whole routine up to pin 4's score; not indented, to keep the diff small)
 
+    // (2026-12-06) the practice start before anything moves: lift up where B leaves it, claw closed, rollers stopped.
+    // liftZeroUp: what to take off the preload's lift when the lift was never zeroed (0 in every practice run)
+    const double liftZeroUp = startLiftReady();
+
     // toggleB one full turn. The colour toggle is paused meanwhile so it doesn't fight it. (Spinning until the
     // optical sensor saw our alliance colour, subsystems::spinToAllianceColour(), was tried and swapped for this;
     // turning it during the first drive instead of before was tried and taken out)
@@ -3220,7 +3282,7 @@ void closeSide() {
     // first goal. moveToPose doesn't wait, so the robot is already moving during the lift delay
     chassis.moveToPose(GOAL_X, GOAL_Y, GOAL_THETA, TO_GOAL_TIMEOUT_MS, {.forwards = true});
     pros::delay(PRELOAD_LIFT_DELAY_MS);
-    cascade.move_absolute(TO_GOAL_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
+    cascade.move_absolute(TO_GOAL_LIFT_DEG - liftZeroUp, subsystems::rpm(LIFT_PERCENT));
     // exactly R1's motion, no outtake after letting go (2026-11-30; the old way, classic, with the 0.3 s outtake waited
     // for, was used from 2026-11-29)
     scoreNoOuttake = true;
