@@ -6,7 +6,8 @@
 // button + description to its selector tab in initialize(), and a case in
 // runAuton() (src/main.cpp)
 
-/** @brief Qual routine 2 (selector: Qual tab, "james_67") */
+/** @brief Qual routine 2 (selector: Qual tab, "closeside" since 2026-12-06, "james_67" before): the close side match
+ *  routine, and the skills run */
 void james_67();
 /** @brief Tests tab "PIN5 TEST": pin 5's grab and score only, starting where pin 4's score ends */
 void pin5Test();

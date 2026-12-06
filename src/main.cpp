@@ -72,9 +72,30 @@ bool imuCalibratedAtBoot() { return imuOkAtBoot; }
 // (3.0 without) and a counter-clockwise one 1.2 in (1.1), two spins each; the counter-clockwise turns took about
 // 0.35 s longer (1.7 s, 1.3 before), not yet looked into. Set at start-up below; hold A + LEFT measures again and
 // uses the new numbers until the program restarts. The last `true` to `false` switches it off
+// (2026-12-06) Measured twice more (docs/logs/spin_tune_1206.log; drive motors 45 to 50 C, battery 62 to 66 %). The
+// numbers below are the SECOND of the two; the user: "use the new A+LEFT Measure rather than old. old one we hit
+// somethig". The first one, {2.208f, 0.02543f}, {2.768f, 0.01603f}, {2.553f, 0.02224f}, {2.489f, 0.01710f}, has a
+// slow level where it hit (counter-clockwise at 5.0 V: left 124 rpm, right 88; 137 and 118 in the second). It was put
+// here by mistake for one upload (12:17, the second not yet written to the log file when it was read) and one
+// james_67 run was made with it. At a 6 V turn the two send each side within 0.03 V of each other.
+// Six spins were made between the two, so with the first one's numbers: clockwise 180s walked 1.15, 1.13 and 1.39 in,
+// counter-clockwise 0.76, 0.58 and 0.95 in, every one within 0.6 deg of 180, and the counter-clockwise ones were not
+// slower this time (1.34 to 1.42 s; clockwise 1.25 to 1.40 s). No spins yet with the second one's numbers.
+// The 2026-12-02 numbers were {2.224f, 0.02396f}, {2.292f, 0.01661f}, {1.904f, 0.02337f}, {2.541f, 0.01686f}
 constexpr lemlib::TurnBalance TURN_BALANCE_MEASURED = {
-    {2.224f, 0.02396f}, {2.292f, 0.01661f}, {1.904f, 0.02337f}, {2.541f, 0.01686f},
+    {2.255f, 0.02544f}, {2.733f, 0.01591f}, {2.226f, 0.02348f}, {2.429f, 0.01742f},
     false}; // off 2026-12-03 (the user, trying james_67 without it); true = on
+// (2026-12-06, the user: "can we enable turn tuning for closeside and skills? i wanna try it. especially skills")
+// The balance is now switched per routine, in runAuton(): on for james_67 (the close side routine and the skills run
+// are this one routine) and its PIN5 TEST, off for farside, whose points were all set with it off. Everything else
+// is left as it stands (off at start-up, above). james_67's points since 2026-12-03 were set with it off too, so its
+// turns may end in slightly different places with it on. false = runAuton() leaves james_67 alone, as before today
+// OFF again the same day, after three james_67 runs with it on (docs/logs/spin_tune_1206.log): pin 4's curved drive
+// hit its goal twisted 34, 33 and 18 deg, the goal was met 6.5 to 8.7 in before its point in two of them (4.1 to 4.8
+// is what the points were set for), and the user: "second and third misses. It hit before, not now tho". Not proven
+// to be the balance (other things went wrong in those runs too), but it is the one change that acts on every turn,
+// and the points were set without it. To try it again: true, and compare one run each way
+constexpr bool TURN_BALANCE_IN_JAMES_67 = false;
 
 void initialize() {
     std::printf("[build] Yoake V0.1, small-upload test 1\n"); // shows which upload is running; bump the number to check a new one
@@ -168,8 +189,11 @@ void initialize() {
     // have a "NONE" placeholder that runAuton() treats as "nothing selected"
     // "farside" (2026-12-06): the match routine, called "67james" until then. The code still calls it james67b and
     // its numbers J67_*
-    static const char* qualBtnmMap[] = {"NONE", "james_67", "farside", "simple67", nullptr};
-    static const char* qualBtnmDesc[] = {"No routine", "james_67: spins toggleB until it sees our alliance colour",
+    // "closeside" (2026-12-06, the user: "can u rename it to close side and far side?"): the close side match
+    // routine, called "james_67" on the button until then. It is also the skills run (one routine for both). The
+    // code still calls it james_67. The selector finds a button by its place in this list, so the name is free
+    static const char* qualBtnmMap[] = {"NONE", "closeside", "farside", "simple67", nullptr};
+    static const char* qualBtnmDesc[] = {"No routine", "closeside: close side match routine, also the skills run",
                                         "farside: match routine. Scores the preload, gets the tunnel pin and scores it "
                                         "on the same goal",
                                         "simple67: james_67's points, plain LemLib moves only (no stall checks)", nullptr};
@@ -204,7 +228,7 @@ void initialize() {
                                            "Driver skills: nothing in autonomous; UP lifts the lift 400 deg a press",
                                            nullptr};
 
-    // 2 = james_67 (Qual tab, second button; farside is 3); -4 = PIN5 TEST, pins 5-8; 999 = none
+    // 2 = james_67 (Qual tab, second button, "closeside"; farside is 3); -4 = PIN5 TEST, pins 5-8; 999 = none
     constexpr int DEFAULT_AUTON = 3; // farside, the old 67james (2026-12-06; james_67, 2, on 2026-12-05; none, 999, on 2026-12-04)
     lemlib::selector::init(DEFAULT_AUTON, qualBtnmMap, AIBtnmMap, skillsBtnmMap, qualBtnmDesc, AIBtnmDesc, skillsBtnmDesc); // declaring default auton
     pidtuner::init(lemlib::selector::tabview); // PID tuning tab, added after the selector's tabs
@@ -249,10 +273,23 @@ bool routineExists(int routine) {
 
 void runAuton(int routine) {
     subsystems::colourToggleAutonStarted(); // the colour toggle may run normally from now on
+    // The turn balance for this routine (TURN_BALANCE_IN_JAMES_67, by TURN_BALANCE_MEASURED). The numbers stay the
+    // ones in use, start-up's or a hold A + LEFT measurement's (start-up's again if a cut-off simple67 left none);
+    // only the switch changes. Put back when the routine ends: a test run returns to driver control. A match's
+    // autonomous task is killed instead, and the next routine sets it again here
+    const lemlib::TurnBalance balanceBefore = lemlib::getTurnBalance();
+    const bool isJames67 = routine == 2 || routine == -4; // PIN5 TEST is james_67 from pin 5 on
+    if (routine == 3 || (isJames67 && TURN_BALANCE_IN_JAMES_67)) {
+        lemlib::TurnBalance balance = balanceBefore.leftFwd.kV > 0 ? balanceBefore : TURN_BALANCE_MEASURED;
+        balance.on = isJames67;
+        lemlib::setTurnBalance(balance);
+    }
+    if (isJames67 || routine == 3) // read back: the library leaves it off if the numbers make no sense
+        std::printf("[auton] turn balance %s for this run\n", lemlib::getTurnBalance().on ? "ON" : "off");
     // one case per routine: 1..100 qual, -1..-100 tests, 101.. skills, 999 none.
     // The placeholder buttons ("NONE": 1, -1) land in default
     switch (routine) {
-        case 2: james_67(); break;              // Qual tab, second button
+        case 2: james_67(); break;              // Qual tab, second button ("closeside"; also the skills run)
         case 3: james67b(); break;              // Qual tab, third button ("farside", the old "67james")
         case 4: simple67(); break;              // Qual tab, fourth button ("simple67")
         // the Tests tab (negative numbers): test runs, each refuses under field control
@@ -267,6 +304,7 @@ void runAuton(int routine) {
         // nothing selected (999) or a placeholder: do nothing
         default: std::printf("[auton] no routine selected (%d)\n", routine); break;
     }
+    lemlib::setTurnBalance(balanceBefore); // as it was before the routine (above)
     // GPS fusion is never used while the driver drives, and a test run (hold A, press B) returns straight to
     // driver control, so switch it Off whenever a routine ends
     lemlib::gpsfusion::setMode(lemlib::gpsfusion::Mode::Off);
