@@ -11,7 +11,8 @@ void james_67();
 /** @brief Tests tab "PIN5 TEST": pin 5's grab and score only, starting where pin 4's score ends */
 void pin5Test();
 
-/** @brief Qual routine 3 (selector: Qual tab, "67james"; a C++ name cannot start with a digit) */
+/** @brief Qual routine 3 (selector: Qual tab, "farside" since 2026-12-06; "67james" before, and a C++ name cannot
+ * start with a digit) */
 void james67b();
 
 /** @brief Qual routine 4 (selector: Qual tab, "simple67"; src/simple67.cpp): james_67's points with plain LemLib

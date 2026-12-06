@@ -156,7 +156,15 @@ constexpr bool J67_SIDE_TURN_CHAINED = true; // false (settled) tried 2026-12-03
 // edge sweeps the piece, and is back on the line by about 64 deg. So the turn is now made 0.6 in left of that line
 // and 3.0 in back from mark 2, where the hand's turn was; the push then steers back onto the line. (The runs that
 // were "too left" turned 1.4 to 1.6 in left of it; mark 1 itself is on it.) Y keeps the 0.15 in correction
-constexpr float J67_IN_X = 11.96; // 0.5 in further along the wall heading (86.9) than (11.46, -2.28), 2026-11-27
+// 2026-12-06: 1 in back, 11.96 -> 10.96. On a new field the sweep jammed: the drive in ended (11.32, -1.67) facing
+// 85.3, the sweep turned 85.3 -> 75.9 in its whole 1.2 s and crept 1.34 in forward, the turn back to the tunnel did
+// not move (75.9 -> 75.8), and the last drive went along the wall to x 18.1 with no pin; seen at the field as "too
+// far forward", about 1 in (docs/logs/practice_1206.log). 11.96 was 0.5 in further along the wall heading (86.9)
+// than (11.46, -2.28), 2026-11-27
+// (same day, later) 0.5 in more, 10.96 -> 10.46: at 10.96 four runs ended the drive in at x 10.26 to 10.31 and the
+// sweep went through in one (0.55 s), slowly in one (to 27.3 in the whole 1.2 s) and jammed in two (85 -> 74);
+// "a splash too forward, like 0.5 inch: it's getting stuck but just there"
+constexpr float J67_IN_X = 10.46;
 // 2026-12-03: 0.5 in to the robot's left (facing 86.9 along the wall, left is about +y): -2.25 -> -1.75. X barely
 // moves for it (0.03 in), left as it was
 constexpr float J67_IN_Y = -1.625; // was -2.25; 2026-12-03: -1.5 too close to the wall, -1.75 too far right: halfway
@@ -179,7 +187,12 @@ constexpr float J67_TUNNEL_PAST_IN = 0.4;
 constexpr float J67_OUT_THETA = 29.8;  // mark 2's heading (fifth teaching run 29.8, sixth 28.4; was 38.1, then 33.5)
 // the turn back to the tunnel after getting the pin out goes this much further, to J67_OUT_THETA + 12 = 41.8
 // (2026-12-03; 29.8 before). The drive after it ("drives a little") goes along the heading this leaves
-constexpr float J67_BACK_TO_TUNNEL_EXTRA_DEG = 10; // 39.8 (2026-12-06: 44.8 turned a bit too far). 12 got the third cup; 20 (49.8) tried for the middle one, then 5 less (2026-12-03): 44.8
+// (2026-12-06, later) 10 -> 5: 34.8, "turn more counterclockwise a little more for grabbing the pin". In the one run
+// that caught it the drive in began at 38.3 and the pin pulled the robot round to 18.2 on the way
+// (2026-12-06, later still) 5 -> 0: 29.8, "turn counterclockwise just a bit more: we push out successfully, but it
+// doesn't intake the cup". At 34.8 the sweep pushed the piece out, the drive began at 36.0 and stuck 1.9 in along,
+// ended (14.51, -0.27) heading 34.3, sensor 83 mm, after the whole 3.65 s
+constexpr float J67_BACK_TO_TUNNEL_EXTRA_DEG = 0; // 29.8. Before: 5, 34.8; 10, 39.8 (2026-12-06: 44.8 turned a bit too far). 12 got the third cup; 20 (49.8) tried for the middle one, then 5 less (2026-12-03): 44.8
 constexpr float J67_OUT_EXTRA_DEG = 15; // how much further left that turn swings before it comes back
 constexpr float J67_PROOF_THETA = 14.8; // mark 4's heading: where the push ends
 constexpr float J67_PUSH_IN = 4.3;     // the push from the turn to mark 4, through mark 3
@@ -228,7 +241,10 @@ constexpr float J67_BACK45_THETA = 90; // was 45: it got stuck short of it in th
 // the last score (after the grab) uses the soft scoring motion, as james_67's second (lift down at 50%, not 80%);
 // false = as before (2026-12-03)
 constexpr bool J67_SCORE2_SOFT = true;
-constexpr bool J67_HOME_LIFT_AFTER_PRELOAD = true; // see james67b(); false = as before
+constexpr bool J67_HOME_LIFT_AFTER_PRELOAD = true;
+// the lift height 67james grabs the tunnel pin at: where that homing leaves the lift (2026-12-06). CASCADE_LOAD (90)
+// is what it was in a match and in the run that caught the pin; lower it here if the claw is still too high
+constexpr double J67_GRAB_LIFT_DEG = subsystems::CASCADE_LOAD; // see james67b(); false = as before
 // the spin back to J67_BACK45_THETA before backing out. (2026-12-03: it got stuck in the tunnel, 1.3 s and short of
 // 45; false, backing straight out the way it points, was tried for a moment: "won't work")
 constexpr bool J67_BACK45_TURN = true;
@@ -341,10 +357,38 @@ constexpr int J67_OUT_TURN_TIMEOUT_MS = 1200; // was 900 for the turn on the spo
 // that turn: nearly on the spot, the right side forward and the left backward a touch slower, so the robot creeps
 // forward about 0.1 in over the ~70 deg turn (forward per turn = half track x (R + L) / (R - L); with these about
 // 0.12 in). (80 forward / 20 forward was tried: far too far forward)
-constexpr int J67_SWEEP_RIGHT_POWER = 64;
+// (2026-12-06) 64 / -62 -> 80 / -78, a quarter more, the same 2 apart: "we need a bit more power to sweep away the
+// goal". It is a fixed power from the first moment (no PID, so no kI); against the piece it slowed and ran out its
+// 1.2 s: 85.6 -> 61.8 while pushing 3.1 in, and 86.2 -> 27.3 (practice_1206.log). Clear of it, it took 0.55 s
+constexpr int J67_SWEEP_RIGHT_POWER = 80; // was 64
 // -25 (2026-12-03): a real curve, driving forward while it turns left (the user's ask): about 2.5 in forward per
 // radian, ~3 in over the ~72 deg turn. (-62, nearly on the spot, before: 0.3-1.9 in)
-constexpr int J67_SWEEP_LEFT_POWER = -62; // negative: backward (a forward curve, -25 then -10, tried 2026-12-03 and reverted)
+// SWEEP ASSIST (2026-12-06, "we still aren't turning enough, maybe some sort of pseudo PID override?"): what the
+// sweep does when it stops getting anywhere, instead of holding one power until its time is up.
+//  - turning slower than J67_SWEEP_SLOW_DPS: J67_SWEEP_BOOST_STEP more power on both sides every
+//    J67_SWEEP_WINDOW_MS, up to full power (the part that works like a PID's integral). The extra is dropped within
+//    J67_SWEEP_EASE_DEG of the heading, so it does not fly past
+//  - hardly turning at all (under J67_SWEEP_STUCK_DPS for J67_SWEEP_STUCK_MS): straight back J67_SWEEP_BACK_IN and
+//    the turn again, J67_SWEEP_MAX_BACKS times at most
+// Why the back-off and not power alone: of 11 sweeps on the new field (practice_1206.log) 3 went through in 0.55 s
+// and 7 stopped short (at 47 to 76 deg, wanted 14.8). After 6 of those 7 the turn back to the tunnel, LemLib's own
+// turn asking for 84 to all 127 of power, moved the robot under 1 deg in 0.73 s: it was held, not weak. And with the
+// sweep a quarter stronger (80 / -78) one stopped at 47 having shoved the robot 3.8 in instead of turning it.
+// Nothing is judged for J67_SWEEP_SPINUP_MS after the start and after each back-off. Not yet run on the robot
+constexpr bool J67_SWEEP_ASSIST = true; // false = one power until the heading or J67_OUT_TURN_TIMEOUT_MS, as before
+constexpr int J67_SWEEP_SPINUP_MS = 200;
+constexpr int J67_SWEEP_WINDOW_MS = 50;   // the turn rate is taken over this long
+constexpr float J67_SWEEP_SLOW_DPS = 60;  // a clear sweep averages about 130 deg/s
+constexpr int J67_SWEEP_BOOST_STEP = 12;  // 80 -> 127 in four windows, 0.2 s
+constexpr float J67_SWEEP_STUCK_DPS = 15;
+constexpr int J67_SWEEP_STUCK_MS = 150;
+constexpr float J67_SWEEP_BACK_IN = 1.0;
+constexpr int J67_SWEEP_BACK_POWER = 70;
+constexpr int J67_SWEEP_BACK_MAX_MS = 300;
+constexpr int J67_SWEEP_MAX_BACKS = 2;
+constexpr float J67_SWEEP_EASE_DEG = 20;
+constexpr int J67_SWEEP_ASSIST_TIMEOUT_MS = 1800; // the whole sweep with the assist on (1200 without)
+constexpr int J67_SWEEP_LEFT_POWER = -78; // was -62 (2026-12-06, above). negative: backward (a forward curve, -25 then -10, tried 2026-12-03 and reverted)
 constexpr float J67_FORWARD_HOLD_MAX_RPM = 70; // was 60, then 40 (the last drive was pushed 20 deg left with it maxed out, 2026-11-27)
 // after the drive (L1's grab running): grab, then turn to J67_TURN3_THETA
 // the nudge after the drive, before the grab: only the right side drives forward (the left holds), at
@@ -3379,7 +3423,8 @@ void pin5Test() {
     pin5OnlyTest = false;
 }
 
-// Qual routine 3, "67james" on the selector (the default)
+// Qual routine 3, "farside" on the selector since 2026-12-06 ("67james" before, which the comments and the log lines
+// here still say) (the default)
 // 67james (2026-12-06): the robot keeps driving in, held on theta at PRELOAD_PUSH_POWER, until the scoring motion is
 // completely over (PRELOAD_PUSH_MAX_MS at most), as james_67's preload. what: for the printout
 constexpr bool J67_PUSH_WHILE_SCORING = true; // false = the drive ends and HOLDs while the lift comes down, as before
@@ -3395,8 +3440,12 @@ void j67PushWhileScoring(const char* what, float theta) {
     }
     leftMotors.brake();
     rightMotors.brake();
-    std::printf("[auton t=%.1fs] %s: pushed in %lu ms while scoring\n", runS(), what,
-                static_cast<unsigned long>(pros::millis() - pushStart));
+    // (2026-12-06) where the push ended: pressed on the goal the robot's x is the goal's own place, the one fixed
+    // thing near the tunnel. Logged to see whether it moves from field to field and run to run (the sweep jammed on
+    // a new field)
+    std::printf("[auton t=%.1fs] %s: pushed in %lu ms while scoring, ended (%.2f, %.2f) heading %.1f\n", runS(), what,
+                static_cast<unsigned long>(pros::millis() - pushStart), chassis.getPose().x, chassis.getPose().y,
+                chassis.getPose().theta);
 }
 
 void james67b() {
@@ -3445,6 +3494,11 @@ void james67b() {
     // motor A slipped 100 deg away from B at this score and stayed off for the rest of the run, and the next score
     // let go without the lift going up
     if (J67_HOME_LIFT_AFTER_PRELOAD) {
+        // the height it comes back up to is said here (2026-12-06), not left to whatever is waiting: in two test
+        // runs started straight after the program came up, the start-up B reset had been cut short by the run and
+        // its height (290, the driver's) was still waiting, so this homing went up to 290 and the claw went into
+        // the tunnel 200 too high (practice_1206.log: "zeroed, up to 290", no pin both times)
+        macros::setResetLiftDeg(J67_GRAB_LIFT_DEG);
         macros::request(macros::Macro::HomeLift, true);
         std::printf("[auton t=%.1fs] lift homing after the preload\n", runS());
     }
@@ -3551,16 +3605,57 @@ void james67b() {
         const float startHeading = chassis.getPose().theta;
         const lemlib::Pose startPose = chassis.getPose();
         const std::uint32_t start = pros::millis();
-        rightMotors.move(J67_SWEEP_RIGHT_POWER);
-        leftMotors.move(J67_SWEEP_LEFT_POWER);
-        while (pros::millis() - start < J67_OUT_TURN_TIMEOUT_MS && !stopAsked() &&
-               lemlib::angleError(target, chassis.getPose().theta, false) < 0)
+        // the sweep assist (J67_SWEEP_ASSIST, by the powers above): more power while it turns slowly, a straight
+        // back-off and the turn again when it hardly turns at all. Off = the two powers and nothing else, as before
+        const std::uint32_t limitMs =
+            static_cast<std::uint32_t>(J67_SWEEP_ASSIST ? J67_SWEEP_ASSIST_TIMEOUT_MS : J67_OUT_TURN_TIMEOUT_MS);
+        int boost = 0, topBoost = 0, backs = 0, stuckMs = 0;
+        float windowHeading = startHeading;        // the heading at the start of the window being timed
+        std::uint32_t windowStart = start;
+        std::uint32_t judgeFrom = start + J67_SWEEP_SPINUP_MS; // nothing is judged before this
+        while (pros::millis() - start < limitMs && !stopAsked()) {
+            const float theta = chassis.getPose().theta;
+            const float toGo = -lemlib::angleError(target, theta, false); // deg still to turn, counter-clockwise
+            if (toGo <= 0) break;
+            const std::uint32_t now = pros::millis();
+            if (now < judgeFrom) { // getting going: the first window starts when this is over
+                windowHeading = theta;
+                windowStart = now;
+            } else if (J67_SWEEP_ASSIST && now - windowStart >= static_cast<std::uint32_t>(J67_SWEEP_WINDOW_MS)) {
+                // how fast it turned, counter-clockwise, over the window just ended
+                const float dps = lemlib::angleError(windowHeading, theta, false) * 1000.0f / (now - windowStart);
+                windowHeading = theta;
+                windowStart = now;
+                if (dps < J67_SWEEP_SLOW_DPS) boost = std::min(boost + J67_SWEEP_BOOST_STEP, 127 - J67_SWEEP_RIGHT_POWER);
+                stuckMs = dps < J67_SWEEP_STUCK_DPS ? stuckMs + J67_SWEEP_WINDOW_MS : 0;
+                if (stuckMs >= J67_SWEEP_STUCK_MS && backs < J67_SWEEP_MAX_BACKS) {
+                    // held: straight back J67_SWEEP_BACK_IN (J67_SWEEP_BACK_MAX_MS at most), then the turn again
+                    const lemlib::Pose from = chassis.getPose();
+                    const std::uint32_t backStart = pros::millis();
+                    leftMotors.move(-J67_SWEEP_BACK_POWER);
+                    rightMotors.move(-J67_SWEEP_BACK_POWER);
+                    while (pros::millis() - backStart < static_cast<std::uint32_t>(J67_SWEEP_BACK_MAX_MS) &&
+                           !stopAsked() && chassis.getPose().distance(from) < J67_SWEEP_BACK_IN)
+                        pros::delay(10);
+                    ++backs;
+                    stuckMs = 0;
+                    windowHeading = chassis.getPose().theta;
+                    windowStart = pros::millis();
+                    judgeFrom = windowStart + J67_SWEEP_SPINUP_MS;
+                }
+            }
+            const int extra = toGo > J67_SWEEP_EASE_DEG ? boost : 0; // none close to the heading
+            topBoost = std::max(topBoost, extra);
+            rightMotors.move(J67_SWEEP_RIGHT_POWER + extra);
+            leftMotors.move(J67_SWEEP_LEFT_POWER - extra);
             pros::delay(10);
+        }
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] gets the pin out, curving: turn to %.1f, heading %.1f -> %.1f, moved %.2f in, after %u ms\n", runS(),
+        std::printf("[auton t=%.1fs] gets the pin out, curving: turn to %.1f, heading %.1f -> %.1f, moved %.2f in, after %u ms; "
+                    "extra power up to %d, backed off %d times\n", runS(),
                     target, startHeading, chassis.getPose().theta, chassis.getPose().distance(startPose),
-                    static_cast<unsigned>(pros::millis() - start));
+                    static_cast<unsigned>(pros::millis() - start), topBoost, backs);
     }
     if (stopAsked()) return;
     settleTurn("back to the tunnel", J67_OUT_THETA + J67_BACK_TO_TUNNEL_EXTRA_DEG, J67_BACK_TO_TUNNEL_TIMEOUT_MS,

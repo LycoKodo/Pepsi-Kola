@@ -854,6 +854,10 @@ void driverControl() {
                 master.rumble("---");
             } else {
                 macros::cancel();
+                // as autonomous() does (main.cpp): a B reset cut short by this run (the start-up one, if the run is
+                // started straight after the program comes up) must not leave its higher lift for the routine's own
+                // resets (2026-12-06: 67james's homing went up to 290 instead of 90 in two test runs)
+                macros::setResetLiftDeg(-1);
                 pathStop("a test run started");
                 std::printf("[test] running routine %d\n", routine);
                 std::snprintf(line, sizeof(line), "RUN #%-13d", routine);
