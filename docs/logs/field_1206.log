@@ -1,0 +1,626 @@
+Established terminal connection
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  6 2026 15:24:26[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps -0.003 deg/s standing still, fine
+[optical] hue 49  saturation 0.77  proximity 255
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16580 bytes
+[optical] hue 48  saturation 0.75  proximity 255
+[startup] B's reset skipped: disabled
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 47  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+Qual button: closeside selected
+Button ID: 1
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 47  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 47  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 47  saturation 0.75  proximity 255
+[auton] turn balance off for this run
+[auton] heading creep standing still before this run: +0.000 deg/s (good: under 0.02)
+[toggle] red alliance, sees yellow: spin
+[toggle] red alliance, sees red: stop
+[optical] hue 199  saturation 0.34  proximity 255
+[toggle] red alliance, sees blue: spin
+[toggle] red alliance, sees nothing: stop
+[optical] hue 37  saturation 0.41  proximity 25
+[optical] hue 34  saturation 0.39  proximity 18
+[optical] hue 32  saturation 0.41  proximity 18
+[auton t=2.3s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 579
+[auton t=2.3s] scoring started 3.9 in from the goal
+[place] starting down from [lift A 579 B 579]
+[optical] hue 37  saturation 0.42  proximity 18
+[auton t=2.9s] to (-13.3, 20.6, 0): 1850 ms, arrived (large range); ended 2.61 in off at (-12.6, 18.1), heading -0.6 deg off
+[optical] hue 36  saturation 0.43  proximity 18
+[place] landed (slowed) at 15 (from 579) after 670 ms: claw opened [lift A -0 B 15]
+[place] lift at -235 after the outtake (held at 55); outtake was 0%, claw motors at -205 rpm at its end [lift A -235 B -192 SIDES DISAGREE]
+[auton t=3.3s] preload: pushed in 390 ms while scoring
+[optical] hue 36  saturation 0.42  proximity 16
+[optical] hue 36  saturation 0.42  proximity 16
+[home] on the bottom, before zeroing: [lift A -231 B -188 SIDES DISAGREE]
+[home] lift on the bottom after 290 ms (read -188 there): zeroed, up to 290
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 39  saturation 0.35  proximity 18
+[optical] hue 53  saturation 0.21  proximity 15
+[auton t=5.4s] pin (-33.9, 20.3): claw closed (caught on the way, sensor 96 mm, 2.6 in from the point; early catch 3.3 in out)
+[auton t=5.4s] pin (-33.9, 20.3): robot at (-31.5, 18.1) heading -46.1 when the claw closed (wanted -45.0), 0.2 in to the right of its line in, 3.2 in short of the point
+[optical] hue 41  saturation 0.35  proximity 14
+[optical] hue 43  saturation 0.33  proximity 14
+[optical] hue 41  saturation 0.35  proximity 15
+[optical] hue 42  saturation 0.34  proximity 15
+[auton t=7.4s] score starts: rollers told 200 rpm, turning at 142 and 182 rpm, lift at 624
+[auton t=7.4s] scoring started 5.6 in from the goal: stalled at (-16.9, 23.4) heading 89.2, 1280 ms in
+[place] starting down from [lift A 624 B 624]
+[optical] hue 40  saturation 0.34  proximity 16
+[optical] hue 41  saturation 0.35  proximity 16
+[auton t=8.3s] to (-11.3, 23.5, 90): 2230 ms, LemLib ended it (its own exit or the timeout); ended 5.74 in off at (-17.0, 23.4), heading -1.1 deg off
+[place] landed (slowed) at 167 (from 624) after 900 ms: claw opened [lift A 167 B 172]
+[place] lift at 167 after the outtake (held at 207); outtake was 0%, claw motors at -0 rpm at its end [lift A 167 B 172]
+[optical] hue 40  saturation 0.34  proximity 13
+[optical] hue 40  saturation 0.34  proximity 17
+[home] on the bottom, before zeroing: [lift A -4 B -2]
+[home] lift on the bottom after 400 ms (read -2 there): zeroed, up to 290
+[optical] hue 43  saturation 0.33  proximity 16
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 44  saturation 0.36  proximity 17
+[optical] hue 41  saturation 0.32  proximity 15
+[auton t=10.4s] pin (-14.1, 44.5): claw closed (caught on the way, sensor 65 mm, 3.9 in from the point; early catch 4.6 in out)
+[auton t=10.4s] pin (-14.1, 44.5): robot at (-17.4, 41.3) heading 46.9 when the claw closed (wanted 47.5), 0.1 in to the right of its line in, 4.6 in short of the point
+[optical] hue 43  saturation 0.29  proximity 16
+[optical] hue 39  saturation 0.35  proximity 13
+[auton t=11.6s] rollers stopped 1120 ms after the claw closed (the pin is up high, lift at 701); they were turning at 162 and 174 rpm
+[optical] hue 38  saturation 0.38  proximity 17
+[auton t=12.4s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 824
+[auton t=12.4s] scoring started 6.3 in from the goal: stalled at (-11.9, 28.3) heading -175.1, 1300 ms in
+[place] starting down from [lift A 824 B 824]
+[optical] hue 39  saturation 0.38  proximity 15
+[optical] hue 37  saturation 0.37  proximity 18
+[auton t=13.1s] to (-11.5, 22.0, 180): 1960 ms, LemLib ended it (its own exit or the timeout); ended 6.36 in off at (-11.8, 28.4), heading 0.4 deg off
+[place] landed (slowed) at 357 (from 824) after 610 ms: claw opened [lift A 357 B 361]
+[place] lift at 357 after the outtake (held at 397); outtake was 0%, claw motors at -0 rpm at its end [lift A 357 B 361]
+[optical] hue 38  saturation 0.38  proximity 19
+[optical] hue 40  saturation 0.34  proximity 15
+[home] on the bottom, before zeroing: [lift A 1 B -0]
+[home] lift on the bottom after 550 ms (read 1 there): zeroed, up to 290
+[optical] hue 39  saturation 0.35  proximity 14
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 41  saturation 0.30  proximity 13
+[optical] hue 42  saturation 0.34  proximity 15
+[auton t=15.6s] pin 3/4: straight in 11.4 in held on 90.0 (started at 90.3, ended at 87.9), caught the pin, sensor 83 mm
+[auton t=15.6s] pin 3/4: heading when the sensor saw the pin 89.1, lowest 87.9, highest 90.6 on the way in, y 57.9 -> 57.9 (steered to y nan)
+[optical] hue 40  saturation 0.41  proximity 17
+[optical] hue 42  saturation 0.34  proximity 14
+[auton t=16.8s] rollers stopped 1180 ms after the claw closed (the pin is up high, lift at 704); they were turning at 174 and 181 rpm
+[optical] hue 40  saturation 0.30  proximity 19
+[optical] hue 40  saturation 0.32  proximity 15
+[auton t=17.9s] pin 3/4: lined up at (-11.7, 38.5) (spot (-11.5, 38.0)), heading 179.1 after the turn
+[optical] hue 39  saturation 0.37  proximity 17
+[optical] hue 39  saturation 0.38  proximity 16
+[auton t=18.8s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 1024
+[auton t=18.8s] scoring started 6.1 in from the goal: stalled at (-11.8, 28.1) heading -173.6, 310 ms in
+[place] starting down from [lift A 1024 B 1026]
+[optical] hue 38  saturation 0.38  proximity 16
+[optical] hue 38  saturation 0.38  proximity 15
+[auton t=19.5s] to (-11.5, 22.0, 180): 990 ms, LemLib ended it (its own exit or the timeout); ended 6.02 in off at (-11.8, 28.0), heading 5.7 deg off
+[place] landed (slowed) at 519 (from 1026) after 630 ms: claw opened [lift A 524 B 492 SIDES DISAGREE]
+[place] lift at 524 after the outtake (held at 559); outtake was 0%, claw motors at -0 rpm at its end [lift A 524 B 492 SIDES DISAGREE]
+[optical] hue 38  saturation 0.38  proximity 16
+[optical] hue 39  saturation 0.35  proximity 15
+[optical] hue 41  saturation 0.37  proximity 14
+[home] on the bottom, before zeroing: [lift A 3 B 1]
+[home] lift on the bottom after 730 ms (read 3 there): zeroed, up to 290
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[optical] hue 42  saturation 0.34  proximity 13
+[auton t=21.9s] pin 3/4: straight in 5.7 in held on 90.0 (started at 91.4, ended at 89.1), caught the pin, sensor 80 mm
+[auton t=21.9s] pin 3/4: heading when the sensor saw the pin 90.3, lowest 89.1, highest 91.4 on the way in, y 54.0 -> 53.8 (steered to y nan)
+[optical] hue 40  saturation 0.41  proximity 18
+[optical] hue 41  saturation 0.35  proximity 16
+[optical] hue 40  saturation 0.34  proximity 16
+[auton t=23.0s] rollers stopped 1090 ms after the claw closed (the pin is up high, lift at 701); they were turning at -0 and 197 rpm
+[optical] hue 39  saturation 0.32  proximity 16
+[optical] hue 39  saturation 0.33  proximity 18
+[optical] hue 38  saturation 0.38  proximity 18
+[auton t=24.9s] pin 4 (curve): straight in 28.8 in held on 180.0, stalled at (-12.2, 24.7) heading -157.1, 1620 ms
+[auton t=24.9s] pin 4 (curve) path, ms:(x,y) then deg clockwise of 180 it points/aims (line x -11.5): 0:(-14.9,53.4)-15/-10 200:(-14.9,53.5)-14/-10 400:(-14.5,51.7)-13/-9 600:(-13.6,47.6)-11/-6 800:(-12.8,42.4)-8/-4 1000:(-12.2,36.6)-4/-2 1200:(-12.0,30.3)-2/-2 1400:(-12.8,25.1)+10/-4 1600:(-12.2,24.7)+23/-2
+[optical] hue 40  saturation 0.36  proximity 16
+[auton t=25.2s] score starts: rollers told 0 rpm, turning at -0 and 0 rpm, lift at 1174
+[place] starting down from [lift A 1174 B 1175]
+[optical] hue 39  saturation 0.37  proximity 18
+[optical] hue 39  saturation 0.37  proximity 16
+[place] landed (slowed) at 624 (from 1175) after 670 ms: claw opened [lift A 627 B 633]
+[place] lift at 627 after the outtake (held at 664); outtake was 0%, claw motors at -0 rpm at its end [lift A 627 B 633]
+[optical] hue 39  saturation 0.37  proximity 14
+[optical] hue 41  saturation 0.35  proximity 15
+[optical] hue 39  saturation 0.36  proximity 12
+[home] on the bottom, before zeroing: [lift A -2 B -1]
+[home] lift on the bottom after 780 ms (read -1 there): zeroed, up to 0
+[optical] hue 40  saturation 0.32  proximity 17
+[home] roller hit the stop after 340 ms, pushed from inf to inf: zeroed there
+[auton t=28.4s] pin 5: backed from (-12.2, 24.5) heading -158.2 to the point pin 4's back-up aimed at (-9.2, 52.1), 27.8 in away; at (-9.7, 55.4) heading 90.8 after the turn
+[auton t=28.4s] pin 5: exact turn to 90.0, heading 90.79 -> 90.91 after 80 ms
+[optical] hue 39  saturation 0.32  proximity 16
+[optical] hue 39  saturation 0.34  proximity 16
+[optical] hue 40  saturation 0.38  proximity 17
+[optical] hue 40  saturation 0.38  proximity 13
+[optical] hue 41  saturation 0.39  proximity 18
+[optical] hue 41  saturation 0.39  proximity 16
+[optical] hue 41  saturation 0.39  proximity 17
+[optical] hue 41  saturation 0.39  proximity 18
+[optical] hue 41  saturation 0.39  proximity 16
+[optical] hue 41  saturation 0.39  proximity 18
+[optical] hue 41  saturation 0.39  proximity 15
+[optical] hue 40  saturation 0.38  proximity 15
+[optical] hue 40  saturation 0.38  proximity 16
+[optical] hue 40  saturation 0.38  proximity 16
+[optical] hue 40  saturation 0.38  proximity 15
+[optical] hue 40  saturation 0.38  proximity 15
+[optical] hue 40  saturation 0.38  proximity 18
+[optical] hue 41  saturation 0.39  proximity 14
+[optical] hue 41  saturation 0.39  proximity 16
+[optical] hue 41  saturation 0.39  proximity 17
+[optical] hue 41  saturation 0.39  proximity 17
+[optical] hue 41  saturation 0.39  proximity 15
+[optical] hue 41  saturation 0.39  proximity 15
+[optical] hue 41  saturation 0.39  proximity 15
+[optical] hue 40  saturation 0.38  proximity 16
+[optical] hue 40  saturation 0.38  proximity 15
+[optical] hue 40  saturation 0.38  proximity 17
+[optical] hue 37  saturation 0.42  proximity 16
+[optical] hue 33  saturation 0.34  proximity 18
+[optical] hue 31  saturation 0.36  proximity 18
+[optical] hue 31  saturation 0.38  proximity 19
+[optical] hue 33  saturation 0.41  proximity 20
+[optical] hue 34  saturation 0.43  proximity 23
+[optical] hue 33  saturation 0.43  proximity 24
+[optical] hue 33  saturation 0.43  proximity 21
+[optical] hue 33  saturation 0.43  proximity 23
+[optical] hue 38  saturation 0.41  proximity 31
+[optical] hue 42  saturation 0.39  proximity 38
+[optical] hue 42  saturation 0.38  proximity 37
+[optical] hue 42  saturation 0.38  proximity 41
+[optical] hue 46  saturation 0.38  proximity 47
+[optical] hue 163  saturation 0.16  proximity 198
+[toggle] red alliance, sees blue: spin
+[optical] hue 212  saturation 0.30  proximity 255
+[optical] hue 213  saturation 0.33  proximity 255
+[toggle] red alliance, sees nothing: stop
+[optical] hue 235  saturation 0.08  proximity 255
+[optical] hue 274  saturation 0.04  proximity 255
+[optical] hue 304  saturation 0.03  proximity 255
+[optical] hue 357  saturation 0.09  proximity 255
+[optical] hue 327  saturation 0.05  proximity 255
+[optical] hue 306  saturation 0.04  proximity 255
+[optical] hue 269  saturation 0.06  proximity 255
+[toggle] red alliance, sees blue: spin
+[optical] hue 200  saturation 0.36  proximity 255
+[optical] hue 200  saturation 0.37  proximity 255
+[optical] hue 202  saturation 0.38  proximity 255
+[toggle] red alliance, sees red: stop
+[optical] hue 27  saturation 0.42  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 5d2068756520323038202073617475726174696f6e20302e3337202070726f78696d697479203235350a - pros-cli version:3.5.6
+[toggle] red alliance, sees red: stop
+[optical] hue 15  saturation 0.55  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 202073617475726174696f6e20302e3635202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 27  saturation 0.62  proximity 255
+[optical] hue 30  saturation 0.47  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 616c5d2068756520323036202073617475726174696f6e20302e3430202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 206  saturation 0.40  proximity 255
+																											\
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  6 2026 15:24:26[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps -0.001 deg/s standing still, fine
+[optical] hue 196  saturation 0.47  proximity 255
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16580 bytes
+[optical] hue 206  saturation 0.40  proximity 255
+[startup] B's reset skipped: disabled
+[optical] hue 206  saturation 0.40  proximity 255
+[optical] hue 207  saturation 0.40  proximity 255
+[optical] hue 206  saturation 0.40  proximity 255
+[optical] hue 206  saturation 0.40  proximity 255
+[optical] hue 206  saturation 0.40  proximity 255
+[optical] hue 206  saturation 0.41  proximity 255
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6
+qEstablished terminal connection
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  6 2026 15:56:15[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps -0.003 deg/s standing still, fine
+[optical] hue 52  saturation 0.77  proximity 255
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16580 bytes
+[optical] hue 49  saturation 0.75  proximity 255
+[startup] B's reset skipped: disabled
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 50  saturation 0.75  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6f75745b6f70746963616c5d20687565203530202073617475726174696f6e20302e3735202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 50  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 79656c6c6f773a207370696e0a - pros-cli version:3.5.6
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 42  saturation 0.74  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 42  saturation 0.74  proximity 255
+[toggle] red alliance, sees nothing: stop
+[optical] hue 15  saturation 0.74  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 20736c6f772032332e3620696e2066726f6d2074686520676f616c20617420282d322e332c202d302e33292068656164696e67202d35352e322c20333030206d7320696e3a206e6f742074686520676f616c20286f766572203620696e206f7574292c2064726976696e67206f6e0a - pros-cli version:3.5.6
+[optical] hue 33  saturation 0.38  proximity 18
+[optical] hue 37  saturation 0.35  proximity 18
+[optical] hue 37  saturation 0.35  proximity 16
+[optical] hue 35  saturation 0.34  proximity 15
+[optical] hue 37  saturation 0.35  proximity 16
+[optical] hue 36  saturation 0.36  proximity 15
+[optical] hue 36  saturation 0.36  proximity 16
+[optical] hue 36  saturation 0.36  proximity 15
+[optical] hue 36  saturation 0.36  proximity 19
+[optical] hue 35  saturation 0.34  proximity 16
+[optical] hue 36  saturation 0.35  proximity 15
+[optical] hue 36  saturation 0.35  proximity 15
+[optical] hue 36  saturation 0.35  proximity 15
+[optical] hue 37  saturation 0.35  proximity 14
+[optical] hue 36  saturation 0.36  proximity 13
+[optical] hue 36  saturation 0.36  proximity 15
+[optical] hue 36  saturation 0.36  proximity 14
+[optical] hue 36  saturation 0.36  proximity 15
+[optical] hue 35  saturation 0.34  proximity 15
+[optical] hue 36  saturation 0.35  proximity 17
+[optical] hue 36  saturation 0.35  proximity 16
+[optical] hue 36  saturation 0.35  proximity 15
+[optical] hue 36  saturation 0.36  proximity 18
+[optical] hue 35  saturation 0.34  proximity 15
+[optical] hue 35  saturation 0.34  proximity 16
+[optical] hue 35  saturation 0.34  proximity 15
+[optical] hue 35  saturation 0.34  proximity 15
+[optical] hue 35  saturation 0.34  proximity 15
+[optical] hue 35  saturation 0.34  proximity 16
+[optical] hue 35  saturation 0.34  proximity 14
+[optical] hue 36  saturation 0.36  proximity 17
+[optical] hue 35  saturation 0.34  proximity 15
+[optical] hue 35  saturation 0.34  proximity 17
+[optical] hue 35  saturation 0.34  proximity 15
+[optical] hue 36  saturation 0.36  proximity 16
+[optical] hue 36  saturation 0.36  proximity 16
+[optical] hue 35  saturation 0.34  proximity 17
+[optical] hue 36  saturation 0.36  proximity 15
+[optical] hue 33  saturation 0.38  proximity 16
+[optical] hue 33  saturation 0.40  proximity 21
+[optical] hue 34  saturation 0.42  proximity 19
+[optical] hue 37  saturation 0.42  proximity 27
+[optical] hue 44  saturation 0.47  proximity 52
+[optical] hue 41  saturation 0.63  proximity 100
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6c5d20687565203433202073617475726174696f6e20302e3636202070726f78696d697479203138340a - pros-cli version:3.5.6
+[toggle] red alliance, sees nothing: stop
+[toggle] red alliance, sees yellow: spin
+[toggle] red alliance, sees nothing: stop
+[optical] hue 36  saturation 0.65  proximity 255
+[toggle] red alliance, sees yellow: spin
+[optical] hue 42  saturation 0.69  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 3435202073617475726174696f6e20302e3732202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 44  saturation 0.72  proximity 255
+[optical] hue 45  saturation 0.73  proximity 255
+[toggle] red alliance, sees nothing: stop
+[optical] hue 9  saturation 0.75  proximity 255
+[optical] hue 10  saturation 0.74  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 616c5d2068756520323030202073617475726174696f6e20302e3336202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 201  saturation 0.36  proximity 255
+[optical] hue 201  saturation 0.37  proximity 255
+[optical] hue 202  saturation 0.38  proximity 255
+[optical] hue 203  saturation 0.40  proximity 255
+[optical] hue 202  saturation 0.39  proximity 255
+[optical] hue 202  saturation 0.39  proximity 255
+[optical] hue 202  saturation 0.39  proximity 255
+[optical] hue 204  saturation 0.40  proximity 255
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  6 2026 15:56:15[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps -0.005 deg/s standing still, fine
+[optical] hue 194  saturation 0.45  proximity 255
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16580 bytes
+[optical] hue 203  saturation 0.40  proximity 255
+[startup] B's reset skipped: disabled
+[optical] hue 204  saturation 0.40  proximity 255
+[optical] hue 203  saturation 0.41  proximity 255
+[optical] hue 203  saturation 0.41  proximity 255
+[optical] hue 203  saturation 0.41  proximity 255
+Qual button: farside selected
+Button ID: 2
+ERROR - pros.serial.terminal.terminal:reader -  - pros-cli version:3.5.6
+    assert len(msg) >= 4
+           ^^^^^^^^^^^^^
+AssertionError
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6
+Established terminal connection
+[optical] hue 204  saturation 0.40  proximity 255
+[optical] hue 202  saturation 0.39  proximity 255
+[optical] hue 202  saturation 0.38  proximity 255
+[optical] hue 201  saturation 0.37  proximity 255
+[optical] hue 201  saturation 0.37  proximity 255
+[optical] hue 202  saturation 0.37  proximity 255
+[optical] hue 201  saturation 0.38  proximity 255
+[optical] hue 201  saturation 0.38  proximity 255
+[optical] hue 201  saturation 0.37  proximity 255
+[optical] hue 202  saturation 0.37  proximity 255
+[optical] hue 202  saturation 0.37  proximity 255
+[optical] hue 203  saturation 0.41  proximity 255
+[optical] hue 203  saturation 0.41  proximity 255
+[optical] hue 204  saturation 0.40  proximity 255
+[optical] hue 203  saturation 0.40  proximity 255
+[optical] hue 203  saturation 0.40  proximity 255
+[optical] hue 203  saturation 0.41  proximity 255
+[optical] hue 203  saturation 0.40  proximity 255
+[optical] hue 203  saturation 0.39  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 12  saturation 0.74  proximity 255
+[optical] hue 9  saturation 0.74  proximity 255
+[optical] hue 9  saturation 0.70  proximity 255
+[optical] hue 203  saturation 0.39  proximity 255
+[optical] hue 128  saturation 0.15  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.74  proximity 255
+[optical] hue 49  saturation 0.74  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.74  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 49  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.74  proximity 255
+[optical] hue 48  saturation 0.74  proximity 255
+[auton] turn balance off for this run
+[auton] heading creep standing still before this run: -0.001 deg/s (good: under 0.02)
+[toggle] red alliance, sees yellow: spin
+[toggle] red alliance, sees red: stop
+[optical] hue 10  saturation 0.61  proximity 249
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 4544204f55542073686f7274206f66206974290a - pros-cli version:3.5.6
+[optical] hue 33  saturation 0.42  proximity 20
+[optical] hue 33  saturation 0.42  proximity 20
+[auton t=2.0s] slow 23.9 in from the goal at (-0.6, 0.3) heading -37.3, 300 ms in: not the goal (over 6 in out), driving on
+[optical] hue 32  saturation 0.42  proximity 20
+[optical] hue 32  saturation 0.43  proximity 22
+[optical] hue 32  saturation 0.42  proximity 19
+[optical] hue 32  saturation 0.42  proximity 23
+[optical] hue 32  saturation 0.42  proximity 20
+[optical] hue 32  saturation 0.43  proximity 20
+[optical] hue 32  saturation 0.43  proximity 21
+[optical] hue 31  saturation 0.42  proximity 22
+[optical] hue 33  saturation 0.42  proximity 22
+[optical] hue 33  saturation 0.42  proximity 22
+[optical] hue 33  saturation 0.42  proximity 21
+[optical] hue 33  saturation 0.42  proximity 21
+[optical] hue 32  saturation 0.41  proximity 21
+[optical] hue 33  saturation 0.42  proximity 20
+[optical] hue 32  saturation 0.41  proximity 21
+[optical] hue 33  saturation 0.42  proximity 21
+[optical] hue 33  saturation 0.42  proximity 22
+[optical] hue 34  saturation 0.42  proximity 18
+[optical] hue 33  saturation 0.42  proximity 20
+[optical] hue 33  saturation 0.42  proximity 20
+[optical] hue 33  saturation 0.42  proximity 21
+[optical] hue 33  saturation 0.43  proximity 21
+[optical] hue 32  saturation 0.44  proximity 23
+[optical] hue 28  saturation 0.52  proximity 36
+[optical] hue 28  saturation 0.52  proximity 35
+[optical] hue 28  saturation 0.52  proximity 34
+[optical] hue 28  saturation 0.52  proximity 29
+[optical] hue 29  saturation 0.52  proximity 34
+[optical] hue 29  saturation 0.51  proximity 31
+[optical] hue 29  saturation 0.51  proximity 31
+[optical] hue 27  saturation 0.48  proximity 26
+[optical] hue 31  saturation 0.42  proximity 35
+[optical] hue 41  saturation 0.36  proximity 41
+[optical] hue 46  saturation 0.36  proximity 49
+[toggle] red alliance, sees yellow: spin
+[optical] hue 45  saturation 0.71  proximity 216
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 3435202073617475726174696f6e20302e3732202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 44  saturation 0.71  proximity 255
+[toggle] red alliance, sees nothing: stop
+[toggle] red alliance, sees yellow: spin
+[optical] hue 40  saturation 0.68  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 655d2072656420616c6c69616e63652c20736565732079656c6c6f773a207370696e0a - pros-cli version:3.5.6
+[optical] hue 42  saturation 0.70  proximity 255
+[optical] hue 46  saturation 0.72  proximity 255
+[optical] hue 44  saturation 0.73  proximity 255
+[optical] hue 44  saturation 0.72  proximity 249
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6c5d20687565203236202073617475726174696f6e20302e3535202070726f78696d6974792034330a - pros-cli version:3.5.6
+[optical] hue 26  saturation 0.55  proximity 45
+[optical] hue 27  saturation 0.53  proximity 39
+[optical] hue 29  saturation 0.46  proximity 23
+[optical] hue 34  saturation 0.42  proximity 24
+[toggle] red alliance, sees yellow: spin
+[optical] hue 43  saturation 0.69  proximity 255
+[optical] hue 46  saturation 0.72  proximity 250
+[optical] hue 46  saturation 0.72  proximity 255
+[optical] hue 47  saturation 0.73  proximity 255
+[optical] hue 47  saturation 0.73  proximity 255
+[optical] hue 47  saturation 0.73  proximity 253
+[optical] hue 47  saturation 0.73  proximity 252
+[optical] hue 47  saturation 0.73  proximity 252
+[optical] hue 47  saturation 0.73  proximity 252
+[optical] hue 47  saturation 0.73  proximity 252
+[optical] hue 47  saturation 0.73  proximity 251
+[optical] hue 47  saturation 0.73  proximity 253
+[optical] hue 46  saturation 0.73  proximity 250
+[optical] hue 48  saturation 0.74  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 616c5d20687565203337202073617475726174696f6e20302e3637202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 24  saturation 0.53  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6c5d20687565203437202073617475726174696f6e20302e3734202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 47  saturation 0.74  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 616c5d20687565203230202073617475726174696f6e20302e3636202070726f78696d697479203231360a - pros-cli version:3.5.6
+[optical] hue 28  saturation 0.66  proximity 250
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6c5d20687565203437202073617475726174696f6e20302e3734202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 47  saturation 0.74  proximity 255
+[optical] hue 47  saturation 0.74  proximity 255
+[optical] hue 47  saturation 0.74  proximity 255
+[optical] hue 49  saturation 0.74  proximity 255
+[optical] hue 50  saturation 0.75  proximity 255
+[optical] hue 45  saturation 0.72  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 2c20736565732079656c6c6f773a207370696e0a - pros-cli version:3.5.6
+[optical] hue 40  saturation 0.68  proximity 255
+[optical] hue 43  saturation 0.70  proximity 255
+[optical] hue 41  saturation 0.70  proximity 255
+[optical] hue 47  saturation 0.74  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 73617475726174696f6e20302e3734202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 47  saturation 0.74  proximity 255
+[optical] hue 47  saturation 0.74  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 655d2072656420616c6c69616e63652c20736565732079656c6c6f773a207370696e0a - pros-cli version:3.5.6
+[optical] hue 47  saturation 0.74  proximity 255
+[optical] hue 46  saturation 0.74  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6c6c69616e63652c2073656573207265643a2073746f700a - pros-cli version:3.5.6
+[optical] hue 10  saturation 0.72  proximity 255
+[optical] hue 10  saturation 0.72  proximity 255
+[optical] hue 13  saturation 0.66  proximity 236
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 5d2072656420616c6c69616e63652c2073656573206e6f7468696e673a2073746f700a - pros-cli version:3.5.6
+[optical] hue 148  saturation 0.15  proximity 255
+[toggle] red alliance, sees blue: spin
+[optical] hue 196  saturation 0.30  proximity 252
+[optical] hue 196  saturation 0.30  proximity 252
+[optical] hue 197  saturation 0.31  proximity 251
+[toggle] red alliance, sees nothing: stop
+[optical] hue 21  saturation 0.47  proximity 255
+[optical] hue 21  saturation 0.48  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 74696f6e20302e3336202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 13  saturation 0.27  proximity 255
+[toggle] red alliance, sees red: stop
+[toggle] red alliance, sees blue: spin
+[optical] hue 201  saturation 0.33  proximity 255
+[optical] hue 202  saturation 0.39  proximity 255
+[optical] hue 50  saturation 0.54  proximity 255
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6
+Established terminal connection
+
+
+
+         [1;33m_+=+_[0m
+     [1;33m .-`  .  `-. [0m         8888888b.  8888888b.   .d88888b.   .d8888b.
+  [1;33m _+`     "     `+_ [0m      888   Y88b 888   Y88b d88P" "Y88b d88P  Y88b
+  [1;33m\\\sssssssssssss///[0m      888    888 888    888 888     888 Y88b.
+     [1;33m.ss\  [37m*[33m  /ss.[0m         888   d88P 888   d88P 888     888  "Y888b.
+ [1;33m.+bm[0m  [1;33m.s[37m  *  [33ms.[0m  [1;33mmd+.[0m     8888888P"  8888888P"  888     888     "Y88b.
+[1;33m.hMMMMs[0m [1;33m.[37m  *  [33m.[0m [1;33msMMMMh.[0m    888        888 T88b   888     888       "888
+ [1;33m`\hMMMb[0m [1;33m\[37m | [33m/[0m [1;33mdMMMh:[0m      888        888  T88b  Y88b. .d88P Y88b  d88P
+   [1;33m-SNMNo[0m  [1;33m-[0m  [1;33moNMNs-[0m       888        888   T88b  "Y88888P"   "Y8888P"
+     [1;33m`+dMh\./dMd/[0m
+        [1;33m`:yNy:`[0m                      [1;33mPowered by PROS for VEX V5[0m
+           [1;33m"[0m                Copyright (c) Purdue University ACM SIGBots
+Version:[1m        4.1.0[0m     Platform:  [1mV1.1.5 (b18)[0m     Uptime:[1m    0.000 s[0m
+Compiled:   [1mDec  6 2026 16:01:15[0m     Directory:  [1m                      [0m
+
+
+[build] Yoake V0.1, small-upload test 1
+[imu] boot check: heading creeps -0.003 deg/s standing still, fine
+[optical] hue 49  saturation 0.77  proximity 255
+Selector initialised!
+[PID] LVGL heap 50% used, biggest free block 16580 bytes
+[optical] hue 48  saturation 0.75  proximity 255
+[startup] B's reset skipped: disabled
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+[optical] hue 48  saturation 0.75  proximity 255
+Qual button: farside selected
+Button ID: 2
+[optical] hue 48  saturation 0.75  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 6f75745b6f70746963616c5d20687565203438202073617475726174696f6e20302e3734202070726f78696d697479203235350a - pros-cli version:3.5.6
+[optical] hue 48  saturation 0.74  proximity 255
+[optical] hue 48  saturation 0.74  proximity 255
+[optical] hue 48  saturation 0.74  proximity 255
+WARNING - pros.serial.devices.vex.v5_user_device:read - Could not decode bytes: 700a - pros-cli version:3.5.6
+ERROR - pros.serial.terminal.terminal:reader -  - pros-cli version:3.5.6
+    assert len(msg) >= 4
+           ^^^^^^^^^^^^^
+AssertionError
+WARNING - pros.serial.terminal.terminal:stop - Stopping terminal - pros-cli version:3.5.6

@@ -473,6 +473,20 @@ constexpr double TO_GOAL_LIFT_DEG = 300 + STARTUP_ZERO_OFFSET_DEG; // (300 befor
 constexpr int LIFT_DELAY_MS = 500; // the lift starts this long into the drive (was 100)
 // closeSide's preload: the lift starts later (2026-12-06: "lift a bit later"); farSide keeps LIFT_DELAY_MS
 constexpr int PRELOAD_LIFT_DELAY_MS = 700;
+// (2026-12-06) closeSide leaves the wall with a swing chained into the drive to the first goal. That drive begins
+// with a spin on the spot (about 0.5 s, 67 deg left in the simulator), which swings the rear-left corner about 3 in
+// backward: placed tight on the wall the corner dug in and the robot never turned ("the robot sometimes gets too
+// stuck into the wall in the beginning it doesnt turn"; three matches).
+// Tried first the same day: straight ahead 4 in at power 80, then the drive. It came free but ended too far forward
+// ("drives too forard and we get stuckkywucky", "driving forward doesnt give enough space to turn"; "Can u do a
+// chained motion?").
+// Now: the left side held (HOLD), the right side forward at START_SWING_POWER, so the robot turns about its left
+// wheels and no corner moves backward, until it has turned START_SWING_DEG left (START_SWING_MAX_MS at most); then
+// straight into the drive to the goal without stopping, already pointing most of the way to where that drive first
+// aims. 35 deg moves the robot's centre about 3.4 in forward and 1.1 in left. 0 deg = no swing, the start as before
+constexpr float START_SWING_DEG = 35;
+constexpr int START_SWING_POWER = 90; // of 127, the right side
+constexpr int START_SWING_MAX_MS = 600;
 // (a min speed of 50 was tried and taken out: it also makes LemLib end the move still moving)
 // (a horizontalDrift of 8 on this drive, then 6 on every pose drive, to go faster round curves: both
 // tried and taken out)
@@ -1186,8 +1200,13 @@ void waitPose(float x, float y, float theta, float exitWithin = POSE_EXIT_WITHIN
 // only until the claw opens: the outtake carries on in the macro task while the robot drives away. (If the
 // lift never lands, the macro ends without opening the claw, and this waits for that.)
 // waitOuttake: wait for the 0.3 s outtake too, as before
+// (2026-12-06) once the claw is told to open the robot stays SCORE_CLAW_OPEN_WAIT_MS before it drives away (the
+// lift waits the same in the macro, PLACE_OPEN_WAIT_MS): leaving at once, the claw not open yet, "the arm lifts up
+// before the pin ins properly in and it eventually yanks the pins out". 0 = leave at once, as before
+constexpr int SCORE_CLAW_OPEN_WAIT_MS = 100;
 void finishScore(bool waitOuttake = false) {
     while (macros::isBusy() && (waitOuttake || !subsystems::clawOpen()) && !stopAsked()) pros::delay(10);
+    if (!waitOuttake && subsystems::clawOpen() && !stopAsked()) pros::delay(SCORE_CLAW_OPEN_WAIT_MS);
 }
 
 // Start R1's motion in the macro task (finishScore() waits for it). Motors 14/16 stop here: the motion owns them
@@ -2736,6 +2755,11 @@ void goal5StraightIn(double liftDeg, int liftPct, std::uint32_t closedAt, double
 constexpr int STRAIGHT_IN_POWER = 110;     // out of 127, until the pin is near (60, then 80, before, 2026-11-30)
 constexpr std::int32_t STRAIGHT_IN_SLOW_MM = 250; // the claw sensor sees the pin this close: slow down
 constexpr int STRAIGHT_IN_SLOW_POWER = 45; // out of 127, for the last of it, so the catch doesn't shove the cup
+// (2026-12-06) the top power for the drive-ins that come all the way back from goal 2 (pins 6 to 9, the ones given
+// slowToX): at STRAIGHT_IN_POWER they covered 32.0 in in 1.13 s, 22.4 in 0.82 s, 31.9 in 1.03 s (27 to 31 in/s),
+// "the early match load loading is fine, but later ones are wayy too fast". Costs about 0.3 to 0.4 s a trip.
+// STRAIGHT_IN_POWER puts it back
+constexpr int LOADER_RETURN_MAX_POWER = 80; // out of 127
 // goal 2's grabs ease down from full power once the claw sensor sees the pin this close (straightInGrab's easeIn)
 constexpr std::int32_t STRAIGHT_IN_EASE_FROM_MM = 500;
 constexpr float STRAIGHT_IN_KP = 3;        // power per degree off the heading it started on
@@ -2869,16 +2893,18 @@ std::uint32_t straightInGrab(const char* what, float heading, float maxIn, bool 
         const int turn = static_cast<int>(std::clamp(off * STRAIGHT_IN_KP, -30.0f, 30.0f));
         // fast until the pin shows up on the claw sensor (STRAIGHT_IN_SLOW_MM), then gentle for the catch: at speed
         // the robot carried on into the cup after the claw closed and knocked pins out of their cups (2026-11-30)
-        int power = (mm > 0 && mm <= STRAIGHT_IN_SLOW_MM) ? STRAIGHT_IN_SLOW_POWER : STRAIGHT_IN_POWER;
+        // (2026-12-06) the long trips back from goal 2 (slowToX set: pins 6 to 9) top out at LOADER_RETURN_MAX_POWER
+        const int top = std::isnan(slowToX) ? STRAIGHT_IN_POWER : LOADER_RETURN_MAX_POWER;
+        int power = (mm > 0 && mm <= STRAIGHT_IN_SLOW_MM) ? STRAIGHT_IN_SLOW_POWER : top;
         if (easeIn && mm > STRAIGHT_IN_SLOW_MM && mm < STRAIGHT_IN_EASE_FROM_MM)
-            power = STRAIGHT_IN_SLOW_POWER + (STRAIGHT_IN_POWER - STRAIGHT_IN_SLOW_POWER) * (mm - STRAIGHT_IN_SLOW_MM) /
+            power = STRAIGHT_IN_SLOW_POWER + (top - STRAIGHT_IN_SLOW_POWER) * (mm - STRAIGHT_IN_SLOW_MM) /
                                                  (STRAIGHT_IN_EASE_FROM_MM - STRAIGHT_IN_SLOW_MM);
         if (!std::isnan(slowToX) && LOADER_EASE_FROM_IN > LOADER_EASE_TO_IN) {
             const float toGo = slowToX - chassis.getPose().x;
             const float part = std::clamp((toGo - LOADER_EASE_TO_IN) / (LOADER_EASE_FROM_IN - LOADER_EASE_TO_IN),
                                           0.0f, 1.0f);
             const int eased = STRAIGHT_IN_SLOW_POWER +
-                              static_cast<int>((STRAIGHT_IN_POWER - STRAIGHT_IN_SLOW_POWER) * part);
+                              static_cast<int>((top - STRAIGHT_IN_SLOW_POWER) * part);
             if (eased < power) {
                 power = eased;
                 if (std::isnan(easedFromX)) easedFromX = chassis.getPose().x;
@@ -3279,6 +3305,21 @@ void closeSide() {
     subsystems::spinTo(toggleB, toggleB.get_position() + START_TOGGLE_DEG, subsystems::rpm(100));
     subsystems::pauseColourToggle(false);
 
+    // (2026-12-06) off the wall with a swing about the left wheels (START_SWING_DEG's note), then into the drive
+    // without stopping
+    if (START_SWING_DEG > 0 && !stopAsked()) {
+        const std::uint32_t swingStart = pros::millis();
+        leftMotors.brake(); // HOLD: the side it turns about
+        while (chassis.getPose().theta > -START_SWING_DEG && pros::millis() - swingStart < START_SWING_MAX_MS &&
+               !stopAsked()) {
+            rightMotors.move(START_SWING_POWER);
+            pros::delay(10);
+        }
+        std::printf("[auton t=%.1fs] swing start: %lu ms, at (%.1f, %.1f) heading %.1f%s\n", runS(),
+                    static_cast<unsigned long>(pros::millis() - swingStart), chassis.getPose().x, chassis.getPose().y,
+                    chassis.getPose().theta,
+                    chassis.getPose().theta > -START_SWING_DEG ? " (TIMED OUT short of it)" : "");
+    }
     // first goal. moveToPose doesn't wait, so the robot is already moving during the lift delay
     chassis.moveToPose(GOAL_X, GOAL_Y, GOAL_THETA, TO_GOAL_TIMEOUT_MS, {.forwards = true});
     pros::delay(PRELOAD_LIFT_DELAY_MS);

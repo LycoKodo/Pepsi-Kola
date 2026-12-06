@@ -298,7 +298,13 @@ void placeRelease() {
     // as sensitive as it can be without the normal tick-to-tick wobble at full speed setting it off (2026-11-29:
     // 0.35, then 0.6; it still pushed down a while after touching)
     constexpr double PLACE_SLOW_FRACTION = 0.8;
-    constexpr int PLACE_SLOW_MS = 10; // one reading (was 30, then 20, 2026-11-29)
+    // (2026-12-06) 40: with one reading every release was "landed (slowed)" and the same pin let go at very
+    // different heights (pin 1 at 84 to 348, once at 561 only 180 ms in): the lift is often under the share without
+    // touching anything, and the pin was let go before it was in
+    constexpr int PLACE_SLOW_MS = 40; // four readings in a row (was 30, then 20, then 10 = one reading, 2026-11-29)
+    // (2026-12-06) after the claw is told to open the lift stays where it landed this long before going up
+    // PLACE_HOLD_UP_DEG: going up at once, with the claw not open yet, pulled the pin back out
+    constexpr int PLACE_OPEN_WAIT_MS = 100;
     // where it holds after landing: this far above where it landed, taking up the slack the motor let out after the
     // carriage stopped on the stack (5 still let it drop after letting go, 2026-11-29)
     constexpr double PLACE_HOLD_UP_DEG = 40;
@@ -353,8 +359,12 @@ void placeRelease() {
             // it where it landed, PLACE_HOLD_UP_DEG up so it stops pressing on the stack
             if (downAfter) cascade.move_velocity(-rpm(downPct)); // keeps going down through the wait (preload)
             else if (classic) cascade.brake(); // (the old way: brake where it is)
-            else cascade.move_absolute(pos + PLACE_HOLD_UP_DEG, rpm(100));
+            else cascade.move_absolute(pos, rpm(100)); // held where it landed until the claw is open (2026-12-06)
             setClaw(true);   // ...let go of the pin...
+            if (!downAfter && !classic) {
+                for (int w = 0; w < PLACE_OPEN_WAIT_MS && !aborted(); w += 10) pros::delay(10);
+                cascade.move_absolute(pos + PLACE_HOLD_UP_DEG, rpm(100));
+            }
             std::printf("[place] %s at %.0f (from %.0f) after %d ms: claw opened %s\n",
                         atFloor ? "reached the floor" : slowed ? "landed (slowed)" : "landed", pos, startPos, t,
                         liftSides());
