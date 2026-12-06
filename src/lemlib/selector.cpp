@@ -18,7 +18,7 @@
 #include "subsystems.hpp"
 #include "lemlib/selector.hpp"
 
-LV_IMG_DECLARE(dorito); // picture on the blank last tab (src/dorito.c); the TKSRC logo is `image`, in main.cpp
+LV_IMG_DECLARE(dorito); // picture on the blank last tab (cold/dorito.c; 250x250 since 2026-12-06, a 345x250 dorito before); the TKSRC logo is `image`, in main.cpp
 
 /**
  * @brief THIS IS A TODO LIST
