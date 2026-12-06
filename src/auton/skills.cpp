@@ -24,6 +24,7 @@
 #include "autons.hpp"
 #include "macros.hpp"
 #include "robot-config.hpp"
+#include "runlog.hpp"
 #include "subsystems.hpp"
 #include "common.hpp"
 #include "skillsNumbers.hpp"
@@ -62,12 +63,12 @@ float pinAnchorTheta = NAN;
 void anchorOnPin(const char* which) {
     if (!PIN_ANCHOR_ON) return;
     if (!lastCatch.valid) {
-        std::printf("[anchor] %s: no catch (claw closed on its timeout), not corrected\n", which);
+        runlog::print("[anchor] %s: no catch (claw closed on its timeout), not corrected\n", which);
         return;
     }
     const float off = std::remainder(lastCatch.pose.theta - PIN3_THETA, 360.0f);
     if (std::fabs(off) > PIN_ANCHOR_MAX_HEADING_OFF_DEG) {
-        std::printf("[anchor] %s: caught %.1f deg off 90, not corrected\n", which, off);
+        runlog::print("[anchor] %s: caught %.1f deg off 90, not corrected\n", which, off);
         return;
     }
     // the pin: the sensor's reading straight ahead of the robot
@@ -77,7 +78,7 @@ void anchorOnPin(const char* which) {
     const float seenY = lastCatch.pose.y + ahead * std::cos(h);
     if (!std::isnan(pinAnchorTheta) &&
         std::fabs(std::remainder(lastCatch.pose.theta - pinAnchorTheta, 360.0f)) > PIN_ANCHOR_MAX_TWIST_DEG) {
-        std::printf("[anchor] %s: caught %.1f deg twisted from pin 3's heading, not corrected\n", which,
+        runlog::print("[anchor] %s: caught %.1f deg twisted from pin 3's heading, not corrected\n", which,
                     std::remainder(lastCatch.pose.theta - pinAnchorTheta, 360.0f));
         return;
     }
@@ -85,7 +86,7 @@ void anchorOnPin(const char* which) {
         pinAnchorX = seenX;
         pinAnchorY = seenY;
         pinAnchorTheta = lastCatch.pose.theta;
-        std::printf("[anchor] %s: reference set, pin at (%.1f, %.1f), heading %.1f\n", which, seenX, seenY,
+        runlog::print("[anchor] %s: reference set, pin at (%.1f, %.1f), heading %.1f\n", which, seenX, seenY,
                     pinAnchorTheta);
         return;
     }
@@ -95,14 +96,14 @@ void anchorOnPin(const char* which) {
     const float dx = pinAnchorX - seenX;
     constexpr float dy = 0;
     if (std::hypot(dx, dy) > PIN_ANCHOR_MAX_SHIFT_IN) {
-        std::printf("[anchor] %s: correction (%+.1f, %+.1f) in too big, ignored\n", which, dx, dy);
+        runlog::print("[anchor] %s: correction (%+.1f, %+.1f) in too big, ignored\n", which, dx, dy);
         return;
     }
     // (the heading was put back onto pin 3's too, 2026-11-29, and taken out: pin 4 was caught really 10 deg twisted,
     // the "fix" of +9.9 deg made the heading wrong and its score stalled 10 in short)
     const lemlib::Pose now = chassis.getPose();
     chassis.setPose(now.x + dx, now.y + dy, now.theta);
-    std::printf("[anchor] %s: pin seen at (%.1f, %.1f), reference (%.1f, %.1f): moved (%+.1f, %+.1f) in, now (%.1f, "
+    runlog::print("[anchor] %s: pin seen at (%.1f, %.1f), reference (%.1f, %.1f): moved (%+.1f, %+.1f) in, now (%.1f, "
                 "%.1f)\n", which, seenX, seenY, pinAnchorX, pinAnchorY, dx, dy, now.x + dx, now.y + dy);
 }
 
@@ -192,15 +193,15 @@ std::uint32_t grabPinL2(float x, float y, float exitWithin = POSE_EXIT_WITHIN_IN
     }
     if (!lastCatch.valid && !stalled && !opened) waitPose(x, y, theta, exitWithin, watch);
     chassis.waitUntilDone();
-    std::printf("[auton t=%.1fs] L2 grab at (%.1f, %.1f): %.1f in from the point, sensor %d mm now%s%s\n", runS(), x,
+    runlog::print("[auton t=%.1fs] L2 grab at (%.1f, %.1f): %.1f in from the point, sensor %d mm now%s%s\n", runS(), x,
                 y, chassis.getPose().distance(pin), static_cast<int>(clawSensor.get_distance()),
                 lastCatch.valid ? "" : " (never saw the pin on the way)", stalled ? ", stalled" : "");
     if (openRiseMm > 0) {
-        std::printf("[auton] L2 grab: claw %s (started at %d mm)\n", opened ? "forced open: stopped" : "never forced open",
+        runlog::print("[auton] L2 grab: claw %s (started at %d mm)\n", opened ? "forced open: stopped" : "never forced open",
                     static_cast<int>(baseMm));
-        std::printf("[L2 trace] mm every 20 ms:");
-        for (int i = 0; i < traceN; i++) std::printf(" %d", traceMm[i]);
-        std::printf("\n");
+        runlog::print("[L2 trace] mm every 20 ms:");
+        for (int i = 0; i < traceN; i++) runlog::print(" %d", traceMm[i]);
+        runlog::print("\n");
     }
     return pros::millis();
 }
@@ -293,7 +294,7 @@ void exactTurn(const char* what, float heading) {
     leftMotors.brake();
     rightMotors.brake();
     pros::delay(50); // let it stop, then read where it ended
-    std::printf("[auton t=%.1fs] %s: exact turn to %.1f, heading %.2f -> %.2f after %u ms\n", runS(), what, heading,
+    runlog::print("[auton t=%.1fs] %s: exact turn to %.1f, heading %.2f -> %.2f after %u ms\n", runS(), what, heading,
                 before, chassis.getPose().theta, static_cast<unsigned>(pros::millis() - start));
 }
 
@@ -366,7 +367,7 @@ void thirdPinCycle(double liftDeg, double floorDeg, float pinX, float pinY, floa
                                 .earlyExitRange = PIN34_LINEUP_EXIT_IN});
             chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST); // rolls on into the drive in
             chassis.waitUntilDone();
-            std::printf("[auton t=%.1fs] pin 3/4: lined up (no stop) at (%.1f, %.1f) (spot (%.1f, %.1f)), heading %.1f\n",
+            runlog::print("[auton t=%.1fs] pin 3/4: lined up (no stop) at (%.1f, %.1f) (spot (%.1f, %.1f)), heading %.1f\n",
                         runS(), chassis.getPose().x, chassis.getPose().y, goalX, spotY,
                         std::remainder(chassis.getPose().theta, 360.0f));
             chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
@@ -388,7 +389,7 @@ void thirdPinCycle(double liftDeg, double floorDeg, float pinX, float pinY, floa
         chassis.waitUntilDone();
         // pin 4: rolls on coasting into the smooth drive in (HOLD stopped it dead here and it rocked)
         if (!(gentleLineUp && PIN4_SMOOTH_IN)) chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-        std::printf("[auton t=%.1fs] pin 3/4: lined up at (%.1f, %.1f) (spot (%.1f, %.1f)), heading %.1f after the "
+        runlog::print("[auton t=%.1fs] pin 3/4: lined up at (%.1f, %.1f) (spot (%.1f, %.1f)), heading %.1f after the "
                     "turn\n", runS(), atSpot.x, atSpot.y, goalX, spotY,
                     std::remainder(chassis.getPose().theta, 360.0f));
         } // (end of the stop-and-turn line-up, PIN34_LINEUP_SMOOTH false)
@@ -536,7 +537,7 @@ void backOntoGoal5Line(bool stopIntake = true, double liftDeg = -1, float backIn
         }
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD); // (COAST through the chained turn)
         goal5SideTurnSpot = chassis.getPose();
-        std::printf("[auton t=%.1fs] to goal 2's side: from (%.1f, %.1f) heading %.1f, backed to (%.1f, %.1f) "
+        runlog::print("[auton t=%.1fs] to goal 2's side: from (%.1f, %.1f) heading %.1f, backed to (%.1f, %.1f) "
                     "(spot (%.1f, %.1f)), at (%.1f, %.1f) heading %.1f after the turn\n", runS(), from.x, from.y,
                     from.theta, atSpot.x, atSpot.y, spot.x, spot.y, goal5SideTurnSpot.x, goal5SideTurnSpot.y,
                     goal5SideTurnSpot.theta);
@@ -588,7 +589,7 @@ void backOntoGoal5Line(bool stopIntake = true, double liftDeg = -1, float backIn
             chassis.turnToHeading(GOAL5_THETA, PIN5_GOAL_TURN_TIMEOUT_MS);
             chassis.waitUntilDone();
         }
-        std::printf("[auton t=%.1fs] back to goal 2: heading %.0f at the start, %.0f after backing straight, %.0f after "
+        runlog::print("[auton t=%.1fs] back to goal 2: heading %.0f at the start, %.0f after backing straight, %.0f after "
                     "the turn (turned %+.0f), at (%.1f, %.1f) after the drive to the square-up spot (%.1f, %.1f), "
                     "heading %.1f after the turn to the goal\n", runS(), from.theta, hBack, hTurn, hTurn - hBack,
                     atSpot.x, atSpot.y, spot.x, spot.y, chassis.getPose().theta);
@@ -616,7 +617,7 @@ void backOntoGoal5Line(bool stopIntake = true, double liftDeg = -1, float backIn
     chassis.cancelMotion();
     chassis.waitUntilDone();
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-    std::printf("[auton t=%.1fs] back to goal 2: heading %.0f at the start, %.0f after backing straight, %.0f after the "
+    runlog::print("[auton t=%.1fs] back to goal 2: heading %.0f at the start, %.0f after backing straight, %.0f after the "
                 "turn (turned %+.0f), at (%.1f, %.1f) %.0f after the curve to the halfway spot\n", runS(), from.theta,
                 hBack, hTurn1, hTurn1 - hBack, chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 }
@@ -701,11 +702,11 @@ void straightInScore(const char* what, float heading, float inIn, int power, int
         rightMotors.move(static_cast<int>(out) - turn);
         pros::delay(10);
     }
-    std::printf("[auton t=%.1fs] %s: straight in %.1f in held on %.1f, %s at (%.1f, %.1f) heading %.1f, %lu ms\n",
+    runlog::print("[auton t=%.1fs] %s: straight in %.1f in held on %.1f, %s at (%.1f, %.1f) heading %.1f, %lu ms\n",
                 runS(), what, chassis.getPose().distance(from), heading, why, chassis.getPose().x, chassis.getPose().y,
                 std::remainder(chassis.getPose().theta, 360.0f), static_cast<unsigned long>(pros::millis() - start));
     if (onLine)
-        std::printf("[auton t=%.1fs] %s path, ms:(x,y) then deg clockwise of %.0f it points/aims (line x %.1f):%s\n",
+        runlog::print("[auton t=%.1fs] %s path, ms:(x,y) then deg clockwise of %.0f it points/aims (line x %.1f):%s\n",
                     runS(), what, heading, lineX, trace);
     // holdStill (pin 4, 2026-12-04): braked, settling settleMs before the score starts, and held still while it places
     // (pushing on at GOAL5_IN_PUSH_POWER while the lift came down from ~1175, straight after the hit, knocked the
@@ -822,15 +823,15 @@ std::uint32_t straightInGrab(const char* what, float heading, float maxIn, bool 
     grabClose();
     leftMotors.brake(); // HOLD
     rightMotors.brake();
-    std::printf("[auton t=%.1fs] %s: straight in %.1f in held on %.1f (started at %.1f, ended at %.1f), %s, sensor "
+    runlog::print("[auton t=%.1fs] %s: straight in %.1f in held on %.1f (started at %.1f, ended at %.1f), %s, sensor "
                 "%d mm\n", runS(), what, chassis.getPose().distance(from), heading,
                 std::remainder(from.theta, 360.0f), std::remainder(chassis.getPose().theta, 360.0f), caught ? "caught the pin" : "timed out, closed anyway",
                 static_cast<int>(mm));
-    std::printf("[auton t=%.1fs] %s: heading when the sensor saw the pin %.1f, lowest %.1f, highest %.1f on the way in, "
+    runlog::print("[auton t=%.1fs] %s: heading when the sensor saw the pin %.1f, lowest %.1f, highest %.1f on the way in, "
                 "y %.1f -> %.1f (steered to y %.1f)\n", runS(), what, seenTheta, lowTheta, highTheta, from.y,
                 chassis.getPose().y, lineY);
     if (!std::isnan(slowToX))
-        std::printf("[auton t=%.1fs] %s: slowed by distance from x %.1f, ended at x %.1f (the last grab ended at x %.1f), "
+        runlog::print("[auton t=%.1fs] %s: slowed by distance from x %.1f, ended at x %.1f (the last grab ended at x %.1f), "
                     "%lu ms for the drive in\n", runS(), what, easedFromX, chassis.getPose().x, slowToX,
                     static_cast<unsigned long>(pros::millis() - start));
     return pros::millis();
@@ -892,7 +893,7 @@ void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = m
             chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
             leftMotors.brake();
             rightMotors.brake();
-            std::printf("[auton t=%.1fs] off goal 2: backed %.1f of %.1f in in %lu ms, to (%.1f, %.1f) heading %.1f\n",
+            runlog::print("[auton t=%.1fs] off goal 2: backed %.1f of %.1f in in %lu ms, to (%.1f, %.1f) heading %.1f\n",
                         runS(), chassis.getPose().distance(from), backIn,
                         static_cast<unsigned long>(pros::millis() - backStart), chassis.getPose().x,
                         chassis.getPose().y, std::remainder(chassis.getPose().theta, 360.0f));
@@ -929,7 +930,7 @@ void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = m
             }
             chassis.cancelMotion();
             chassis.waitUntilDone();
-            std::printf("[auton t=%.1fs] back to the loader: turned to %.2f (target %.1f) at (%.1f, %.1f) (aimed at y "
+            runlog::print("[auton t=%.1fs] back to the loader: turned to %.2f (target %.1f) at (%.1f, %.1f) (aimed at y "
                         "%.1f)\n", runS(), chassis.getPose().theta, turnTo, chassis.getPose().x, chassis.getPose().y,
                         GOAL5_RETURN_STEER_Y ? goal5SideLineY : returnY);
         }
@@ -975,7 +976,7 @@ void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = m
             rightMotors.move(STRAIGHT_IN_POWER - turn);
             pros::delay(10);
         }
-        std::printf("[auton t=%.1fs] back from goal 2's side: at (%.1f, %.1f) heading %.1f before the grab (last grab "
+        runlog::print("[auton t=%.1fs] back from goal 2's side: at (%.1f, %.1f) heading %.1f before the grab (last grab "
                     "ended at (%.1f, %.1f), the grabs' line y %.1f)\n", runS(), chassis.getPose().x, chassis.getPose().y,
                     chassis.getPose().theta, end.x, end.y, goal5SideLineY);
     } else {
@@ -1031,7 +1032,7 @@ void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = m
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
         leftMotors.brake();
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] STOP_AFTER_PIN5_TURN: stopped after the drive back, before the grab, at (%.1f, %.1f) "
+        runlog::print("[auton t=%.1fs] STOP_AFTER_PIN5_TURN: stopped after the drive back, before the grab, at (%.1f, %.1f) "
                     "heading %.1f\n", runS(), chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
         return;
     }
@@ -1088,7 +1089,7 @@ double startLiftReady() {
                !stopAsked())
             pros::delay(10);
     }
-    std::printf("[auton] start: lift read %.0f, %s; wanted %.0f, at %.0f after %lu ms; claw closed, rollers stopped\n",
+    runlog::print("[auton] start: lift read %.0f, %s; wanted %.0f, at %.0f after %lu ms; claw closed, rollers stopped\n",
                 was, homed ? "zeroed on the bottom" : "NEVER ZEROED (started under field control): heights are a guess",
                 want, cascade.get_position(), static_cast<unsigned long>(pros::millis() - t0));
     return zeroUp;
@@ -1122,7 +1123,7 @@ double startOfRun() {
             rightMotors.move(START_SWING_POWER);
             pros::delay(10);
         }
-        std::printf("[auton t=%.1fs] swing start: %lu ms, at (%.1f, %.1f) heading %.1f%s\n", runS(),
+        runlog::print("[auton t=%.1fs] swing start: %lu ms, at (%.1f, %.1f) heading %.1f%s\n", runS(),
                     static_cast<unsigned long>(pros::millis() - swingStart), chassis.getPose().x, chassis.getPose().y,
                     chassis.getPose().theta,
                     chassis.getPose().theta > -START_SWING_DEG ? " (TIMED OUT short of it)" : "");
@@ -1162,7 +1163,7 @@ void scorePreload(double liftZeroUp) {
         }
         leftMotors.brake();
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] preload: pushed in %lu ms while scoring\n", runS(),
+        runlog::print("[auton t=%.1fs] preload: pushed in %lu ms while scoring\n", runS(),
                     static_cast<unsigned long>(pros::millis() - pushStart));
     }
     finishScore(true); // waits the 0.3 s after letting go (no outtake in it) before backing away (2026-11-30)
@@ -1252,7 +1253,7 @@ std::uint32_t grabPin5() {
         const bool toPoint = PIN5_BACK_TO_PIN4S_POINT && back3TargetSet && back5In >= PIN5_BACK_POINT_MIN_IN &&
                              back5In <= PIN5_BACK_POINT_MAX_IN;
         backUpAndTurn(PIN5_BACK3_IN, RESET_AFTER_BACK3_IN, false, toPoint ? &back5To : nullptr);
-        std::printf("[auton t=%.1fs] pin 5: backed from (%.1f, %.1f) heading %.1f %s (%.1f, %.1f), %.1f in away; at "
+        runlog::print("[auton t=%.1fs] pin 5: backed from (%.1f, %.1f) heading %.1f %s (%.1f, %.1f), %.1f in away; at "
                     "(%.1f, %.1f) heading %.1f after the turn\n", runS(), before5.x, before5.y,
                     std::remainder(before5.theta, 360.0f),
                     toPoint ? "to the point pin 4's back-up aimed at" : "straight back; pin 4's point was",
@@ -1273,7 +1274,7 @@ std::uint32_t grabPin5() {
         chassis.turnToHeading(PIN3_TURN_THETA, PIN3_TURN_TIMEOUT_MS);
         chassis.waitUntilDone();
         exactTurn("pin 5, after backing off", PIN3_THETA);
-        std::printf("[auton t=%.1fs] pin 5: the turn to 90 had stopped at %.1f at (%.1f, %.1f): backed off %.1f in and "
+        runlog::print("[auton t=%.1fs] pin 5: the turn to 90 had stopped at %.1f at (%.1f, %.1f): backed off %.1f in and "
                     "turned again, now %.1f at (%.1f, %.1f)\n", runS(), jam.theta, jam.x, jam.y, PIN5_UNJAM_BACK_IN,
                     chassis.getPose().theta, chassis.getPose().x, chassis.getPose().y);
     }
@@ -1361,7 +1362,7 @@ std::uint32_t grabPin5() {
     // back off from the loader to the spot to intake from
     if (touched && !stopAsked()) driveBack(PIN5_BACK_OFF_IN, PIN5_BACK_OFF_TIMEOUT_MS, nullptr, 0, 0.2);
     closed5At = pros::millis();
-    std::printf("[auton t=%.1fs] pin 5: from x %.1f, creeping from x %.1f, %s at x %.1f, backed off to x %.1f, sensor "
+    runlog::print("[auton t=%.1fs] pin 5: from x %.1f, creeping from x %.1f, %s at x %.1f, backed off to x %.1f, sensor "
                 "%d mm (saw it at x %.1f)\n", runS(), from5.x, creepFrom.x,
                 gotPin ? "saw the pin in the claw" : touched ? "touched the loader" : "never touched (gave up)",
                 touchX, chassis.getPose().x, static_cast<int>(clawSensor.get_distance()), seenX);
@@ -1396,7 +1397,7 @@ void pin5TryTowardGoal2() {
         chassis.moveToPose(PIN5_TRY_X, PIN5_TRY_Y, PIN5_TRY_THETA, PIN5_TRY_TIMEOUT_MS, {.forwards = true});
         chassis.waitUntilDone();
         const lemlib::Pose end = chassis.getPose();
-        std::printf("[auton t=%.1fs] pin 5 try: after backing (%.1f, %.1f) heading %.1f; after the turn heading %.1f; "
+        runlog::print("[auton t=%.1fs] pin 5 try: after backing (%.1f, %.1f) heading %.1f; after the turn heading %.1f; "
                     "ended at (%.1f, %.1f) heading %.1f (aimed at (%.1f, %.1f) heading %.1f)\n", runS(), afterBack.x,
                     afterBack.y, std::remainder(afterBack.theta, 360.0f), std::remainder(afterTurn.theta, 360.0f), end.x,
                     end.y, std::remainder(end.theta, 360.0f), PIN5_TRY_X, PIN5_TRY_Y, PIN5_TRY_THETA);
@@ -1436,7 +1437,7 @@ void scorePin5(std::uint32_t closed5At) {
         }
         leftMotors.brake();
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] pin 5: pushed in %lu ms more while the score finished\n", runS(),
+        runlog::print("[auton t=%.1fs] pin 5: pushed in %lu ms more while the score finished\n", runS(),
                     static_cast<unsigned long>(pros::millis() - pushStart));
     }
     else
@@ -1523,7 +1524,7 @@ void pin9() {
             pros::delay(10);
         chassis.cancelMotion();
         chassis.waitUntilDone();
-        std::printf("[auton t=%.1fs] pin 9: backed %.1f in to (%.1f, %.1f), heading %.1f\n", runS(),
+        runlog::print("[auton t=%.1fs] pin 9: backed %.1f in to (%.1f, %.1f), heading %.1f\n", runS(),
                     chassis.getPose().distance(from), chassis.getPose().x, chassis.getPose().y,
                     std::remainder(chassis.getPose().theta, 360.0f));
     }
@@ -1545,7 +1546,7 @@ void theEnd() {
         }
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] wiggle done\n", runS());
+        runlog::print("[auton t=%.1fs] wiggle done\n", runS());
     }
 
     // (2026-12-04) then score pin 9: straight back END_BACK_IN held on heading END_BACK_THETA, turn to END_THETA, and
@@ -1563,7 +1564,7 @@ void theEnd() {
         }
         // (2026-12-04) chained: coasts into the turn and from the turn into the drive, no hard stops between
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
-        std::printf("[auton t=%.1fs] end: backed %.1f in to (%.1f, %.1f), heading %.1f\n", runS(),
+        runlog::print("[auton t=%.1fs] end: backed %.1f in to (%.1f, %.1f), heading %.1f\n", runS(),
                     chassis.getPose().distance(from), chassis.getPose().x, chassis.getPose().y,
                     std::remainder(chassis.getPose().theta, 360.0f));
         if (!stopAsked()) {
@@ -1592,9 +1593,9 @@ void theEnd() {
             leftMotors.brake();
             rightMotors.brake();
             if (END_FINAL_IN > 0)
-                std::printf("[auton t=%.1fs] end: drove %.1f of %.1f in on %.1f\n", runS(),
+                runlog::print("[auton t=%.1fs] end: drove %.1f of %.1f in on %.1f\n", runS(),
                             chassis.getPose().distance(finalFrom), END_FINAL_IN, END_THETA);
-            std::printf("[auton t=%.1fs] end: turned to %.1f at (%.1f, %.1f), done (END_DRIVE_AND_SCORE off)\n", runS(),
+            runlog::print("[auton t=%.1fs] end: turned to %.1f at (%.1f, %.1f), done (END_DRIVE_AND_SCORE off)\n", runS(),
                         std::remainder(chassis.getPose().theta, 360.0f), chassis.getPose().x, chassis.getPose().y);
         }
         if (END_DRIVE_AND_SCORE && !stopAsked()) {
@@ -1608,7 +1609,7 @@ void theEnd() {
             liftDrive(AUTON_LEVEL1_DEG, END_X, END_Y, END_THETA, END_DRIVE_TIMEOUT_MS, 0, 127, LIFT_PERCENT,
                       POSE_EXIT_WITHIN_IN, macros::NO_PLACE_FLOOR, 0, 0, 0, 0.6, 0, 127, false, END_DRIVE_MIN_SPEED);
             finishScore();
-            std::printf("[auton t=%.1fs] end: scored at (%.1f, %.1f), heading %.1f\n", runS(), chassis.getPose().x,
+            runlog::print("[auton t=%.1fs] end: scored at (%.1f, %.1f), heading %.1f\n", runS(), chassis.getPose().x,
                         chassis.getPose().y, std::remainder(chassis.getPose().theta, 360.0f));
         }
     }
@@ -1635,7 +1636,7 @@ void skills() {
     // The inertial sensor's heading creep, measured while the robot last stood still (imuwatch.cpp). A good sensor
     // reads under 0.02 deg/s. Every 0.1 deg/s is 4 deg of heading by 40 s into the run, about 3 in off over a 40 in
     // drive: the first thing to rule out when the pose drifts late in a run (2026-12-01)
-    std::printf("[auton] heading creep standing still before this run: %+.3f deg/s (good: under 0.02)\n",
+    runlog::print("[auton] heading creep standing still before this run: %+.3f deg/s (good: under 0.02)\n",
                 imuwatch::driftDps());
     pinAnchorX = pinAnchorY = pinAnchorTheta = NAN; // set again by this run's first pin-3 catch (anchorOnPin)
     back3TargetSet = false; // set again by this run's pin 3/4 back-ups
@@ -1658,14 +1659,14 @@ void skills() {
         chassis.setPose(PIN5_TEST_LOADER_X, PIN5_Y, PIN3_THETA); // twice: the odometry task can write over the first
         pros::delay(20);
         chassis.setPose(PIN5_TEST_LOADER_X, PIN5_Y, PIN3_THETA);
-        std::printf("[auton] PIN5 TEST: starting against the loader holding pin 5, (%.1f, %.1f) facing %.0f\n",
+        runlog::print("[auton] PIN5 TEST: starting against the loader holding pin 5, (%.1f, %.1f) facing %.0f\n",
                     PIN5_TEST_LOADER_X, PIN5_Y, PIN3_THETA);
     } else if (fromPin4) {
         pros::delay(20);
         chassis.setPose(GOAL4_X, TEST_START_Y, GOAL3_THETA); // twice: the odometry task can write over the first
         pros::delay(20);
         chassis.setPose(GOAL4_X, TEST_START_Y, GOAL3_THETA);
-        std::printf("[auton] TEST: starting where pin 4's score ends (%.1f, %.1f) facing %.0f\n", GOAL4_X, TEST_START_Y,
+        runlog::print("[auton] TEST: starting where pin 4's score ends (%.1f, %.1f) facing %.0f\n", GOAL4_X, TEST_START_Y,
                     GOAL3_THETA);
     }
     if (!fromPin4) { // (TEST_FROM_PIN4_GOAL and PIN5 TEST start at pin 4's goal: all of this is skipped)
@@ -1691,7 +1692,7 @@ void skills() {
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
         leftMotors.brake();
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] STOP_AT_PIN5: stopped at (%.2f, %.2f) heading %.2f\n", runS(),
+        runlog::print("[auton t=%.1fs] STOP_AT_PIN5: stopped at (%.2f, %.2f) heading %.2f\n", runS(),
                     chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
         return;
     }
@@ -1707,7 +1708,7 @@ void skills() {
 // goal facing 180, and runs pin 5's grab too. Refuses under field control
 void pin5Test() {
     if (pros::competition::is_connected()) {
-        std::printf("[auton] PIN5 TEST refused: field control is connected\n");
+        runlog::print("[auton] PIN5 TEST refused: field control is connected\n");
         return;
     }
     pin5OnlyTest = true;

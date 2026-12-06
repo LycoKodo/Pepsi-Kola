@@ -11,6 +11,7 @@
 #include "autons.hpp"
 #include "macros.hpp"
 #include "pidtuner.hpp"
+#include "runlog.hpp"
 #include "subsystems.hpp"
 
 // THIS CODE IS POWERED BY A PROJECT MANAGER AND TWO DORITO FANS POWERED BY 
@@ -234,6 +235,7 @@ void initialize() {
     constexpr int DEFAULT_AUTON = 3; // farside, the old farSide (2026-12-06; closeSide, 2, on 2026-12-05; none, 999, on 2026-12-04)
     lemlib::selector::init(DEFAULT_AUTON, qualBtnmMap, AIBtnmMap, skillsBtnmMap, qualBtnmDesc, AIBtnmDesc, skillsBtnmDesc); // declaring default auton
     pidtuner::init(lemlib::selector::tabview); // PID tuning tab, added after the selector's tabs
+    runlog::init(); // the SD card run log's two tasks (include/runlog.hpp); they idle until a routine starts
 }
 
 // a macro started at the end of one period must not carry on into the next.
@@ -248,6 +250,7 @@ static void stopMechanisms() {
 }
 
 void disabled() {
+    runlog::pause(); // the run log's telemetry stops while disabled
     stopMechanisms();
     lemlib::gpsfusion::setMode(lemlib::gpsfusion::Mode::Off);
     // Pick the routine on the controller while the robot is disabled (LEFT / RIGHT). Shelved: see
@@ -287,7 +290,7 @@ void runAuton(int routine) {
         lemlib::setTurnBalance(balance);
     }
     if (isSkills || routine == 3) // read back: the library leaves it off if the numbers make no sense
-        std::printf("[auton] turn balance %s for this run\n", lemlib::getTurnBalance().on ? "ON" : "off");
+        runlog::print("[auton] turn balance %s for this run\n", lemlib::getTurnBalance().on ? "ON" : "off");
     // one case per routine: 1..100 qual, -1..-100 tests, 101.. skills, 999 none.
     // The placeholder buttons ("NONE": 1, -1) land in default
     switch (routine) {
@@ -304,7 +307,7 @@ void runAuton(int routine) {
             break;
         case -4: pin5Test(); break; // "PIN5 TEST": pin 5's grab and score only
         // nothing selected (999) or a placeholder: do nothing
-        default: std::printf("[auton] no routine selected (%d)\n", routine); break;
+        default: runlog::print("[auton] no routine selected (%d)\n", routine); break;
     }
     lemlib::setTurnBalance(balanceBefore); // as it was before the routine (above)
     // GPS fusion is never used while the driver drives, and a test run (hold A, press B) returns straight to
@@ -316,10 +319,14 @@ void autonomous() {
     stopMechanisms();
     macros::setResetLiftDeg(-1); // a driver's B cut short must not leave its higher lift for the auton's B resets
     lemlib::selector::autonStarted = true;
+    // a new file on the SD card for this run, if a card is in (include/runlog.hpp). A test run (hold A + B) starts
+    // its own in controls.cpp, before its first lines
+    runlog::startRun(lemlib::selector::auton);
     runAuton(lemlib::selector::auton);
 }
 
 void opcontrol() {
+    runlog::driverStarted(); // in a match, the run log carries on through driver control
     // GPS fusion is for routines only, never while the driver drives (docs/GPS_FUSION_DESIGN.md)
     lemlib::gpsfusion::setMode(lemlib::gpsfusion::Mode::Off);
     // the loop runs right here, in the opcontrol task, rather than in tasks it

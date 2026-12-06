@@ -19,6 +19,7 @@
 #include "autons.hpp"
 #include "macros.hpp"
 #include "robot-config.hpp"
+#include "runlog.hpp"
 #include "subsystems.hpp"
 #include "common.hpp"
 #include "farSideNumbers.hpp"
@@ -61,12 +62,12 @@ void settleTurn(const char* what, float heading, int timeoutMs, int minSpeed = 0
     }
     chassis.cancelMotion(); // (nothing to cancel if it already ended)
     chassis.waitUntilDone();
-    std::printf("[auton t=%.1fs] %s: turn to %.1f, heading %.1f -> %.1f after %u ms\n", runS(), what, heading, before,
+    runlog::print("[auton t=%.1fs] %s: turn to %.1f, heading %.1f -> %.1f after %u ms\n", runS(), what, heading, before,
                 chassis.getPose().theta, static_cast<unsigned>(pros::millis() - start));
     if (teachRun && !testStopped && ++teachTurns == teachStopAfterTurn) {
         testStopped = true; // every check after this ends the routine
         const lemlib::Pose at = chassis.getPose();
-        std::printf("[auton] TEACH: stopped after turn %d (%s) at (%.2f, %.2f) heading %.1f. Push it by hand from "
+        runlog::print("[auton] TEACH: stopped after turn %d (%s) at (%.2f, %.2f) heading %.1f. Push it by hand from "
                     "here, a tap of Y at each key step\n", teachTurns, what, at.x, at.y, at.theta);
         master.rumble("..");
     }
@@ -133,12 +134,12 @@ void lineDrive(const char* what, float x, float y, float heading, int maxMs, boo
     rightMotors.brake();
     pros::delay(FAR_STOP_MS); // let it stop before the next move reads the pose
     const lemlib::Pose end = chassis.getPose();
-    std::printf("[auton] %s to (%.2f, %.2f) along %.1f: %s after %u ms; ended (%.2f, %.2f) heading %.1f, %.2f in from "
+    runlog::print("[auton] %s to (%.2f, %.2f) along %.1f: %s after %u ms; ended (%.2f, %.2f) heading %.1f, %.2f in from "
                 "the point, worst steering error %.1f deg, sensor %d mm\n",
                 what, x, y, heading, why, static_cast<unsigned>(pros::millis() - start), end.x, end.y, end.theta,
                 end.distance(to), worstOff, static_cast<int>(clawSensor.get_distance()));
     for (int k = 0; FAR_PRINT_TRACE && k < traceCount; k++)
-        std::printf("[pin] %s t=%u ahead=%.2f side=%+.2f heading=%.1f\n", what, static_cast<unsigned>(trace[k].ms),
+        runlog::print("[pin] %s t=%u ahead=%.2f side=%+.2f heading=%.1f\n", what, static_cast<unsigned>(trace[k].ms),
                     trace[k].ahead, trace[k].side, trace[k].heading);
 }
 
@@ -187,7 +188,7 @@ void easeDrive(const char* what, float inches, float fromDeg, float toDeg, int m
                     }
                     pros::delay(10);
                 }
-                std::printf("[auton t=%.1fs] %s: stalled at %u ms, right side pushed %u ms, heading %.1f -> %.1f\n",
+                runlog::print("[auton t=%.1fs] %s: stalled at %u ms, right side pushed %u ms, heading %.1f -> %.1f\n",
                             runS(), what, static_cast<unsigned>(pushAt - start),
                             static_cast<unsigned>(pros::millis() - pushAt), h0, chassis.getPose().theta);
                 break;
@@ -240,12 +241,12 @@ void easeDrive(const char* what, float inches, float fromDeg, float toDeg, int m
     rightMotors.brake();
     pros::delay(FAR_STOP_MS);
     const lemlib::Pose end = chassis.getPose();
-    std::printf("[auton] %s, %.1f in easing %.1f -> %.1f: %s after %u ms; went %.2f in, ended (%.2f, %.2f) heading %.1f, "
+    runlog::print("[auton] %s, %.1f in easing %.1f -> %.1f: %s after %u ms; went %.2f in, ended (%.2f, %.2f) heading %.1f, "
                 "worst heading error %.1f deg, sensor %d mm\n",
                 what, inches, fromDeg, toDeg, why, static_cast<unsigned>(pros::millis() - start), end.distance(from),
                 end.x, end.y, end.theta, worstOff, static_cast<int>(clawSensor.get_distance()));
     for (int n = 0; FAR_PRINT_TRACE && n < traceCount; n++)
-        std::printf("[pin] %s t=%u left=%.2f want=%.1f heading=%.1f\n", what, static_cast<unsigned>(trace[n].ms),
+        runlog::print("[pin] %s t=%u left=%.2f want=%.1f heading=%.1f\n", what, static_cast<unsigned>(trace[n].ms),
                     trace[n].left, trace[n].want, trace[n].heading);
 }
 
@@ -266,7 +267,7 @@ void farPushWhileScoring(const char* what, float theta) {
     // (2026-12-06) where the push ended: pressed on the goal the robot's x is the goal's own place, the one fixed
     // thing near the tunnel. Logged to see whether it moves from field to field and run to run (the sweep jammed on
     // a new field)
-    std::printf("[auton t=%.1fs] %s: pushed in %lu ms while scoring, ended (%.2f, %.2f) heading %.1f\n", runS(), what,
+    runlog::print("[auton t=%.1fs] %s: pushed in %lu ms while scoring, ended (%.2f, %.2f) heading %.1f\n", runS(), what,
                 static_cast<unsigned long>(pros::millis() - pushStart), chassis.getPose().x, chassis.getPose().y,
                 chassis.getPose().theta);
 }
@@ -322,7 +323,7 @@ bool wiggleAndPreload() {
         // the tunnel 200 too high (practice_1206.log: "zeroed, up to 290", no pin both times)
         macros::setResetLiftDeg(FAR_GRAB_LIFT_DEG);
         macros::request(macros::Macro::HomeLift, true);
-        std::printf("[auton t=%.1fs] lift homing after the preload\n", runS());
+        runlog::print("[auton t=%.1fs] lift homing after the preload\n", runS());
     }
     if (teachPause("the drive to the goal and the score")) return false;
     return true;
@@ -355,7 +356,7 @@ bool toTheTunnel() {
         waitMoveWithin(FAR_BACKOFF_X, at.y, FAR_LINEUP_EXIT_IN); // early exit (was LemLib's own 0.5 in)
         if (stopAsked()) return false;
         const lemlib::Pose end = chassis.getPose();
-        std::printf("[auton t=%.1fs] back off the goal to x %.1f: ended (%.2f, %.2f) heading %.1f after %u ms\n", runS(),
+        runlog::print("[auton t=%.1fs] back off the goal to x %.1f: ended (%.2f, %.2f) heading %.1f after %u ms\n", runS(),
                     FAR_BACKOFF_X, end.x, end.y, end.theta, static_cast<unsigned>(pros::millis() - start));
     }
     const float sideRad = lemlib::degToRad(FAR_SIDE_THETA);
@@ -370,7 +371,7 @@ bool toTheTunnel() {
         waitMoveWithin(runupX, runupY, FAR_LINEUP_EXIT_IN); // early exit (was LemLib's own 0.5 in)
         if (stopAsked()) return false;
         const lemlib::Pose end = chassis.getPose();
-        std::printf("[auton t=%.1fs] run-up point (%.2f, %.2f): ended (%.2f, %.2f) heading %.1f, %.2f in off, after %u ms\n", runS(),
+        runlog::print("[auton t=%.1fs] run-up point (%.2f, %.2f): ended (%.2f, %.2f) heading %.1f, %.2f in off, after %u ms\n", runS(),
                     runupX, runupY, end.x, end.y, end.theta, end.distance(lemlib::Pose(runupX, runupY)),
                     static_cast<unsigned>(pros::millis() - start));
     }
@@ -398,14 +399,14 @@ bool toTheTunnel() {
         waitMoveWithin(FAR_IN_X, FAR_IN_Y, FAR_DRIVE_IN_CHAINED ? FAR_DRIVE_IN_EXIT_IN : -1); // -1: no early exit
         if (stopAsked()) return false;
         const lemlib::Pose end = chassis.getPose();
-        std::printf("[auton t=%.1fs] drives in (%.2f, %.2f): ended (%.2f, %.2f) heading %.1f, %.2f in off, after %u ms\n", runS(),
+        runlog::print("[auton t=%.1fs] drives in (%.2f, %.2f): ended (%.2f, %.2f) heading %.1f, %.2f in off, after %u ms\n", runS(),
                     FAR_IN_X, FAR_IN_Y, end.x, end.y, end.theta, end.distance(lemlib::Pose(FAR_IN_X, FAR_IN_Y)),
                     static_cast<unsigned>(pros::millis() - start));
     }
     if (FAR_STOP_AFTER_DRIVE_IN) { // (everything after the drive in is off for now, 2026-12-03)
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] STOP after the drive in (FAR_STOP_AFTER_DRIVE_IN)\n", runS());
+        runlog::print("[auton t=%.1fs] STOP after the drive in (FAR_STOP_AFTER_DRIVE_IN)\n", runS());
         return false;
     }
     return true;
@@ -485,7 +486,7 @@ bool intoTheTunnel(std::uint32_t& closedAtOut) {
         }
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] gets the pin out, curving: turn to %.1f, heading %.1f -> %.1f, moved %.2f in, after %u ms; "
+        runlog::print("[auton t=%.1fs] gets the pin out, curving: turn to %.1f, heading %.1f -> %.1f, moved %.2f in, after %u ms; "
                     "extra power up to %d, backed off %d times\n", runS(),
                     target, startHeading, chassis.getPose().theta, chassis.getPose().distance(startPose),
                     static_cast<unsigned>(pros::millis() - start), topBoost, backs);
@@ -528,12 +529,12 @@ bool intoTheTunnel(std::uint32_t& closedAtOut) {
         // (2026-12-06) the claw open for the last move instead of closed: it closes when the sensor sees the pin
         // in (FAR_GOT_PIN_MM) or the drive ends
         subsystems::setClaw(true);
-        std::printf("[auton t=%.1fs] claw open for the last move (sensor %d mm)\n", runS(),
+        runlog::print("[auton t=%.1fs] claw open for the last move (sensor %d mm)\n", runS(),
                     static_cast<int>(clawSensor.get_distance()));
     } else if (!l1Grab) {
     grabClose();
     closedAt = pros::millis();
-    std::printf("[auton t=%.1fs] claw closed again, before the last move (sensor %d mm)\n", runS(),
+    runlog::print("[auton t=%.1fs] claw closed again, before the last move (sensor %d mm)\n", runS(),
                 static_cast<int>(clawSensor.get_distance()));
     }
     // (a right-side-only swing back to 40 here, which pulled the robot out between the two goes in, was taken out on
@@ -564,7 +565,7 @@ bool intoTheTunnel(std::uint32_t& closedAtOut) {
         if (!l1Grab && FAR_LAST_GRAB_OPEN) { // the open-claw grab: close on it now (the intake stops with it)
             grabClose();
             closedAt = pros::millis();
-            std::printf("[auton t=%.1fs] claw closed on the pin (sensor %d mm)\n", runS(),
+            runlog::print("[auton t=%.1fs] claw closed on the pin (sensor %d mm)\n", runS(),
                         static_cast<int>(clawSensor.get_distance()));
         }
         if (stopAsked()) return false;
@@ -583,12 +584,12 @@ bool backOut(std::uint32_t closedAt) {
     if (FAR_UNSTICK_LIFT_DEG > 0) { // the lift up a little first, so the claw clears whatever it is caught on
         cascade.move_absolute(FAR_UNSTICK_LIFT_DEG, subsystems::rpm(100));
         if (FAR_UNSTICK_LIFT_WAIT_MS > 0) pros::delay(FAR_UNSTICK_LIFT_WAIT_MS);
-        std::printf("[auton t=%.1fs] lift up to %.0f as it turns out (lift at %.0f)\n", runS(), FAR_UNSTICK_LIFT_DEG,
+        runlog::print("[auton t=%.1fs] lift up to %.0f as it turns out (lift at %.0f)\n", runS(), FAR_UNSTICK_LIFT_DEG,
                     cascade.get_position());
     }
     if (FAR_LIFT_ON_TURN_OUT) { // the lift starts up to the scoring height as the turn out starts (2026-12-03)
         cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
-        std::printf("[auton t=%.1fs] lift up to %.0f as it turns out, before backing off\n", runS(), AUTON_LEVEL1_DEG);
+        runlog::print("[auton t=%.1fs] lift up to %.0f as it turns out, before backing off\n", runS(), AUTON_LEVEL1_DEG);
     }
     if (FAR_BACK45_TURN) {
         const float startHeading = chassis.getPose().theta;
@@ -611,7 +612,7 @@ bool backOut(std::uint32_t closedAt) {
         }
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] back to %.0f, %s: heading %.1f -> %.1f after %u ms\n", runS(),
+        runlog::print("[auton t=%.1fs] back to %.0f, %s: heading %.1f -> %.1f after %u ms\n", runS(),
                     FAR_BACK45_THETA, FAR_BACK45_SWING ? "swing, left side locked" : "left forward / right back",
                     startHeading, chassis.getPose().theta, static_cast<unsigned>(pros::millis() - start));
     }
@@ -647,13 +648,13 @@ bool backOut(std::uint32_t closedAt) {
         } else
         driveBack(FAR_SCORE2_BACK_IN, FAR_SCORE2_BACK_TIMEOUT_MS, nullptr, 0, FAR_SCORE2_BACK_EXIT_IN);
         const lemlib::Pose end = chassis.getPose();
-        std::printf("[auton t=%.1fs] back %.0f in before the last goal: %u ms, ended (%.2f, %.2f) heading %.1f\n", runS(),
+        runlog::print("[auton t=%.1fs] back %.0f in before the last goal: %u ms, ended (%.2f, %.2f) heading %.1f\n", runS(),
                     FAR_SCORE2_BACK_IN, static_cast<unsigned>(pros::millis() - backStart), end.x, end.y, end.theta);
     }
     if (FAR_STOP_AFTER_BACKOUT) {
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] STOP after the back-out (FAR_STOP_AFTER_BACKOUT)\n", runS());
+        runlog::print("[auton t=%.1fs] STOP after the back-out (FAR_STOP_AFTER_BACKOUT)\n", runS());
         return false;
     }
     return true;

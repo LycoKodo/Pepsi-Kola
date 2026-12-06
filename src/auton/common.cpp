@@ -1,6 +1,7 @@
 // Definitions for common.hpp (what each one does is written there)
 #include "common.hpp"
 #include "autons.hpp"
+#include "runlog.hpp"
 
 namespace auton {
 
@@ -34,7 +35,7 @@ void rollersWatch() {
     if (!high && pros::millis() - rollersHeldSince < AUTON_INTAKE_AFTER_GRAB_MS) return;
     const std::vector<double> was = xMotors.get_actual_velocity_all();
     xMotors.brake();
-    std::printf("[auton t=%.1fs] rollers stopped %lu ms after the claw closed (%s, lift at %.0f); they were turning at "
+    runlog::print("[auton t=%.1fs] rollers stopped %lu ms after the claw closed (%s, lift at %.0f); they were turning at "
                 "%.0f and %.0f rpm\n", runS(), static_cast<unsigned long>(pros::millis() - rollersHeldSince),
                 high ? "the pin is up high" : "time", lift, was.size() > 0 ? was[0] : 0.0,
                 was.size() > 1 ? was[1] : 0.0);
@@ -56,7 +57,7 @@ bool stopAsked() {
     rightMotors.brake();
     xMotors.brake();
     const lemlib::Pose at = chassis.getPose();
-    std::printf("[auton] STOPPED by Y at (%.2f, %.2f) heading %.1f. Push it by hand from here, a tap of Y at each key "
+    runlog::print("[auton] STOPPED by Y at (%.2f, %.2f) heading %.1f. Push it by hand from here, a tap of Y at each key "
                 "step\n", at.x, at.y, at.theta);
     master.rumble("..");
     return true;
@@ -78,7 +79,7 @@ void pinInWatch() {
     const std::int32_t mm = clawSensor.get_distance();
     if (mm <= 0 || mm > FAR_GOT_PIN_MM) return;
     xMotors.brake();
-    std::printf("[auton t=%.1fs] pin in (sensor %d mm): intake stopped\n", runS(), static_cast<int>(mm));
+    runlog::print("[auton t=%.1fs] pin in (sensor %d mm): intake stopped\n", runS(), static_cast<int>(mm));
 }
 bool goal2Score = false;
 double scoreFloorDeg = macros::NO_PLACE_FLOOR;
@@ -114,7 +115,7 @@ void waitPose(float x, float y, float theta, float exitWithin, const std::functi
     }
     chassis.waitUntilDone();
     const lemlib::Pose end = chassis.getPose();
-    std::printf("[auton t=%.1fs] to (%.1f, %.1f, %.0f): %lu ms, %s; ended %.2f in off at (%.1f, %.1f), heading %.1f deg off\n", runS(), x,
+    runlog::print("[auton t=%.1fs] to (%.1f, %.1f, %.0f): %lu ms, %s; ended %.2f in off at (%.1f, %.1f), heading %.1f deg off\n", runS(), x,
                 y, theta, static_cast<unsigned long>(pros::millis() - start), why, end.distance(target), end.x,
                 end.y, std::remainder(end.theta - theta, 360.0));
 }
@@ -127,7 +128,7 @@ void finishScore(bool waitOuttake) {
 void startScore() {
     if (rollersWatchOn) { // (2026-12-06) what both rollers are doing as the score starts: is one still turning?
         const std::vector<double> was = xMotors.get_actual_velocity_all();
-        std::printf("[auton t=%.1fs] score starts: rollers told %d rpm, turning at %.0f and %.0f rpm, lift at %.0f\n",
+        runlog::print("[auton t=%.1fs] score starts: rollers told %d rpm, turning at %.0f and %.0f rpm, lift at %.0f\n",
                     runS(), static_cast<int>(xMotors.get_target_velocity()), was.size() > 0 ? was[0] : 0.0,
                     was.size() > 1 ? was[1] : 0.0, cascade.get_position());
     }
@@ -175,7 +176,7 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
         if (earlyIn > 0 && chassis.getPose().distance(goal) <= earlyIn) {
             startScore();
             started = true;
-            std::printf("[auton t=%.1fs] scoring started %.1f in from the goal\n", runS(), chassis.getPose().distance(goal));
+            runlog::print("[auton t=%.1fs] scoring started %.1f in from the goal\n", runS(), chassis.getPose().distance(goal));
             return;
         }
         const bool still = std::fabs(leftMotors.get_actual_velocity()) < SCORE_STALL_RPM &&
@@ -185,7 +186,7 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
         const bool stallCounts = scoreStallWithinIn <= 0 || chassis.getPose().distance(goal) <= scoreStallWithinIn;
         if (still && !stallCounts && !stallIgnoredSaid && pros::millis() - driveStart >= SCORE_STALL_IGNORE_MS) {
             stallIgnoredSaid = true;
-            std::printf("[auton t=%.1fs] slow %.1f in from the goal at (%.1f, %.1f) heading %.1f, %lu ms in: not the "
+            runlog::print("[auton t=%.1fs] slow %.1f in from the goal at (%.1f, %.1f) heading %.1f, %lu ms in: not the "
                         "goal (over %.0f in out), driving on\n", runS(), chassis.getPose().distance(goal),
                         chassis.getPose().x, chassis.getPose().y, std::remainder(chassis.getPose().theta, 360.0f),
                         static_cast<unsigned long>(pros::millis() - driveStart), scoreStallWithinIn);
@@ -212,7 +213,7 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
             // -33.9 in x, as pins 5 and 6) but short of it, the odometry having drifted by then, and missed
             if (stallEndsDrive) {
                 driveStalled = true;
-                std::printf("[auton t=%.1fs] stalled %.1f in from the goal at (%.1f, %.1f) heading %.1f, %lu ms in: "
+                runlog::print("[auton t=%.1fs] stalled %.1f in from the goal at (%.1f, %.1f) heading %.1f, %lu ms in: "
                             "pushing on\n", runS(), chassis.getPose().distance(goal), chassis.getPose().x,
                             chassis.getPose().y, std::remainder(chassis.getPose().theta, 360.0f),
                             static_cast<unsigned long>(pros::millis() - driveStart));
@@ -236,7 +237,7 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
                     rightMotors.move(SQUARE_UP_PUSH - turn);
                     pros::delay(10);
                 }
-                std::printf("[auton t=%.1fs] squared up on the goal: heading %.1f -> %.1f (want %.0f) in %lu ms\n",
+                runlog::print("[auton t=%.1fs] squared up on the goal: heading %.1f -> %.1f (want %.0f) in %lu ms\n",
                             runS(), before, chassis.getPose().theta, theta,
                             static_cast<unsigned long>(pros::millis() - sqStart));
                 leftMotors.move(SQUARE_UP_PUSH);
@@ -248,13 +249,13 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
                     pros::delay(10);
                 leftMotors.brake();
                 rightMotors.brake();
-                std::printf("[auton t=%.1fs] scoring started %.1f in from the goal: stalled at (%.1f, %.1f), squared up\n",
+                runlog::print("[auton t=%.1fs] scoring started %.1f in from the goal: stalled at (%.1f, %.1f), squared up\n",
                             runS(), chassis.getPose().distance(goal), chassis.getPose().x, chassis.getPose().y);
                 return;
             }
             startScore();
             started = true;
-            std::printf("[auton t=%.1fs] scoring started %.1f in from the goal: stalled at (%.1f, %.1f) heading %.1f, %lu "
+            runlog::print("[auton t=%.1fs] scoring started %.1f in from the goal: stalled at (%.1f, %.1f) heading %.1f, %lu "
                         "ms in\n", runS(), chassis.getPose().distance(goal), chassis.getPose().x, chassis.getPose().y,
                         std::remainder(chassis.getPose().theta, 360.0f),
                         static_cast<unsigned long>(pros::millis() - driveStart));
@@ -282,7 +283,7 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
                     if (stallWaitMs > 0) pros::delay(stallWaitMs); // the drive keeps pushing meanwhile
                     startScore();
                     started = true;
-                    std::printf("[auton t=%.1fs] scoring started after pushing on %.1f in: stalled at (%.1f, %.1f) "
+                    runlog::print("[auton t=%.1fs] scoring started after pushing on %.1f in: stalled at (%.1f, %.1f) "
                                 "heading %.1f\n", runS(), chassis.getPose().distance(from), chassis.getPose().x,
                                 chassis.getPose().y, std::remainder(chassis.getPose().theta, 360.0f));
                 }
@@ -291,7 +292,7 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
         }
         chassis.waitUntilDone();
         if (!started)
-            std::printf("[auton t=%.1fs] pushed on %.1f in without a stall: scoring there\n", runS(),
+            runlog::print("[auton t=%.1fs] pushed on %.1f in without a stall: scoring there\n", runS(),
                         chassis.getPose().distance(from));
     }
     if (!started && !stopAsked()) { // not after a Y stop in a test run
@@ -299,7 +300,7 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
         // there either: the pin stays in the claw and the routine carries on (the place is judged by the odometry,
         // not by how long it has been: the robot frees itself from the wall, but when it does cannot be told)
         if (scoreStallWithinIn > 0 && chassis.getPose().distance(goal) > scoreStallWithinIn)
-            std::printf("[auton t=%.1fs] the drive ended %.1f in from the goal at (%.1f, %.1f) heading %.1f: not "
+            runlog::print("[auton t=%.1fs] the drive ended %.1f in from the goal at (%.1f, %.1f) heading %.1f: not "
                         "scoring there (over %.0f in out), the pin stays in the claw\n", runS(),
                         chassis.getPose().distance(goal), chassis.getPose().x, chassis.getPose().y,
                         std::remainder(chassis.getPose().theta, 360.0f), scoreStallWithinIn);
@@ -414,13 +415,13 @@ std::uint32_t grabPin(float x, float y, float theta, float exitWithin,
         grabClose();
         closedAt = pros::millis();
     }
-    std::printf("[auton t=%.1fs] pin (%.1f, %.1f): claw closed (%s, sensor %d mm, %.1f in from the point; early "
+    runlog::print("[auton t=%.1fs] pin (%.1f, %.1f): claw closed (%s, sensor %d mm, %.1f in from the point; early "
                 "catch %.1f in out)\n", runS(), x, y, caught ? "caught on the way" : waited < PIN_CATCH_WAIT_MS ? "caught" : "timed out",
                 static_cast<int>(clawSensor.get_distance()), chassis.getPose().distance(pin), caughtAtIn);
     if (!anyHeading) { // (2026-12-06, pin 1 "is off and picked up at an angle": the line above has no heading)
         const lemlib::Pose at = lastCatch.valid ? lastCatch.pose : chassis.getPose();
         const float tRad = lemlib::degToRad(theta);
-        std::printf("[auton t=%.1fs] pin (%.1f, %.1f): robot at (%.1f, %.1f) heading %.1f when the claw closed (wanted "
+        runlog::print("[auton t=%.1fs] pin (%.1f, %.1f): robot at (%.1f, %.1f) heading %.1f when the claw closed (wanted "
                     "%.1f), %.1f in to the right of its line in, %.1f in short of the point\n", runS(), x, y, at.x, at.y,
                     std::remainder(at.theta, 360.0f), theta,
                     (at.x - x) * std::cos(tRad) - (at.y - y) * std::sin(tRad),
@@ -461,7 +462,7 @@ void liftDrive(double liftDeg, float x, float y, float theta, int timeoutMs, std
             const bool near = chassis.getPose().distance(goal) <= LIFT_DRIVE_STALL_WITHIN_IN;
             fastStillMs = still && near && pros::millis() - fastStart >= SCORE_STALL_IGNORE_MS ? fastStillMs + 10 : 0;
             if (fastStillMs >= SCORE_STALL_MS) {
-                std::printf("[auton t=%.1fs] met the goal %.1f in out, before the slow-down point (%.0f in), at (%.1f, "
+                runlog::print("[auton t=%.1fs] met the goal %.1f in out, before the slow-down point (%.0f in), at (%.1f, "
                             "%.1f) heading %.1f: not waiting out the drive\n", runS(), chassis.getPose().distance(goal),
                             slowWithinIn, chassis.getPose().x, chassis.getPose().y,
                             std::remainder(chassis.getPose().theta, 360.0f));

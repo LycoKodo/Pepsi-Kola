@@ -1,10 +1,12 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 
 #include "main.h"
 #include "robot-config.hpp"
+#include "runlog.hpp"
 #include "subsystems.hpp"
 
 namespace subsystems {
@@ -152,7 +154,7 @@ bool spinToAllianceColour(int timeoutMs, int percent) {
     }
     toggleB.brake(); // hold brake: stops dead
     pauseColourToggle(false);
-    std::printf("[auton] toggleB: %s alliance colour %s after %d ms\n", blueAlliance ? "blue" : "red",
+    runlog::print("[auton] toggleB: %s alliance colour %s after %d ms\n", blueAlliance ? "blue" : "red",
                 seen ? "seen" : "NOT seen, gave up", t);
     return seen;
 }
@@ -199,7 +201,7 @@ void startColourToggle() {
                     toggleB.move_absolute(home, rpm(SPEED_PCT));
                     homing = true;
                     spinning = false;
-                    std::printf("[toggle] LEFT/RIGHT: back to zero\n");
+                    runlog::print("[toggle] LEFT/RIGHT: back to zero\n");
                 }
                 pros::delay(5);
                 continue;
@@ -223,7 +225,7 @@ void startColourToggle() {
                     toggleB.brake(); // hold brake: stops dead
                 }
                 spinning = want;
-                std::printf("[toggle] %s alliance, sees %s: %s\n", blueAlliance ? "blue" : "red", name(c),
+                runlog::print("[toggle] %s alliance, sees %s: %s\n", blueAlliance ? "blue" : "red", name(c),
                             want ? "spin" : "stop");
             }
             pros::delay(5); // check often, so a passing blue block isn't missed between checks
@@ -298,7 +300,7 @@ bool homeRoller(const std::function<bool()>& abort) {
             break;
         }
     }
-    std::printf("[home] roller %s after %d ms, pushed from %.0f to %.0f: zeroed there\n",
+    runlog::print("[home] roller %s after %d ms, pushed from %.0f to %.0f: zeroed there\n",
                 stalled ? "hit the stop" : "GAVE UP (never stalled)", t, startPos, rollerTurn.get_position());
     rollerTurn.tare_position(); // against the stop: this is stowed
     // hold at the new zero with a position move (not brake()), so the motor's target is in the
@@ -368,7 +370,7 @@ void yFinish(double cascadeTo, bool waitForLift, int sensorWaitMs) {
             pros::delay(10);
         }
         if (closeTicks < 3)
-            std::printf("[auton] Y pickup: nothing within %d mm in %d ms, picking up anyway\n", Y_PICKUP_MM, sensorWaitMs);
+            runlog::print("[auton] Y pickup: nothing within %d mm in %d ms, picking up anyway\n", Y_PICKUP_MM, sensorWaitMs);
     }
     pickUpMotion(); // waits for the cascade to reach the bottom first
     if (waitForLift) spinTo(cascade, cascadeTo);

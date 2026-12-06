@@ -20,6 +20,7 @@
 #include "autons.hpp"
 #include "macros.hpp"
 #include "robot-config.hpp"
+#include "runlog.hpp"
 #include "subsystems.hpp"
 
 namespace {
@@ -99,7 +100,7 @@ bool stop() { return autonStopAsked(); }
 
 void log(const char* what) {
     const lemlib::Pose p = chassis.getPose();
-    std::printf("[simple t=%.1fs] %s: at (%.1f, %.1f) heading %.1f\n", t(), what, p.x, p.y, p.theta);
+    runlog::print("[simple t=%.1fs] %s: at (%.1f, %.1f) heading %.1f\n", t(), what, p.x, p.y, p.theta);
 }
 
 void liftTo(double deg) { cascade.move_absolute(deg, subsystems::rpm(LIFT_SPEED_PCT)); }
@@ -285,5 +286,5 @@ void simpleSkills() {
         turnTo(END_HEADING);
     }
     lemlib::setTurnBalance(savedBalance);
-    std::printf("[simple] done in %.1f s\n", t());
+    runlog::print("[simple] done in %.1f s\n", t());
 }

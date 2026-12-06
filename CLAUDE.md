@@ -41,6 +41,7 @@ prints SSL/analytics warnings after every command. Both are harmless.
 | Start-up order, `runAuton()`, competition callbacks | `src/main.cpp` |
 | Auton selector and Developer tab (team-written, lives under lemlib/) | `src/lemlib/selector.cpp` |
 | PID tab: live gain editing, test moves, run logging | `src/pidtuner.cpp` |
+| Run log on the SD card: every routine's printed lines plus telemetry, one file per run (see "The run log" below) | `src/runlog.cpp`, `include/runlog.hpp`, `tools/runlog_selftest.cpp` |
 | GPS and wall-sensor fusion (Off by default; hook at the end of `lemlib::update()`), IMU scale | `src/lemlib/chassis/gpsFusion.cpp`, `include/lemlib/chassis/gpsFusion.hpp`, `src/lemlib/chassis/odom.cpp`; designs in `docs/GPS_FUSION_DESIGN.md`, `docs/WALL_FIX_DESIGN.md` |
 | UMBmark square, the odometry test: Tests tab buttons "UMB CW" (-1) and "UMB CCW" (-2); how-to in `docs/UMBMARK.md` | `src/umbmark.cpp` |
 | Inertial sensor drift watch (boot check, standing-still warning, refuses test runs) and the guided sensor test: Tests tab button "IMU TEST" (-3); how-to in `docs/IMU_TEST.md` | `src/imuwatch.cpp`, `src/imutest.cpp` |
@@ -143,6 +144,32 @@ far the robot's centre wandered, in); `vL`,`vR` motor rpm; `uL`,`uR` motor mV.
 when LemLib ended the move (-1 with `result=buffer`: the move outlasted the 5 s
 recording). `tools/pidlog.py` checks rows and checksum and marks a run DAMAGED if
 lines were lost.
+
+## The run log (SD card)
+
+Written 2026-12-06; compiled, the buffer tested on the laptop, **never run on the robot**. The card is for these
+logs only: never gains or settings.
+
+A routine's lines (`runlog::print`, used in `src/auton/`, `macros.cpp`, `subsystems.cpp` and for `[test]` /
+`[HEALTH]` in `controls.cpp`) go to the terminal as before and, with a card in, to `/usd/run_NNN.log`: a new file
+per run, started by `autonomous()` (a match) or by a test run (hold A + B). `[optical]`, the boot lines and the PID
+tab stay terminal only. In a match the file carries on through driver control (telemetry at 200 ms).
+
+    # ...                                                   header: build, routine, field control, battery, gains
+    [MS] text                                               a printed line, MS since the run started
+    ~MS,x,y,theta,vL,vR,uL,uR,iL,iR,lift,claw,vert,horiz    every 50 ms: pose x100, drive rpm / mV / mA, lift deg,
+                                                            claw mm, tracking sensors (hundredths of a deg)
+    !MS,batt_mV,batt_mA,batt_pct,tL,tR,tLift,tIntake,mode   every 1 s: battery, hottest motor per group, mode
+    [MS] [runlog] N lines lost ...                          the card fell behind or refused a write
+
+Printing tasks only copy into a 32 KB buffer in memory; the `runlog writer` task alone touches the card, every
+200 ms, closing the file each time. The buffer is guarded by `rtos_suspend_all()` (in libpros, declared in
+`runlog.cpp`), not a mutex: a competition task deleted while holding a mutex would keep it. Print whole lines.
+`c++ -std=c++20 -Iinclude tools/runlog_selftest.cpp` checks the buffer ("selftest passed: 23 checks").
+
+To check on the robot first: one test run, then open `/usd/run_001.log` on a laptop: header present, the lines
+match the terminal, `~` rows 50 ms apart with no gaps, no "lines lost"; the routine behaves and takes as long as
+before; the boot line `[PID] LVGL heap` unchanged; then one run under a competition switch (auton, disabled, driver).
 
 ## Working rules
 

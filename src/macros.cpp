@@ -6,6 +6,7 @@
 #include "main.h"
 #include "macros.hpp"
 #include "robot-config.hpp"
+#include "runlog.hpp"
 #include "subsystems.hpp"
 
 using namespace subsystems;
@@ -205,19 +206,19 @@ bool homeCascade() {
             windowPos = pos; // still moving
             windowMs = 0;
         } else if ((windowMs += 10) >= HOME_STALL_MS) {
-            std::printf("[home] on the bottom, before zeroing: %s\n", liftSides());
+            runlog::print("[home] on the bottom, before zeroing: %s\n", liftSides());
             cascade.tare_position_all(); // on the bottom stop: this is 0
             liftZeroedOnBottom = true;
             // then up a little, to the loading height (or, for a driver's B, setResetLiftDeg's height; once only)
             const double setDeg = resetLiftDeg.exchange(NO_RESET_LIFT);
             const double upTo = setDeg >= 0 ? setDeg : CASCADE_LOAD;
             cascade.move_absolute(upTo, rpm(100));
-            std::printf("[home] lift on the bottom after %d ms (read %.0f there): zeroed, up to %.0f\n", t, pos, upTo);
+            runlog::print("[home] lift on the bottom after %d ms (read %.0f there): zeroed, up to %.0f\n", t, pos, upTo);
             return true;
         }
     }
     cascade.brake();
-    std::printf("[home] lift never stopped going down in %d ms: NOT zeroed\n", HOME_MAX_MS);
+    runlog::print("[home] lift never stopped going down in %d ms: NOT zeroed\n", HOME_MAX_MS);
     return true;
 }
 
@@ -314,7 +315,7 @@ void placeRelease() {
     const int downPct = classic ? 100 : placeDownPct.load();
     cascade.move_velocity(-rpm(downPct)); // was 50, then 100 (now 80 in autons and driving; 100 classic)
     const double startPos = liftHigh(); // both sides (was motor A only, 2026-12-03)
-    std::printf("[place] starting down from %s\n", liftSides());
+    runlog::print("[place] starting down from %s\n", liftSides());
     const double floorDeg = placeFloorDeg.load();
     const double landBelowDeg = placeLandBelowDeg.exchange(NO_LAND_BELOW); // this run only
     const bool downAfter = placeDownAfterLetGo.exchange(false); // this run only
@@ -347,7 +348,7 @@ void placeRelease() {
                 windowMs = 0;
                 continue;
             }
-            std::printf("[place] stuck above %.0f at %.0f for %d ms: letting go there\n", landBelowDeg, pos, highStillMs);
+            runlog::print("[place] stuck above %.0f at %.0f for %d ms: letting go there\n", landBelowDeg, pos, highStillMs);
             slowed = true;
         }
         if (!atFloor && !slowed && (t < PLACE_SETTLE_MS || std::fabs(pos - windowPos) >= PLACE_STILL_DEG)) {
@@ -365,7 +366,7 @@ void placeRelease() {
                 for (int w = 0; w < PLACE_OPEN_WAIT_MS && !aborted(); w += 10) pros::delay(10);
                 cascade.move_absolute(pos + PLACE_HOLD_UP_DEG, rpm(100));
             }
-            std::printf("[place] %s at %.0f (from %.0f) after %d ms: claw opened %s\n",
+            runlog::print("[place] %s at %.0f (from %.0f) after %d ms: claw opened %s\n",
                         atFloor ? "reached the floor" : slowed ? "landed (slowed)" : "landed", pos, startPos, t,
                         liftSides());
             // ...and outtake with the claw's motors (14 and 16) for PLACE_OUTTAKE_MS
@@ -376,7 +377,7 @@ void placeRelease() {
             else if (placeOuttakePct.load() > 0) xMotors.move_velocity(-rpm(placeOuttakePct.load()));
             else xMotors.brake();
             for (int out = 0; out < PLACE_OUTTAKE_MS && !aborted(); out += 10) pros::delay(10);
-            std::printf("[place] lift at %.0f after the outtake (%s %.0f); outtake was %d%%, claw motors at %.0f rpm "
+            runlog::print("[place] lift at %.0f after the outtake (%s %.0f); outtake was %d%%, claw motors at %.0f rpm "
                         "at its end %s\n", cascade.get_position(), classic ? "old way: braked at" : "held at",
                         classic ? pos : pos + PLACE_HOLD_UP_DEG, placeOuttakePct.load(), xMotors.get_actual_velocity(),
                         liftSides());
@@ -386,7 +387,7 @@ void placeRelease() {
         }
     }
     cascade.brake();
-    std::printf("[place] timed out without landing: claw kept closed\n");
+    runlog::print("[place] timed out without landing: claw kept closed\n");
 }
 
 // Y / A stow (queued from the driver loop, which can't wait for the homing push)

@@ -14,6 +14,7 @@
 #include "macros.hpp"
 #include "pidtuner.hpp"
 #include "robot-config.hpp"
+#include "runlog.hpp"
 #include "subsystems.hpp"
 
 using namespace subsystems;
@@ -496,17 +497,30 @@ void calControls() {
 // that side; a low battery makes every move weaker. (The lift's are in it since a skills run's lift stopped moving
 // 12 s in, 2026-12-02: every score after that started with the lift reading 0)
 void printHealth(const char* when) {
-    std::printf("[HEALTH] %s: battery %.0f%% %.2f V %.1f A %.0f C; drive left", when, pros::battery::get_capacity(),
-                pros::battery::get_voltage() / 1000.0, pros::battery::get_current() / 1000.0,
-                pros::battery::get_temperature());
-    for (const double c : leftMotors.get_temperature_all()) std::printf(" %.0f", c);
-    std::printf(" C, drive right");
-    for (const double c : rightMotors.get_temperature_all()) std::printf(" %.0f", c);
-    std::printf(" C, lift");
-    for (const double c : cascade.get_temperature_all()) std::printf(" %.0f", c);
-    std::printf(" C, intake");
-    for (const double c : xMotors.get_temperature_all()) std::printf(" %.0f", c);
-    std::printf(" C (a motor cuts its power from 55 C)\n");
+    // built as one line and printed once (it was nine printfs): the run log on the SD card takes whole lines
+    char line[320];
+    int at = std::snprintf(line, sizeof(line), "[HEALTH] %s: battery %.0f%% %.2f V %.1f A %.0f C; drive left", when,
+                           pros::battery::get_capacity(), pros::battery::get_voltage() / 1000.0,
+                           pros::battery::get_current() / 1000.0, pros::battery::get_temperature());
+    const auto add = [&](const char* text) {
+        if (at > 0 && at < static_cast<int>(sizeof(line))) at += std::snprintf(line + at, sizeof(line) - at, "%s", text);
+    };
+    const auto addTemps = [&](const pros::MotorGroup& motors) {
+        for (const double c : motors.get_temperature_all()) {
+            char one[12];
+            std::snprintf(one, sizeof(one), " %.0f", c);
+            add(one);
+        }
+    };
+    addTemps(leftMotors);
+    add(" C, drive right");
+    addTemps(rightMotors);
+    add(" C, lift");
+    addTemps(cascade);
+    add(" C, intake");
+    addTemps(xMotors);
+    add(" C (a motor cuts its power from 55 C)");
+    runlog::print("%s\n", line);
 }
 
 // HOT MOTOR warning (2026-12-02): before a test run, any drive, lift or intake motor at HOT_MOTOR_C or more makes the
@@ -856,7 +870,7 @@ void driverControl() {
                 master.rumble("-");
             } else if (imuwatch::drifting() && routine != -3) { // -3 is the inertial sensor test itself
                 // the heading is sliding by itself: the routine would spin or drive off (src/imuwatch.cpp)
-                std::printf("[test] routine %d not run: the heading creeps %.2f deg/s standing still. Restart the "
+                runlog::print("[test] routine %d not run: the heading creeps %.2f deg/s standing still. Restart the "
                             "program with the robot completely still\n", routine, imuwatch::driftDps());
                 master.set_text(0, 0, "IMU DRIFT: RESTART");
                 master.rumble("---");
@@ -867,7 +881,8 @@ void driverControl() {
                 // resets (2026-12-06: farSide's homing went up to 290 instead of 90 in two test runs)
                 macros::setResetLiftDeg(-1);
                 pathStop("a test run started");
-                std::printf("[test] running routine %d\n", routine);
+                runlog::startRun(routine); // a new file on the SD card, if a card is in; ended by runlog::stop() below
+                runlog::print("[test] running routine %d\n", routine);
                 std::snprintf(line, sizeof(line), "RUN #%-13d", routine);
                 master.set_text(0, 0, line);
 
@@ -875,7 +890,7 @@ void driverControl() {
                 printHealth("before the run");
                 double hotC = 0;
                 if (const char* hot = hottestMotor(hotC)) {
-                    std::printf("[HEALTH] WARNING: %s motor at %.0f C before the run (power is cut from %.0f C): this "
+                    runlog::print("[HEALTH] WARNING: %s motor at %.0f C before the run (power is cut from %.0f C): this "
                                 "run will be weak, do not judge the code by it\n", hot, hotC, HOT_MOTOR_C);
                     std::snprintf(line, sizeof(line), "HOT %s %.0fC      ", hot, hotC);
                     pros::delay(60); // the controller takes one message per 50 ms, and RUN # was just sent
@@ -908,11 +923,12 @@ void driverControl() {
                 // (an auton that ends intaking keeps intaking; LEFT/RIGHT stop it)
                 cascade.brake();
                 rollerTurn.brake();
-                std::printf("[test] routine %d done in %.1fs%s\n", routine, ms / 1000.0,
+                runlog::print("[test] routine %d done in %.1fs%s\n", routine, ms / 1000.0,
                             ms <= limitMs ? "" : skills ? "  (OVER the 60s skills period)" : "  (OVER the 15s autonomous period)");
                 pros::delay(60); // the controller drops updates under 50ms apart
                 std::snprintf(line, sizeof(line), "#%d %.1fs%-10s", routine, ms / 1000.0, ms <= limitMs ? "" : skills ? " >60s!" : " >15s!");
                 master.set_text(0, 0, line);
+                runlog::stop(); // the test run's file on the SD card ends here (include/runlog.hpp)
             }
             chassis.setBrakeMode(braking ? pros::E_MOTOR_BRAKE_BRAKE : pros::E_MOTOR_BRAKE_COAST);
             for (Button* b : ALL) b->update(); // presses during the run are stale
