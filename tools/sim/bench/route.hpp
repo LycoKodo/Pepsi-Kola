@@ -35,6 +35,14 @@ struct ShoveSpec {
         double rightIn = 0, forwardIn = 0;
 };
 
+// --vert-stuck sSTEP:OFFSET_MS:LENGTH_MS[:KEEP]: the vertical tracking wheel jams OFFSET_MS after step STEP begins,
+// for LENGTH_MS (-1 = until that step ends), reading KEEP of its true travel meanwhile (default 0, stuck solid)
+struct VertStuckSpec {
+        int step = 0;
+        int offsetMs = 0, lengthMs = -1;
+        double keep = 0;
+};
+
 // A view loss of the GPS, in route time
 struct LossSpec {
         std::uint32_t routeMs = 0;
@@ -68,6 +76,7 @@ struct RouteOptions {
         std::vector<std::string> fusionJsonFiles; // --fz-json FILE
         std::vector<LossSpec> losses; // --gps-loss START_MS:LENGTH_MS[:1 drift | 0 freeze[:RATE_IN_PER_S]]
         std::vector<ShoveSpec> shoves; // --shove
+        std::vector<VertStuckSpec> vertStuck; // --vert-stuck
         double startErrXIn = 0, startErrYIn = 0, startErrDeg = 0; // setPose is told the truth plus this
         int startWaitMs = 0; // stand still this long after switching fusion on, before the first step
         std::string csv; // one row per odometry tick (10 ms)

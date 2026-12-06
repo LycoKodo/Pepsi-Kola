@@ -201,6 +201,8 @@ void World::physics(double dt) {
         vertStep = (vf * dt - p.VERT_OFFSET * dth) * std::cos(a) + vsAvg * dt * std::sin(a);
         horizStep = -(vsAvg * dt + p.HORIZ_OFFSET * dth) * std::cos(b) + vf * dt * std::sin(b);
     }
+    for (const VertStuck& s : vertStuck)
+        if (now >= s.startMs && (s.endMs == 0 || now < s.endMs)) vertStep *= s.keep;
     vertTravel += vertStep;
     horizTravelLeft += horizStep;
 

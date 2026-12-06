@@ -44,7 +44,7 @@ the field centre, +y toward the 0 degree wall, heading clockwise) with the real 
 moves, each after a lead-in. *Odometry errors* are world parameters, all 0 by default, set with `--set`:
 `IMU_SCALE_ERR_CW/CCW` (0.012 = 1.2 %), `IMU_DRIFT_DEG_S`, `VERT_SCALE_ERR`, `HORIZ_SCALE_ERR`, `SLIP_PER_IN` and
 `SLIP_MAX_IN` (random slips of each tracking wheel, from `--seed`), and in route mode `--shove T_MS:RIGHT:FORWARD[:MS]`
-or `--shove sSTEP:...` (the robot is pushed without its wheels or IMU noticing). With all of them 0 every existing
+or `--shove sSTEP:...` (the robot is pushed without its wheels or IMU noticing). `--vert-stuck sSTEP:OFFSET_MS:LENGTH_MS[:KEEP]` (route mode) jams the vertical tracking wheel from OFFSET_MS after step STEP begins, for LENGTH_MS (-1 = to the step's end): it reads KEEP of its true travel (default 0, stuck solid) while the robot moves as usual; `vert_stuck_sweep.py` runs `routes/closeside_cycle.txt` (loader and goal 2 cycles from the 2026-12-06 logs) with it. With all of them 0 every existing
 single-move output (CSV, VCD, PIDLOG, summary, pose trace) of all four DUTs is byte-identical to the bench before they
 were added (checked on 16 moves x 4 DUTs). *The GPS* (`bench/gps_model.*`, behind `stubs/pros/gps.hpp`, whose
 unplugged default `tests/gps_fusion_layer.cpp` still uses) is fed by the world: camera mount and facing, a new output

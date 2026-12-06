@@ -97,6 +97,13 @@ struct Shove {
     double dxIn = 0, dyIn = 0;
 };
 
+// The vertical tracking wheel jammed (not turning, or dragging) for a while: it reads `keep` of its true travel
+// (0 = stuck solid). The robot itself moves as usual. endMs 0 = until closed (the route closes it at the step's end)
+struct VertStuck {
+    uint32_t startMs = 0, endMs = 0; // world time
+    double keep = 0;
+};
+
 struct MotorPort {
     int side = -1;            // LEFT/RIGHT if part of the drivetrain
     int brake = 0;            // 0 coast, 1 brake, 2 hold
@@ -125,6 +132,7 @@ struct World {
     double horizSlip = 0;           // the horizontal wheel's
     uint32_t slips = 0;             // how many slips so far
     std::vector<Shove> shoves;
+    std::vector<VertStuck> vertStuck; // empty by default: then nothing changes
     Rng rng;                        // slips draw from this (seeded by the bench's --seed)
 
     // drive commands and actuator outputs

@@ -1464,6 +1464,15 @@ int runRoute(const RouteOptions& o, lemlib::Chassis& chassis, FILE* out) {
             shove.forwardIn = sh.forwardIn;
             w.shoves.push_back(shove);
         }
+        const size_t stuckBefore = w.vertStuck.size();
+        for (const VertStuckSpec& vs : o.vertStuck) {
+            if (vs.step != R.currentStep) continue;
+            VertStuck st;
+            st.startMs = w.now + std::uint32_t(std::max(0, vs.offsetMs));
+            st.endMs = vs.lengthMs < 0 ? 0 : st.startMs + std::uint32_t(vs.lengthMs);
+            st.keep = vs.keep;
+            w.vertStuck.push_back(st);
+        }
         StepRecord rec;
         rec.n = R.currentStep;
         rec.step = &route.steps[i];
@@ -1499,6 +1508,9 @@ int runRoute(const RouteOptions& o, lemlib::Chassis& chassis, FILE* out) {
             }
             case Step::WAIT: w.advance(std::uint32_t(std::max(0, s.waitMs))); break;
         }
+        // a jam "until the step ends" ends here; one with a length never outlasts its step either
+        for (size_t k = stuckBefore; k < w.vertStuck.size(); k++)
+            if (w.vertStuck[k].endMs == 0 || w.vertStuck[k].endMs > w.now) w.vertStuck[k].endMs = std::max(w.now, w.vertStuck[k].startMs + 1);
         rec.endMs = int(w.now - R.t0);
         rec.timedOut = s.kind != Step::WAIT && rec.endMs - rec.startMs >= s.timeoutMs;
         records.push_back(rec);

@@ -84,6 +84,7 @@ struct Options {
                  "        [--gps KEY=VALUE ...] [--gps-json FILE] [--gps-loss START_MS:LENGTH_MS[:DRIFT 1|0[:IN_PER_S]] ...]\n"
                  "        [--fz KEY=VALUE ...] [--fz-json FILE]   (lemlib::gpsfusion::Config names, e.g. --fz gate=3)\n"
                  "        [--shove T_MS:RIGHT_IN:FORWARD_IN[:LENGTH_MS] | --shove sSTEP:RIGHT_IN:FORWARD_IN[:LENGTH_MS]]\n"
+                 "        [--vert-stuck sSTEP:OFFSET_MS:LENGTH_MS[:KEEP]]   vertical tracking wheel jammed (LENGTH -1: to the step's end)\n"
                  "        [--start-error DX:DY[:DEG]] [--start-wait MS] [--compare-with OFF.csv] [--recover-tol IN]\n"
                  "        [--walls-zero]   (configureWalls() with zero sensors when no --wall-sensor is given)\n"
                  "        [--set KEY=VALUE ...] [--csv ticks.csv] [--pose-trace FILE] [--summary-json]\n"
@@ -625,7 +626,7 @@ int main(int argc, char** argv) {
         }
         else if (a == "--route") o.route.routeFile = next();
         else if (a == "--fusion" || a == "--no-gps" || a == "--gps" || a == "--gps-json" || a == "--gps-loss" ||
-                 a == "--fz" || a == "--fz-json" || a == "--shove" || a == "--start-error" || a == "--start-wait" ||
+                 a == "--fz" || a == "--fz-json" || a == "--shove" || a == "--vert-stuck" || a == "--start-error" || a == "--start-wait" ||
                  a == "--compare-with" || a == "--recover-tol" || a == "--wall-sensor" || a == "--wall" ||
                  a == "--wall-json" || a == "--wall-trust" || a == "--keep-out" || a == "--dist" ||
                  a == "--dist-json" || a == "--walls-zero") {
@@ -671,6 +672,17 @@ int main(int argc, char** argv) {
                 sh.forwardIn = v[2];
                 if (v.size() == 4) sh.lengthMs = int(v[3]);
                 r.shoves.push_back(sh);
+            } else if (a == "--vert-stuck") {
+                std::string spec = next();
+                if (spec.empty() || spec[0] != 's') usage("--vert-stuck needs sSTEP:OFFSET_MS:LENGTH_MS[:KEEP]");
+                const std::vector<double> v = numbers(spec.substr(1));
+                if (v.size() < 3 || v.size() > 4) usage("--vert-stuck needs sSTEP:OFFSET_MS:LENGTH_MS[:KEEP]");
+                sim::VertStuckSpec vs;
+                vs.step = int(v[0]);
+                vs.offsetMs = int(v[1]);
+                vs.lengthMs = int(v[2]);
+                if (v.size() == 4) vs.keep = v[3];
+                r.vertStuck.push_back(vs);
             } else if (a == "--start-error") {
                 const std::vector<double> v = numbers(next());
                 if (v.size() < 2 || v.size() > 3) usage("--start-error needs DX:DY[:DEG]");

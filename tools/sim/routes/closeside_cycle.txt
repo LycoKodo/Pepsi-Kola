@@ -1,0 +1,38 @@
+# closeSide-like: off goal 3 to the loader (pin 5), then four loader <-> goal 2 cycles. Coordinates from the 2026-12-06 logs
+start -13 26 180
+point -13 50 back timeout=1800
+turn 90 ccw
+point -1 50 timeout=2000
+wait 300
+point -22 52 back timeout=2000
+turn 225
+point -27 47 timeout=1200
+wait 600
+point -22 52 back timeout=1200
+turn 105 ccw
+point -1 50 timeout=2500
+wait 300
+point -22 52 back timeout=2000
+turn 225
+point -27 47 timeout=1200
+wait 600
+point -22 52 back timeout=1200
+turn 105 ccw
+point -1 50 timeout=2500
+wait 300
+point -22 52 back timeout=2000
+turn 225
+point -27 47 timeout=1200
+wait 600
+point -22 52 back timeout=1200
+turn 105 ccw
+point -1 50 timeout=2500
+wait 300
+point -22 52 back timeout=2000
+turn 225
+point -27 47 timeout=1200
+wait 600
+point -22 52 back timeout=1200
+turn 105 ccw
+point -1 50 timeout=2500
+wait 300
