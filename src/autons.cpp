@@ -165,9 +165,12 @@ constexpr bool J67_SIDE_TURN_CHAINED = true; // false (settled) tried 2026-12-03
 // sweep went through in one (0.55 s), slowly in one (to 27.3 in the whole 1.2 s) and jammed in two (85 -> 74);
 // "a splash too forward, like 0.5 inch: it's getting stuck but just there"
 constexpr float J67_IN_X = 10.46;
+// (2026-12-06) this far to the robot's right (facing 86.9, right is (0.0541, -0.9985)): too close to the wall.
+// (A 2 in move back made here the same day was dropped for the 10.46 above, pulled from the team's push)
+constexpr float J67_IN_RIGHT_IN = 0.25;
 // 2026-12-03: 0.5 in to the robot's left (facing 86.9 along the wall, left is about +y): -2.25 -> -1.75. X barely
 // moves for it (0.03 in), left as it was
-constexpr float J67_IN_Y = -1.625; // was -2.25; 2026-12-03: -1.5 too close to the wall, -1.75 too far right: halfway
+constexpr float J67_IN_Y = -1.625f - J67_IN_RIGHT_IN * 0.9985f; // was -2.25; 2026-12-03: -1.5 too close to the wall, -1.75 too far right: halfway
                                    // (-2.625, 1 in further right, tried with the turn to J67_GRAB_THETA, and undone)
 // TEMPORARY (2026-12-03): 67james stops right after the drive in to J67_IN_*; false = the whole routine again
 constexpr bool J67_STOP_AFTER_DRIVE_IN = false; // (true for a test on 2026-12-03)
@@ -272,8 +275,10 @@ constexpr bool J67_STOP_AFTER_BACKOUT = false; // (true while the point was meas
 // J67_GOAL1_Y + 1.5) facing J67_GOAL1_THETA, 90)
 constexpr float J67_SCORE2_THETA = 128.9;
 constexpr float J67_SCORE2_FORWARD_IN = 1.5;
-constexpr float J67_SCORE2_X = 14.9 + J67_SCORE2_FORWARD_IN * 0.7782f;  // sin(128.9)
-constexpr float J67_SCORE2_Y = -8.9 + J67_SCORE2_FORWARD_IN * -0.6280f; // cos(128.9)
+// (2026-12-06) and this far to the robot's right (facing 128.9, right is (cos, -sin) = (-0.6280, -0.7782)). 0 = as before
+constexpr float J67_SCORE2_RIGHT_IN = 2;
+constexpr float J67_SCORE2_X = 14.9 + J67_SCORE2_FORWARD_IN * 0.7782f - J67_SCORE2_RIGHT_IN * 0.6280f;  // sin(128.9)
+constexpr float J67_SCORE2_Y = -8.9 + J67_SCORE2_FORWARD_IN * -0.6280f - J67_SCORE2_RIGHT_IN * 0.7782f; // cos(128.9)
 constexpr int J67_SCORE2_BACK_TIMEOUT_MS = 1400; // the 10 in back-ups get 1000
 // the back-out holds its heading (J67_BACK45_THETA): a straight held drive, not LemLib's moveToPoint (2026-12-03);
 // false = the moveToPoint, as before
@@ -423,6 +428,8 @@ constexpr int PRELOAD_PUSH_MAX_MS = 1500;
 // lift height on the way to the goal, motor degrees (tried: level 1, 440; half of level 1, 220)
 constexpr double TO_GOAL_LIFT_DEG = 300 + STARTUP_ZERO_OFFSET_DEG; // (300 before the startup re-zero, 2026-12-04)
 constexpr int LIFT_DELAY_MS = 500; // the lift starts this long into the drive (was 100)
+// james_67's preload: the lift starts later (2026-12-06: "lift a bit later"); 67james keeps LIFT_DELAY_MS
+constexpr int PRELOAD_LIFT_DELAY_MS = 700;
 // (a min speed of 50 was tried and taken out: it also makes LemLib end the move still moving)
 // (a horizontalDrift of 8 on this drive, then 6 on every pose drive, to go faster round curves: both
 // tried and taken out)
@@ -2981,7 +2988,7 @@ void james_67() {
 
     // first goal. moveToPose doesn't wait, so the robot is already moving during the lift delay
     chassis.moveToPose(GOAL_X, GOAL_Y, GOAL_THETA, TO_GOAL_TIMEOUT_MS, {.forwards = true});
-    pros::delay(LIFT_DELAY_MS);
+    pros::delay(PRELOAD_LIFT_DELAY_MS);
     cascade.move_absolute(TO_GOAL_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
     // exactly R1's motion, no outtake after letting go (2026-11-30; the old way, classic, with the 0.3 s outtake waited
     // for, was used from 2026-11-29)
