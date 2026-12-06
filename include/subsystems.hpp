@@ -35,7 +35,7 @@ constexpr double CASCADE_MAX = 1390;        // highest R1 / the autons send the 
 constexpr double CASCADE_MIN = 0;           // the bottom, for macros and autons (manual DOWN has no limit)
 // the driver's B: after finding the bottom, the lift goes this far above CASCADE_LOAD (2026-12-05: moved here from
 // controls.cpp, B_LIFT_EXTRA_DEG, so closeSide's grab height, AUTON_LOAD_DEG, uses the same)
-constexpr double DRIVER_B_EXTRA_DEG = 200;
+constexpr double DRIVER_B_EXTRA_DEG = 150; // (2026-12-06: 200, 210, 180, 170, 160 tried, then 10 lower)
 constexpr double CASCADE_LOAD = 90;         // loading height: B finds the bottom, then goes up to here (150 and 30 were tried)
 constexpr double CASCADE_RIGHT = 240;       // the RaiseRight macro's cascade height (no button now; was D-pad RIGHT)
 constexpr double CASCADE_UP_DEG = 100;      // above this the cascade counts as "up" for rollerStaysPut()

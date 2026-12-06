@@ -86,7 +86,7 @@ constexpr int LEVEL4_SPEED = 102; // out of 127: pin 4's drive to the goal (80%)
 // CLAW AND SCORING
 // ---------------------------------------------------------------------------------------------------------------
 constexpr std::uint32_t CATCH_AFTER_MS = 250; // the claw sensor is ignored this long after the claw opens
-constexpr int INTAKE_AFTER_MS = 300;          // the intake keeps running this long after the claw closes
+constexpr int INTAKE_AFTER_MS = 0;            // the intake keeps running this long after the claw closes (300 until 2026-12-06: stops at the grab now, as driver)
 constexpr int PLACE_DOWN_PCT = 80;            // R1's lift-down speed
 constexpr double START_TOGGLE_DEG = 360;      // toggleB's spin at the start (as closeSide)
 

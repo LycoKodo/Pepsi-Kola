@@ -97,6 +97,9 @@ void intakeControls(bool dpadFree) {
 // CLAW_CATCH_MM, CLAW_IGNORE_MS and CLAW_INTAKE_AFTER_MS are in subsystems.hpp (autons grab the same way)
 enum class Claw { Idle, Grabbing, Caught } claw = Claw::Idle;
 std::uint32_t clawOpenedAt = 0;
+// (2026-12-06) L1's catch stops motors 14 and 16 the moment the claw closes, instead of CLAW_INTAKE_AFTER_MS (2 s)
+// later. Driver control only: the autons keep their 2 s. false = as before
+constexpr bool L1_STOP_INTAKE_ON_CATCH = true;
 std::uint32_t xMotorsStopAt = 0; // millis() to stop motors 14 and 16 at; 0 = no timer
 // L1's grab, measured (2026-12-04, for pin 5): where the press was and the closest the sensor read while held
 lemlib::Pose l1From(0, 0, 0);
@@ -124,11 +127,12 @@ void clawControls() {
     if (claw == Claw::Grabbing && pros::millis() - clawOpenedAt >= CLAW_IGNORE_MS &&
         clawSensor.get_distance() > 0 && clawSensor.get_distance() <= CLAW_CATCH_MM) {
         const lemlib::Pose p = chassis.getPose();
-        std::printf("[claw] caught (%d mm): close, intake 2 s more; moved %.2f in since the press, x=%.2f y=%.2f "
+        std::printf("[claw] caught (%d mm): close; moved %.2f in since the press, x=%.2f y=%.2f "
                     "theta=%.1f, %d ms\n", static_cast<int>(clawSensor.get_distance()), p.distance(l1From), p.x, p.y,
                     p.theta, static_cast<int>(pros::millis() - clawOpenedAt));
-        setClaw(false); // caught something: close, but keep intaking a moment
-        xMotorsStopAt = pros::millis() + CLAW_INTAKE_AFTER_MS;
+        setClaw(false); // caught something: close
+        if (L1_STOP_INTAKE_ON_CATCH) xMotors.brake(); // (2026-12-06) intake stops as the claw closes
+        else xMotorsStopAt = pros::millis() + CLAW_INTAKE_AFTER_MS; // keep intaking a moment
         claw = Claw::Caught;
     }
     if (xMotorsStopAt != 0 && pros::millis() >= xMotorsStopAt) {
