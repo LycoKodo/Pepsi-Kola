@@ -84,7 +84,7 @@ bool reverseNext[] = {false, false};
 // The whole left side is one button matrix: the brain only gives LVGL a 32 KB heap and the
 // selector already uses most of it, so separate buttons + labels for every row don't fit.
 enum Cell {
-    CELL_DRIVE, CELL_TURN, CELL_STEP,
+    CELL_DRIVE, CELL_TURN, CELL_STEP, CELL_SAVE,
     CELL_KP, CELL_KP_MINUS, CELL_KP_VALUE, CELL_KP_PLUS,
     CELL_KI, CELL_KI_MINUS, CELL_KI_VALUE, CELL_KI_PLUS,
     CELL_KD, CELL_KD_MINUS, CELL_KD_VALUE, CELL_KD_PLUS,
@@ -94,7 +94,7 @@ enum Cell {
 char stepText[24];
 char valueText[4][12]; // kP, kI, kD, target
 const char* cellMap[] = {
-    "DRIVE", "TURN", stepText, "\n",
+    "DRIVE", "TURN", stepText, LV_SYMBOL_SAVE, "\n",
     "kP", LV_SYMBOL_MINUS, valueText[0], LV_SYMBOL_PLUS, "\n",
     "kI", LV_SYMBOL_MINUS, valueText[1], LV_SYMBOL_PLUS, "\n",
     "kD", LV_SYMBOL_MINUS, valueText[2], LV_SYMBOL_PLUS, "\n",
@@ -320,6 +320,11 @@ void testTask() {
            p.mode == DRIVE ? "DRIVE" : "TURN", pid.getKP(), pid.getKI(), pid.getKD(), p.target,
            p.mode == DRIVE ? "in" : "deg", result.finalError, result.overshoot, settle,
            abortReason ? " ABORTED: " : "", abortReason ? abortReason : "");
+    // The gains on the tab are RAM only. This line is how they get kept: both controllers' current gains after
+    // every run, to be written into linearController / angularController in src/robot-config.cpp
+    printf("[PID] SAVE THESE in robot-config.cpp: drive kP=%.3f kI=%.4f kD=%.3f | turn kP=%.3f kI=%.4f kD=%.3f\n",
+           chassis.lateralPID.getKP(), chassis.lateralPID.getKI(), chassis.lateralPID.getKD(),
+           chassis.angularPID.getKP(), chassis.angularPID.getKI(), chassis.angularPID.getKD());
 
     const char* how = "ok";
     if (abortReason != nullptr) how = abortedByStop ? "aborted:stop" : "aborted:stick";
@@ -345,7 +350,7 @@ void formatCells() {
     snprintf(valueText[1], sizeof(valueText[1]), "%.4f", pid.getKI());
     snprintf(valueText[2], sizeof(valueText[2]), "%.3f", pid.getKD());
     snprintf(valueText[3], sizeof(valueText[3]), mode == DRIVE ? "%d in" : "%d deg", target[mode]);
-    snprintf(stepText, sizeof(stepText), "step %g", (double)STEPS[stepIndex]);
+    snprintf(stepText, sizeof(stepText), "by %g", (double)STEPS[stepIndex]); // ("step %g" before the SAVE cell took its room)
 }
 
 void showCells() {
@@ -437,6 +442,82 @@ void changeGain(int gain, float delta) {
     settings.kD = g[2];
 }
 
+// ---------------------------------------
+// Gains kept on the SD card (2026-12-06). The SAVE cell writes both controllers' gains to GAINS_FILE, and init()
+// puts them back at start-up. The file also holds the gains robot-config.cpp was compiled with when it was saved:
+// it is used only while the code still has those. Once the code's gains are changed (the saved ones written into
+// robot-config.cpp, or anything else), the code wins and the file is ignored, so an old card can never bring back
+// old gains. No card, or a file that does not read cleanly: the code's gains, as before
+// ---------------------------------------
+constexpr char GAINS_FILE[] = "/usd/pidgains.txt";
+constexpr float GAIN_MAX = 1000; // a saved gain outside 0..this is a damaged file
+float codeGains[6]; // drive kP kI kD, turn kP kI kD as compiled; filled by loadGains() before anything is edited
+
+void currentGains(float g[6]) {
+    const lemlib::PID* pids[2] = {&chassis.lateralPID, &chassis.angularPID};
+    for (int m = 0; m < 2; m++) {
+        g[m * 3] = pids[m]->getKP();
+        g[m * 3 + 1] = pids[m]->getKI();
+        g[m * 3 + 2] = pids[m]->getKD();
+    }
+}
+
+void printGains(const char* what, const float g[6]) {
+    printf("[PID] %s: drive kP=%.3f kI=%.4f kD=%.3f | turn kP=%.3f kI=%.4f kD=%.3f\n", what, g[0], g[1], g[2], g[3],
+           g[4], g[5]);
+}
+
+// LVGL context (the SAVE cell). @return false if the file could not be written
+bool saveGains() {
+    float g[6];
+    currentGains(g);
+    FILE* f = fopen(GAINS_FILE, "w");
+    if (f == nullptr) {
+        printGains("NOT saved (no SD card?), still only in memory", g);
+        return false;
+    }
+    const int wrote = fprintf(f, "v1\ncode %.4f %.4f %.4f %.4f %.4f %.4f\nsaved %.4f %.4f %.4f %.4f %.4f %.4f\n",
+                              codeGains[0], codeGains[1], codeGains[2], codeGains[3], codeGains[4], codeGains[5],
+                              g[0], g[1], g[2], g[3], g[4], g[5]);
+    const bool ok = fclose(f) == 0 && wrote > 0;
+    printGains(ok ? "saved to the SD card, used from the next start (put them in robot-config.cpp too)"
+                  : "NOT saved (writing to the SD card failed)", g);
+    return ok;
+}
+
+// From init(), before anything is edited. @return true if the card's gains are now in use
+bool loadGains() {
+    currentGains(codeGains);
+    FILE* f = fopen(GAINS_FILE, "r");
+    if (f == nullptr) return false; // no card or nothing saved: say nothing
+    float code[6], saved[6];
+    const int got = fscanf(f, "v1 code %f %f %f %f %f %f saved %f %f %f %f %f %f", &code[0], &code[1], &code[2],
+                           &code[3], &code[4], &code[5], &saved[0], &saved[1], &saved[2], &saved[3], &saved[4],
+                           &saved[5]);
+    fclose(f);
+    bool clean = got == 12;
+    for (int i = 0; clean && i < 6; i++) clean = std::isfinite(saved[i]) && saved[i] >= 0 && saved[i] <= GAIN_MAX;
+    if (!clean) {
+        printf("[PID] the SD card's saved gains did not read cleanly: ignored, using the code's\n");
+        return false;
+    }
+    for (int i = 0; i < 6; i++) {
+        if (std::fabs(code[i] - codeGains[i]) <= 0.001f) continue;
+        printGains("the SD card's gains were saved against different code gains: ignored, using the code's", codeGains);
+        return false;
+    }
+    chassis.lateralPID.setGains(saved[0], saved[1], saved[2]);
+    chassis.angularPID.setGains(saved[3], saved[4], saved[5]);
+    lemlib::ControllerSettings* settings[2] = {&linearController, &angularController}; // the Developer tab's copy
+    for (int m = 0; m < 2; m++) {
+        settings[m]->kP = saved[m * 3];
+        settings[m]->kI = saved[m * 3 + 1];
+        settings[m]->kD = saved[m * 3 + 2];
+    }
+    printGains("gains from the SD card in use (the code's are overridden)", saved);
+    return true;
+}
+
 // fires on press and then about every 0.1 s while held (btnmatrix default), so holding +/- repeats
 void onMatrix(lv_event_t*) {
     int cell = lv_btnmatrix_get_selected_btn(matrix);
@@ -445,6 +526,9 @@ void onMatrix(lv_event_t*) {
         case CELL_DRIVE: mode = DRIVE; break;
         case CELL_TURN: mode = TURN; break;
         case CELL_STEP: stepIndex = (stepIndex + 1) % STEP_COUNT; break;
+        case CELL_SAVE:
+            lv_label_set_text(statusLabel, saveGains() ? "saved to the SD card" : "NOT saved: no SD card?");
+            return;
         case CELL_KP_MINUS: changeGain(0, -step); break;
         case CELL_KP_PLUS: changeGain(0, step); break;
         case CELL_KI_MINUS: changeGain(1, -step); break;
@@ -518,6 +602,7 @@ lv_obj_t* makeLabel(lv_obj_t* parent, lv_style_t* font, const char* text) {
 }
 
 void init(lv_obj_t* tabview) {
+    const bool fromCard = loadGains(); // first: the cells below show what is in use
     lv_obj_t* tab = lv_tabview_add_tab(tabview, "PID");
     lv_obj_set_style_pad_all(tab, 4, 0);
     lv_obj_clear_flag(tab, LV_OBJ_FLAG_SCROLLABLE);
@@ -558,9 +643,10 @@ void init(lv_obj_t* tabview) {
     }
     lv_btnmatrix_set_btn_width(matrix, CELL_DRIVE, 4);
     lv_btnmatrix_set_btn_width(matrix, CELL_TURN, 4);
-    lv_btnmatrix_set_btn_width(matrix, CELL_STEP, 7); // widest: has to fit "step 0.0001"
+    lv_btnmatrix_set_btn_width(matrix, CELL_STEP, 6); // widest: has to fit "by 0.0001" (7 before the SAVE cell)
+    lv_btnmatrix_set_btn_width(matrix, CELL_SAVE, 3);
     // only +/- should repeat while held
-    for (int cell = CELL_DRIVE; cell <= CELL_STEP; cell++)
+    for (int cell = CELL_DRIVE; cell <= CELL_SAVE; cell++)
         lv_btnmatrix_set_btn_ctrl(matrix, cell, LV_BTNMATRIX_CTRL_NO_REPEAT);
     for (int cell = 0; cell < CELL_COUNT; cell++)
         if (isTextCell(cell)) lv_btnmatrix_set_btn_ctrl(matrix, cell, LV_BTNMATRIX_CTRL_NO_REPEAT);
@@ -580,7 +666,7 @@ void init(lv_obj_t* tabview) {
     runSubLabel = makeLabel(runBtn, &styleFont12, "");
     lv_obj_align(runSubLabel, LV_ALIGN_BOTTOM_MID, 0, -3);
 
-    statusLabel = makeLabel(tab, &styleFont14, "press RUN to test");
+    statusLabel = makeLabel(tab, &styleFont14, fromCard ? "gains from the SD card" : "press RUN to test");
     lv_obj_set_pos(statusLabel, rx, 56);
     lv_obj_set_width(statusLabel, rw);
 
