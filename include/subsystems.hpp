@@ -24,7 +24,7 @@ constexpr int CASCADE_PRESETS = 3;
 constexpr double CASCADE_NEUTRAL[CASCADE_PRESETS] = {720, 1020, 1310}; // +120 (was 600, 900, 1190)
 // alliance goal: R2 presses 1-5 on the new robot (was 490, 800, 1080 for presses 1-3)
 constexpr int CASCADE_ALLIANCE_COUNT = 5;
-// levels 1 and 2 set to james_67's scoring heights on 2026-11-25 (were 440, 640)
+// levels 1 and 2 set to closeSide's scoring heights on 2026-11-25 (were 440, 640)
 // (2026-12-01: levels 1-3 +50 to 550, 750, 950 and level 4 1020 -> 1100, for R2 and the autons alike)
 constexpr double CASCADE_ALLIANCE[CASCADE_ALLIANCE_COUNT] = {550, 750, 950, 1100, 1200}; // +120 (was 320, 520, 780, 900, 1080)
 // this much above CASCADE_ALLIANCE (2026-12-03): R2's alliance presses, Y's pickups, and the autons' alliance-level
@@ -34,7 +34,7 @@ constexpr double CASCADE_L4 = 1390; // the old R2 top step; R2 doesn't go here a
 constexpr double CASCADE_MAX = 1390;        // highest R1 / the autons send the cascade (R2's L4; UP has no limit)
 constexpr double CASCADE_MIN = 0;           // the bottom, for macros and autons (manual DOWN has no limit)
 // the driver's B: after finding the bottom, the lift goes this far above CASCADE_LOAD (2026-12-05: moved here from
-// controls.cpp, B_LIFT_EXTRA_DEG, so james_67's grab height, AUTON_LOAD_DEG, uses the same)
+// controls.cpp, B_LIFT_EXTRA_DEG, so closeSide's grab height, AUTON_LOAD_DEG, uses the same)
 constexpr double DRIVER_B_EXTRA_DEG = 200;
 constexpr double CASCADE_LOAD = 90;         // loading height: B finds the bottom, then goes up to here (150 and 30 were tried)
 constexpr double CASCADE_RIGHT = 240;       // the RaiseRight macro's cascade height (no button now; was D-pad RIGHT)

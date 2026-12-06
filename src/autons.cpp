@@ -10,7 +10,7 @@
 // Autonomous routines. Each one is a plain blocking function; runAuton() (src/main.cpp) picks one by the
 // selector's number. Set the alliance on the selector's Qual tab before the match: routines read it
 
-// --- james_67 numbers -------------------------------------------------------------------------------
+// --- closeSide numbers -------------------------------------------------------------------------------
 // Inches and degrees; the robot starts at 0, 0 facing 0 deg (= +y), clockwise positive
 // STOP BUTTON FOR TEST RUNS (2026-11-27). While a routine is run as a test (hold A, press B or X; controls.cpp
 // calls setTestRun), pressing Y stops it at once, wherever it is: the move in progress is cancelled, the drive
@@ -30,7 +30,7 @@ void setTestRun(bool on) {
 }
 bool testRunWasStopped() { return testStopped; }
 // THE TEACHING RUN (hold A, press X): the same test run, but it also stops by itself after the turn on the spot
-// numbered teachStopAfterTurn, counting the turns the routine makes after it has scored. In 67james those are:
+// numbered teachStopAfterTurn, counting the turns the routine makes after it has scored. In farSide those are:
 //   1  after backing off the goal, to face the run-up point
 //   2  at the run-up point, to face along the wall  (the robot's version of mark 3 of the hand recording: the
 //      turn on the spot before the drive alongside)
@@ -54,18 +54,18 @@ std::uint32_t straightInGrab(const char* what, float heading, float maxIn, bool 
                             int maxMs = 0, float lineY = NAN, float slowToX = NAN);
 
 namespace {
-// when james_67 started: the [auton t=..s] stamps
+// when closeSide started: the [auton t=..s] stamps
 std::uint32_t runStartMs = 0;
 float runS() { return (pros::millis() - runStartMs) / 1000.0f; }
 // (2026-12-06, "it keeps spinning the rollers even after picking the pin up high, which leads it to push the pin out
-// of the cup") the claw's rollers after a grab, in james_67. They are meant to intake CLAW_INTAKE_AFTER_MS (2 s)
+// of the cup") the claw's rollers after a grab, in closeSide. They are meant to intake CLAW_INTAKE_AFTER_MS (2 s)
 // after the claw closes and then stop, but that stop is only made inside three wait loops (liftDrive's two and
 // straightInScore's): with no such loop running at the 2 s mark they ran on until the score began (startScore
 // stops them), with the pin already lifted. This check runs from stopAsked(), which every wait loop calls. With the
 // claw closed and the rollers still told to intake it stops them CLAW_INTAKE_AFTER_MS after it first saw that, or
 // as soon as the lift is above ROLLERS_STOP_ABOVE_DEG (the pin is up high: the scores at 824 and above), whichever
 // comes first, and prints what BOTH rollers were doing (the [place] line reads one of the two motors only).
-// Every grab in james_67 is L1's (claw open while the rollers pull in), so a closed claw means the pin is caught.
+// Every grab in closeSide is L1's (claw open while the rollers pull in), so a closed claw means the pin is caught.
 // rollersWatchOn is false in every other routine: nothing changes there
 constexpr double ROLLERS_STOP_ABOVE_DEG = 700; // lift degrees; 0 = by the time alone
 bool rollersWatchOn = false;
@@ -130,51 +130,51 @@ void waitMoveWithin(float x, float y, float within) {
 }
 // at the start: toggleB turns this far, motor degrees
 constexpr double START_TOGGLE_DEG = 360;
-// 67james wiggles first: forward, back, forward again at WIGGLE_POWER, WIGGLE_MS each, the last forward
+// farSide wiggles first: forward, back, forward again at WIGGLE_POWER, WIGGLE_MS each, the last forward
 // WIGGLE_LAST_MS so it comes back in (each part first has to stop the last one). Straight motor power, not a
 // LemLib drive: a 5 in moveToPoint only got about 1.2 in in 0.8 s and the drive back then counted as already there
 // (2026-11-26). Driving each part by distance (5 in, back 3, forward to 5) was tried and taken out
 constexpr int WIGGLE_POWER = 100; // of 127
 constexpr int WIGGLE_MS = 200;
 constexpr int WIGGLE_LAST_MS = 400; // was 200, then 300
-constexpr int WIGGLE_BACK_MS = 300; // 67james: the back part, longer than the forward (200 to 2026-12-03)
-constexpr int WIGGLE_PAUSE_MS = 200; // 67james: stopped this long after the back, before going in again (2026-12-03)
-// 67james after the wiggle: straight back this far, then to its first goal lifting to J67_GOAL1_LIFT_DEG on the
+constexpr int WIGGLE_BACK_MS = 300; // farSide: the back part, longer than the forward (200 to 2026-12-03)
+constexpr int WIGGLE_PAUSE_MS = 200; // farSide: stopped this long after the back, before going in again (2026-12-03)
+// farSide after the wiggle: straight back this far, then to its first goal lifting to FAR_GOAL1_LIFT_DEG on the
 // way, and score there
-constexpr float J67_BACK_IN = 10;
-constexpr int J67_BACK_TIMEOUT_MS = 1000;
-constexpr float J67_GOAL1_X = 14.5; // 2 in forward of 12.5 (facing 90: forward is +x)
-constexpr float J67_GOAL1_Y = -14.2;
-constexpr float J67_GOAL1_THETA = 90;
+constexpr float FAR_BACK_IN = 10;
+constexpr int FAR_BACK_TIMEOUT_MS = 1000;
+constexpr float FAR_GOAL1_X = 14.5; // 2 in forward of 12.5 (facing 90: forward is +x)
+constexpr float FAR_GOAL1_Y = -14.2;
+constexpr float FAR_GOAL1_THETA = 90;
 // (2026-12-04) the lift's zero is the real bottom stop now (the re-zero at program start, startupReset in
 // controls.cpp): it was where the lift sat at power-on, which the first homing found ~275-295 above the bottom
 // (read -294 / -273). The first lift of each routine, set against the old zero, goes up that much more
 constexpr double STARTUP_ZERO_OFFSET_DEG = 280;
-constexpr double J67_GOAL1_LIFT_DEG = 300 + STARTUP_ZERO_OFFSET_DEG;
-constexpr int TO_J67_GOAL1_TIMEOUT_MS = 2000;
-// after the score: straight back this far (the back-up after the wiggle stays J67_BACK_IN)
-constexpr float J67_SCORE_BACK_IN = 9; // was 10 (J67_BACK_IN), 11, then 8
+constexpr double FAR_GOAL1_LIFT_DEG = 300 + STARTUP_ZERO_OFFSET_DEG;
+constexpr int TO_FAR_GOAL1_TIMEOUT_MS = 2000;
+// after the score: straight back this far (the back-up after the wiggle stays FAR_BACK_IN)
+constexpr float FAR_SCORE_BACK_IN = 9; // was 10 (FAR_BACK_IN), 11, then 8
 // then turn on the spot to this heading, and L1's grab at the first pin (closes once there)
-constexpr float J67_TURN1_THETA = 45; // was 45, 40, 37.5, 35, 40, then 35
-constexpr int J67_TURN1_TIMEOUT_MS = 1300; // was 800: a turn that settles takes 0.8 to 1.0 s
+constexpr float FAR_TURN1_THETA = 45; // was 45, 40, 37.5, 35, 40, then 35
+constexpr int FAR_TURN1_TIMEOUT_MS = 1300; // was 800: a turn that settles takes 0.8 to 1.0 s
 // The pose with the claw on the wall pin, read off a Y-button mark with the robot pushed there by hand from the
 // start position (2026-11-27: x 13.508, y -0.131, theta 30.903). Was 17, 0, 13 (and 13.8 before: "the odometry
 // only got to about 10.5 there")
 // SUPERSEDED the same day by the marks below (the first mark put it at 13.51, -0.13, 30.9; the second recording,
-// 1.7 in away, is the one in use: see the note at J67_PIN1_X)
+// 1.7 in away, is the one in use: see the note at FAR_PIN1_X)
 // The wall pin's poses, from Y-button marks 4, 6 and 7 of the second hand-pushed recording (2026-11-27, robot
-// pushed from the start position; mark numbers as in james67b). All three are in the same recording, so they are
+// pushed from the start position; mark numbers as in farSide). All three are in the same recording, so they are
 // right relative to each other; against the start position they are only as good as where the robot stood when
 // the program was started
-constexpr float J67_SIDE_X = 9.25;   // mark 4: alongside, facing along the wall, about to turn in
-constexpr float J67_SIDE_Y = -2.54;
-constexpr float J67_SIDE_THETA = 86.9;
-// the turn along the wall turns to this (J67_SIDE_THETA before, 2026-12-03); the run-up point still uses J67_SIDE_THETA
-constexpr float J67_SIDE_TURN_THETA = 86.9; // 85 tried 2026-12-03, back to J67_SIDE_THETA
-// ...and is not chained: it runs until LemLib has settled it, no early exit at J67_TURN_EXIT_DEG (2026-12-03: it
+constexpr float FAR_SIDE_X = 9.25;   // mark 4: alongside, facing along the wall, about to turn in
+constexpr float FAR_SIDE_Y = -2.54;
+constexpr float FAR_SIDE_THETA = 86.9;
+// the turn along the wall turns to this (FAR_SIDE_THETA before, 2026-12-03); the run-up point still uses FAR_SIDE_THETA
+constexpr float FAR_SIDE_TURN_THETA = 86.9; // 85 tried 2026-12-03, back to FAR_SIDE_THETA
+// ...and is not chained: it runs until LemLib has settled it, no early exit at FAR_TURN_EXIT_DEG (2026-12-03: it
 // stopped about 2 deg short, at 83 for 85, and the drive in started straight away). true = chained, as before
-constexpr bool J67_SIDE_TURN_CHAINED = true; // false (settled) tried 2026-12-03, back to chained
-// TAUGHT BY HAND, second teaching run (2026-11-27): see james67b for the four marks these come from
+constexpr bool FAR_SIDE_TURN_CHAINED = true; // false (settled) tried 2026-12-03, back to chained
+// TAUGHT BY HAND, second teaching run (2026-11-27): see farSide for the four marks these come from
 // WHERE THE DRIVE IN STOPS. From the fifth teaching run (2026-11-27, 17:20, stopped after the turn along the wall,
 // two marks): 1 = (11.76, -2.71) facing 90.3, the drive in; 2 = (13.50, 0.21) facing 29.8, after the turn. The
 // drive in had been ending at about (10.9, -1.4): "too left", by 1.3 in, and 0.9 in short. Mark 2 is 3.4 in from
@@ -197,240 +197,240 @@ constexpr bool J67_SIDE_TURN_CHAINED = true; // false (settled) tried 2026-12-03
 // (same day, later) 0.5 in more, 10.96 -> 10.46: at 10.96 four runs ended the drive in at x 10.26 to 10.31 and the
 // sweep went through in one (0.55 s), slowly in one (to 27.3 in the whole 1.2 s) and jammed in two (85 -> 74);
 // "a splash too forward, like 0.5 inch: it's getting stuck but just there"
-constexpr float J67_IN_X = 10.46;
+constexpr float FAR_IN_X = 10.46;
 // (2026-12-06) this far to the robot's right (facing 86.9, right is (0.0541, -0.9985)): too close to the wall.
 // (A 2 in move back made here the same day was dropped for the 10.46 above, pulled from the team's push)
-constexpr float J67_IN_RIGHT_IN = 0.25;
+constexpr float FAR_IN_RIGHT_IN = 0.25;
 // 2026-12-03: 0.5 in to the robot's left (facing 86.9 along the wall, left is about +y): -2.25 -> -1.75. X barely
 // moves for it (0.03 in), left as it was
-constexpr float J67_IN_Y = -1.625f - J67_IN_RIGHT_IN * 0.9985f; // was -2.25; 2026-12-03: -1.5 too close to the wall, -1.75 too far right: halfway
-                                   // (-2.625, 1 in further right, tried with the turn to J67_GRAB_THETA, and undone)
-// TEMPORARY (2026-12-03): 67james stops right after the drive in to J67_IN_*; false = the whole routine again
-constexpr bool J67_STOP_AFTER_DRIVE_IN = false; // (true for a test on 2026-12-03)
-// (2026-12-03) after the drive in: turn to J67_GRAB_THETA, close the claw, go in up to J67_GRAB_IN (stops when the
+constexpr float FAR_IN_Y = -1.625f - FAR_IN_RIGHT_IN * 0.9985f; // was -2.25; 2026-12-03: -1.5 too close to the wall, -1.75 too far right: halfway
+                                   // (-2.625, 1 in further right, tried with the turn to FAR_GRAB_THETA, and undone)
+// TEMPORARY (2026-12-03): farSide stops right after the drive in to FAR_IN_*; false = the whole routine again
+constexpr bool FAR_STOP_AFTER_DRIVE_IN = false; // (true for a test on 2026-12-03)
+// (2026-12-03) after the drive in: turn to FAR_GRAB_THETA, close the claw, go in up to FAR_GRAB_IN (stops when the
 // sensor sees the pin), then the rest as before (back to 45, back 15 in, the last goal). false = the pin-out turn
 // and the turn back to the tunnel, as before
-constexpr bool J67_GRAB_TURN = false; // (tried 2026-12-03, and undone)
-constexpr float J67_GRAB_THETA = 43; // 53 first (2026-12-03), "turn more": 10 further left (-53 for a moment by mistake)
-constexpr float J67_GRAB_IN = 6; // a guess: the old drive went 5 to 7 in
-// the grab after that turn is james_67's (grabPin: claw open, intaking, closes when the sensor sees the pin), not
+constexpr bool FAR_GRAB_TURN = false; // (tried 2026-12-03, and undone)
+constexpr float FAR_GRAB_THETA = 43; // 53 first (2026-12-03), "turn more": 10 further left (-53 for a moment by mistake)
+constexpr float FAR_GRAB_IN = 6; // a guess: the old drive went 5 to 7 in
+// the grab after that turn is closeSide's (grabPin: claw open, intaking, closes when the sensor sees the pin), not
 // the slow drive with the claw closed; false = the slow drive (2026-12-03)
-constexpr bool J67_GRAB_L1 = false; // (true tried for a moment, 2026-12-03)
-// where the push into the tunnel ends: mark 2 (sixth teaching run) and J67_TUNNEL_PAST_IN past it along the heading
-constexpr float J67_MARK2_X = 13.47;
-constexpr float J67_MARK2_Y = 0.18;
-constexpr float J67_TUNNEL_PAST_IN = 0.4;
-constexpr float J67_OUT_THETA = 29.8;  // mark 2's heading (fifth teaching run 29.8, sixth 28.4; was 38.1, then 33.5)
-// the turn back to the tunnel after getting the pin out goes this much further, to J67_OUT_THETA + 12 = 41.8
+constexpr bool FAR_GRAB_L1 = false; // (true tried for a moment, 2026-12-03)
+// where the push into the tunnel ends: mark 2 (sixth teaching run) and FAR_TUNNEL_PAST_IN past it along the heading
+constexpr float FAR_MARK2_X = 13.47;
+constexpr float FAR_MARK2_Y = 0.18;
+constexpr float FAR_TUNNEL_PAST_IN = 0.4;
+constexpr float FAR_OUT_THETA = 29.8;  // mark 2's heading (fifth teaching run 29.8, sixth 28.4; was 38.1, then 33.5)
+// the turn back to the tunnel after getting the pin out goes this much further, to FAR_OUT_THETA + 12 = 41.8
 // (2026-12-03; 29.8 before). The drive after it ("drives a little") goes along the heading this leaves
 // (2026-12-06, later) 10 -> 5: 34.8, "turn more counterclockwise a little more for grabbing the pin". In the one run
 // that caught it the drive in began at 38.3 and the pin pulled the robot round to 18.2 on the way
 // (2026-12-06, later still) 5 -> 0: 29.8, "turn counterclockwise just a bit more: we push out successfully, but it
 // doesn't intake the cup". At 34.8 the sweep pushed the piece out, the drive began at 36.0 and stuck 1.9 in along,
 // ended (14.51, -0.27) heading 34.3, sensor 83 mm, after the whole 3.65 s
-constexpr float J67_BACK_TO_TUNNEL_EXTRA_DEG = 0; // 29.8. Before: 5, 34.8; 10, 39.8 (2026-12-06: 44.8 turned a bit too far). 12 got the third cup; 20 (49.8) tried for the middle one, then 5 less (2026-12-03): 44.8
-constexpr float J67_OUT_EXTRA_DEG = 15; // how much further left that turn swings before it comes back
-constexpr float J67_PROOF_THETA = 14.8; // mark 4's heading: where the push ends
-constexpr float J67_PUSH_IN = 4.3;     // the push from the turn to mark 4, through mark 3
-constexpr float J67_HALF_TRACK_IN = 11.61f / 2; // half the drive's track width (robot-config.cpp)
-constexpr float J67_KNOCK_THETA = 36.6; // mark 5's heading: the turn at mark 4 that knocks the other piece away
-constexpr float J67_MOUTH_X = 11.31; // mark 6: at the mouth of the tunnel
-constexpr float J67_MOUTH_Y = -0.90;
+constexpr float FAR_BACK_TO_TUNNEL_EXTRA_DEG = 0; // 29.8. Before: 5, 34.8; 10, 39.8 (2026-12-06: 44.8 turned a bit too far). 12 got the third cup; 20 (49.8) tried for the middle one, then 5 less (2026-12-03): 44.8
+constexpr float FAR_OUT_EXTRA_DEG = 15; // how much further left that turn swings before it comes back
+constexpr float FAR_PROOF_THETA = 14.8; // mark 4's heading: where the push ends
+constexpr float FAR_PUSH_IN = 4.3;     // the push from the turn to mark 4, through mark 3
+constexpr float FAR_HALF_TRACK_IN = 11.61f / 2; // half the drive's track width (robot-config.cpp)
+constexpr float FAR_KNOCK_THETA = 36.6; // mark 5's heading: the turn at mark 4 that knocks the other piece away
+constexpr float FAR_MOUTH_X = 11.31; // mark 6: at the mouth of the tunnel
+constexpr float FAR_MOUTH_Y = -0.90;
 // WHERE THE PUSH INTO THE TUNNEL ENDS: mark 2 of the fourth teaching run, (12.13, 0.41) facing 38.1, plus
-// J67_PUSH_EXTRA_IN further along that heading so that it cannot stop short (the wall stops it).
+// FAR_PUSH_EXTRA_IN further along that heading so that it cannot stop short (the wall stops it).
 // Earlier values, each from a different recording: 13.46, 0.94, 29.3 (third teaching run); 11.80, -0.24, 31.3
 // (hand-pushed from the start position); 13.51, -0.13, 30.9 (the first mark of all); 17, 0, 13; 13.8
 // The push into the tunnel after the turn: straight ahead this far. Mark 2 is 2.1 in ahead of a turn made on the
-// spot at J67_IN; the pose reads up to 0.75 in further back after that turn; and it must not stop short ("make
+// spot at FAR_IN; the pose reads up to 0.75 in further back after that turn; and it must not stop short ("make
 // sure we are not undershooting"), so 0.35 in more. The wall stops it if that is too far: it then gives up after
-// J67_TUNNEL_PUSH_MAX_MS and the routine carries on
-// the movement after the pin: where it ends (one Y mark, see james67b)
-constexpr float J67_AFTER_X = 15.38; // 1 in to the robot's right (facing about 29) of (14.51, 3.36): it missed the pin to the left
-constexpr float J67_AFTER_Y = 2.87;
-constexpr float J67_AFTER_THETA = 9.3;
-// the left turn to J67_AFTER_THETA after "drives a little": off (2026-12-03). It barely moved (about 3 deg, then
+// FAR_TUNNEL_PUSH_MAX_MS and the routine carries on
+// the movement after the pin: where it ends (one Y mark, see farSide)
+constexpr float FAR_AFTER_X = 15.38; // 1 in to the robot's right (facing about 29) of (14.51, 3.36): it missed the pin to the left
+constexpr float FAR_AFTER_Y = 2.87;
+constexpr float FAR_AFTER_THETA = 9.3;
+// the left turn to FAR_AFTER_THETA after "drives a little": off (2026-12-03). It barely moved (about 3 deg, then
 // gave up) and "back to 45" swung it straight back: a wiggle. true brings it back
-constexpr bool J67_AFTER_LEFT_TURN = false;
-constexpr int J67_AFTER_TURN_TIMEOUT_MS = 900; // the left turn after "drives a little": it barely moves and used all of
-                                              // J67_TURN1_TIMEOUT_MS (1300) every run; shorter to speed it up (2026-12-03)
-constexpr float J67_TUNNEL_PUSH_IN = 3.8; // mark 1 to mark 2 of the fifth teaching run is 3.4 in, plus 0.4 so it does not stop short (was 3.2)
-constexpr int J67_TUNNEL_PUSH_MAX_MS = 1800;
+constexpr bool FAR_AFTER_LEFT_TURN = false;
+constexpr int FAR_AFTER_TURN_TIMEOUT_MS = 900; // the left turn after "drives a little": it barely moves and used all of
+                                              // FAR_TURN1_TIMEOUT_MS (1300) every run; shorter to speed it up (2026-12-03)
+constexpr float FAR_TUNNEL_PUSH_IN = 3.8; // mark 1 to mark 2 of the fifth teaching run is 3.4 in, plus 0.4 so it does not stop short (was 3.2)
+constexpr int FAR_TUNNEL_PUSH_MAX_MS = 1800;
 // the last move's drive now starts from the turn back to the tunnel (the push before it is gone), several inches
 // further back: it ran out of time even after the push (4.3 of 5.2 in in 1.95 s), so it gets longer
-constexpr int J67_LAST_DRIVE_MAX_MS = 3500;
-// "drives a little": once it stalls (both sides under J67_DRIVE_STALL_RPM for J67_DRIVE_STALL_MS, from
-// J67_DRIVE_STALL_IGNORE_MS in), the left side holds and the right side alone pushes forward at
-// J67_STALL_RIGHT_POWER (of 127) for up to J67_STALL_RIGHT_MS, or until the sensor sees the pin (2026-12-03: it
+constexpr int FAR_LAST_DRIVE_MAX_MS = 3500;
+// "drives a little": once it stalls (both sides under FAR_DRIVE_STALL_RPM for FAR_DRIVE_STALL_MS, from
+// FAR_DRIVE_STALL_IGNORE_MS in), the left side holds and the right side alone pushes forward at
+// FAR_STALL_RIGHT_POWER (of 127) for up to FAR_STALL_RIGHT_MS, or until the sensor sees the pin (2026-12-03: it
 // sat stalled until the 3.65 s time limit on most runs). false = as before
-constexpr bool J67_PUSH_RIGHT_ON_STALL = false; // (tried 2026-12-03 twice, reverted)
-constexpr double J67_DRIVE_STALL_RPM = 20; // motor rpm
-constexpr int J67_DRIVE_STALL_MS = 150;
-constexpr int J67_DRIVE_STALL_IGNORE_MS = 300; // to get going from a stop first
-constexpr int J67_STALL_RIGHT_POWER = 60; // (35 tried 2026-12-03)
-constexpr int J67_STALL_RIGHT_MS = 600; // (1500 tried 2026-12-03)
+constexpr bool FAR_PUSH_RIGHT_ON_STALL = false; // (tried 2026-12-03 twice, reverted)
+constexpr double FAR_DRIVE_STALL_RPM = 20; // motor rpm
+constexpr int FAR_DRIVE_STALL_MS = 150;
+constexpr int FAR_DRIVE_STALL_IGNORE_MS = 300; // to get going from a stop first
+constexpr int FAR_STALL_RIGHT_POWER = 60; // (35 tried 2026-12-03)
+constexpr int FAR_STALL_RIGHT_MS = 600; // (1500 tried 2026-12-03)
 // no push if the claw sensor already sees something (a pin or a cup) this close when it stalls: it just stops
-// there. (The drive itself stops at J67_GOT_PIN_MM, 35; stalled runs on 2026-12-03 read 78 to 86 mm with
+// there. (The drive itself stops at FAR_GOT_PIN_MM, 35; stalled runs on 2026-12-03 read 78 to 86 mm with
 // something there and 119 to 287 with nothing)
-constexpr std::int32_t J67_STALL_SEES_MM = 100; // no push with a pin or cup there
+constexpr std::int32_t FAR_STALL_SEES_MM = 100; // no push with a pin or cup there
 // after the last move: turn back to this heading, left side forward and right side backward
-constexpr float J67_BACK45_THETA = 90; // was 45: it got stuck short of it in the tunnel; turning further, 2026-12-03
-// the last score (after the grab) uses the soft scoring motion, as james_67's second (lift down at 50%, not 80%);
+constexpr float FAR_BACK45_THETA = 90; // was 45: it got stuck short of it in the tunnel; turning further, 2026-12-03
+// the last score (after the grab) uses the soft scoring motion, as closeSide's second (lift down at 50%, not 80%);
 // false = as before (2026-12-03)
-constexpr bool J67_SCORE2_SOFT = true;
-constexpr bool J67_HOME_LIFT_AFTER_PRELOAD = true;
-// the lift height 67james grabs the tunnel pin at: where that homing leaves the lift (2026-12-06). CASCADE_LOAD (90)
+constexpr bool FAR_SCORE2_SOFT = true;
+constexpr bool FAR_HOME_LIFT_AFTER_PRELOAD = true;
+// the lift height farSide grabs the tunnel pin at: where that homing leaves the lift (2026-12-06). CASCADE_LOAD (90)
 // is what it was in a match and in the run that caught the pin; lower it here if the claw is still too high
-constexpr double J67_GRAB_LIFT_DEG = subsystems::CASCADE_LOAD; // see james67b(); false = as before
-// the spin back to J67_BACK45_THETA before backing out. (2026-12-03: it got stuck in the tunnel, 1.3 s and short of
+constexpr double FAR_GRAB_LIFT_DEG = subsystems::CASCADE_LOAD; // see farSide(); false = as before
+// the spin back to FAR_BACK45_THETA before backing out. (2026-12-03: it got stuck in the tunnel, 1.3 s and short of
 // 45; false, backing straight out the way it points, was tried for a moment: "won't work")
-constexpr bool J67_BACK45_TURN = true;
+constexpr bool FAR_BACK45_TURN = true;
 // the lift starts up to the last score's height (AUTON_LEVEL1_DEG) as that turn starts, not after the back-off
 // (2026-12-03). false = after the back-off, as before
-constexpr bool J67_LIFT_ON_TURN_OUT = true;
-// before that turn: the lift up to J67_UNSTICK_LIFT_DEG, waiting J67_UNSTICK_LIFT_WAIT_MS (2026-12-03). Stuck runs got
+constexpr bool FAR_LIFT_ON_TURN_OUT = true;
+// before that turn: the lift up to FAR_UNSTICK_LIFT_DEG, waiting FAR_UNSTICK_LIFT_WAIT_MS (2026-12-03). Stuck runs got
 // free at the turn to the goal, the first move after the lift starts up to 625. 0 = no lift, as before
-constexpr double J67_UNSTICK_LIFT_DEG = 0; // (200 tried 2026-12-03, reverted)
-constexpr int J67_UNSTICK_LIFT_WAIT_MS = 200; // (0 tried 2026-12-03, reverted)
-constexpr int J67_BACK45_POWER = 127; // of 127, each side: full speed (was 50, then 90 until 2026-12-03)
+constexpr double FAR_UNSTICK_LIFT_DEG = 0; // (200 tried 2026-12-03, reverted)
+constexpr int FAR_UNSTICK_LIFT_WAIT_MS = 200; // (0 tried 2026-12-03, reverted)
+constexpr int FAR_BACK45_POWER = 127; // of 127, each side: full speed (was 50, then 90 until 2026-12-03)
 // the turn back to 45 with the left side only (forward), the right side held: a swing on the right wheels instead of
 // a spin on the spot, which got stuck in the tunnel (2026-12-03). false = both sides, as before
-constexpr bool J67_BACK45_LEFT_ONLY = false; // (true tried for a moment, 2026-12-03)
+constexpr bool FAR_BACK45_LEFT_ONLY = false; // (true tried for a moment, 2026-12-03)
 // the turn back to 45 as LemLib's swingToHeading with the left side locked (the right side backs it round); false =
 // the full-power spin (2026-12-03)
-constexpr bool J67_BACK45_SWING = false; // (true tried 2026-12-03; back to the spin on the spot)
+constexpr bool FAR_BACK45_SWING = false; // (true tried 2026-12-03; back to the spin on the spot)
 // then straight back this far, turn to face the first goal, and score there at alliance level 1 (500 deg)
-constexpr float J67_SCORE2_BACK_IN = 7.5; // was 10, then 15; half of 15 (2026-12-03: "back up less, like half")
-// TEMPORARY (2026-12-03): 67james stops after this back-out, for measuring a new scoring point. false = it scores
-constexpr bool J67_STOP_AFTER_BACKOUT = false; // (true while the point was measured)
+constexpr float FAR_SCORE2_BACK_IN = 7.5; // was 10, then 15; half of 15 (2026-12-03: "back up less, like half")
+// TEMPORARY (2026-12-03): farSide stops after this back-out, for measuring a new scoring point. false = it scores
+constexpr bool FAR_STOP_AFTER_BACKOUT = false; // (true while the point was measured)
 // the last score: 2 in to the robot's left of the first goal's point (facing 90: left is +y), same heading
-// the last score's point: measured 2026-12-03 at (14.9, -8.9) facing 128.9, then moved J67_SCORE2_FORWARD_IN further
-// along that heading ("more forward": the first run with it ended 1.2 in short). (Before: (J67_GOAL1_X,
-// J67_GOAL1_Y + 1.5) facing J67_GOAL1_THETA, 90)
-constexpr float J67_SCORE2_THETA = 128.9;
-constexpr float J67_SCORE2_FORWARD_IN = 1.5;
+// the last score's point: measured 2026-12-03 at (14.9, -8.9) facing 128.9, then moved FAR_SCORE2_FORWARD_IN further
+// along that heading ("more forward": the first run with it ended 1.2 in short). (Before: (FAR_GOAL1_X,
+// FAR_GOAL1_Y + 1.5) facing FAR_GOAL1_THETA, 90)
+constexpr float FAR_SCORE2_THETA = 128.9;
+constexpr float FAR_SCORE2_FORWARD_IN = 1.5;
 // (2026-12-06) and this far to the robot's right (facing 128.9, right is (cos, -sin) = (-0.6280, -0.7782)). 0 = as before
-constexpr float J67_SCORE2_RIGHT_IN = 2;
-constexpr float J67_SCORE2_X = 14.9 + J67_SCORE2_FORWARD_IN * 0.7782f - J67_SCORE2_RIGHT_IN * 0.6280f;  // sin(128.9)
-constexpr float J67_SCORE2_Y = -8.9 + J67_SCORE2_FORWARD_IN * -0.6280f - J67_SCORE2_RIGHT_IN * 0.7782f; // cos(128.9)
-constexpr int J67_SCORE2_BACK_TIMEOUT_MS = 1400; // the 10 in back-ups get 1000
-// the back-out holds its heading (J67_BACK45_THETA): a straight held drive, not LemLib's moveToPoint (2026-12-03);
+constexpr float FAR_SCORE2_RIGHT_IN = 2;
+constexpr float FAR_SCORE2_X = 14.9 + FAR_SCORE2_FORWARD_IN * 0.7782f - FAR_SCORE2_RIGHT_IN * 0.6280f;  // sin(128.9)
+constexpr float FAR_SCORE2_Y = -8.9 + FAR_SCORE2_FORWARD_IN * -0.6280f - FAR_SCORE2_RIGHT_IN * 0.7782f; // cos(128.9)
+constexpr int FAR_SCORE2_BACK_TIMEOUT_MS = 1400; // the 10 in back-ups get 1000
+// the back-out holds its heading (FAR_BACK45_THETA): a straight held drive, not LemLib's moveToPoint (2026-12-03);
 // false = the moveToPoint, as before
-constexpr bool J67_BACKOUT_HOLD = false; // (true tried 2026-12-03, reverted)
-constexpr int J67_BACKOUT_POWER = 80;          // of 127, each side
-constexpr float J67_BACKOUT_KP = 4;            // power per degree off the heading
-constexpr float J67_BACKOUT_MAX_TURN = 40;     // most power the steering adds or takes away
-constexpr float J67_SCORE2_BACK_EXIT_IN = 3; // that back-up ends this close to its point (the others: 2 in)
-constexpr float J67_PUSH_EXTRA_IN = 0.5;
-constexpr float J67_PIN1_THETA = 38.1;
-constexpr float J67_PIN1_X = 12.13f + J67_PUSH_EXTRA_IN * 0.6170f; // sin 38.1
-constexpr float J67_PIN1_Y = 0.41f + J67_PUSH_EXTRA_IN * 0.7869f;  // cos 38.1
+constexpr bool FAR_BACKOUT_HOLD = false; // (true tried 2026-12-03, reverted)
+constexpr int FAR_BACKOUT_POWER = 80;          // of 127, each side
+constexpr float FAR_BACKOUT_KP = 4;            // power per degree off the heading
+constexpr float FAR_BACKOUT_MAX_TURN = 40;     // most power the steering adds or takes away
+constexpr float FAR_SCORE2_BACK_EXIT_IN = 3; // that back-up ends this close to its point (the others: 2 in)
+constexpr float FAR_PUSH_EXTRA_IN = 0.5;
+constexpr float FAR_PIN1_THETA = 38.1;
+constexpr float FAR_PIN1_X = 12.13f + FAR_PUSH_EXTRA_IN * 0.6170f; // sin 38.1
+constexpr float FAR_PIN1_Y = 0.41f + FAR_PUSH_EXTRA_IN * 0.7869f;  // cos 38.1
 // the way from the goal to mark 4 (not shown by hand: a guess to be checked on the robot)
-constexpr float J67_BACKOFF_X = 4.0;        // straight back off the goal to this x
+constexpr float FAR_BACKOFF_X = 4.0;        // straight back off the goal to this x
 // the back-off and the run-up drive end this close to their points (early exit; they waited for LemLib's 0.5 in).
 // The turn and the drive in after them go to fixed headings and points, so the run-up need not be exact
-constexpr float J67_LINEUP_EXIT_IN = 2;
-// the drive in to J67_IN_* ends this close (tighter: the sweep into the tunnel starts from there)
-constexpr float J67_DRIVE_IN_EXIT_IN = 1;
-// the drive in is not chained: it runs until LemLib has settled it, no early exit at J67_DRIVE_IN_EXIT_IN
+constexpr float FAR_LINEUP_EXIT_IN = 2;
+// the drive in to FAR_IN_* ends this close (tighter: the sweep into the tunnel starts from there)
+constexpr float FAR_DRIVE_IN_EXIT_IN = 1;
+// the drive in is not chained: it runs until LemLib has settled it, no early exit at FAR_DRIVE_IN_EXIT_IN
 // (2026-12-03: it ended 0.6 to 0.7 in short, still moving). true = chained, as before
-constexpr bool J67_DRIVE_IN_CHAINED = true; // (false tried 2026-12-03: it swung to 57-68 deg settling, less far in)
+constexpr bool FAR_DRIVE_IN_CHAINED = true; // (false tried 2026-12-03: it swung to 57-68 deg settling, less far in)
 // every settleTurn ends once within this many degrees, instead of waiting until it has settled (it used to take
 // 1.1 to 1.3 s for a big turn). It may coast a degree or two on
-constexpr float J67_TURN_EXIT_DEG = 2;
+constexpr float FAR_TURN_EXIT_DEG = 2;
 // the turn back to the tunnel (to 44.8) never drops below this power (of 127) near its end, to make it faster;
 // it ends as soon as it reaches or passes the heading. 0 = a normal LemLib turn, as before (2026-12-03: 450 to
 // 620 ms then)
-constexpr int J67_BACK_TO_TUNNEL_MIN_SPEED = 50;
-// ...and gives up after this long (it had J67_TURN1_TIMEOUT_MS, 1300: on 2026-12-03 it sat stuck that long without
+constexpr int FAR_BACK_TO_TUNNEL_MIN_SPEED = 50;
+// ...and gives up after this long (it had FAR_TURN1_TIMEOUT_MS, 1300: on 2026-12-03 it sat stuck that long without
 // moving once; good runs take 420 to 620 ms)
-constexpr int J67_BACK_TO_TUNNEL_TIMEOUT_MS = 700;
-constexpr float J67_SIDE_RUNUP_IN = 10;     // then to a point this far short of mark 4, on its line (was 6)
-constexpr int J67_RUNUP_TIMEOUT_MS = 2000;
-constexpr float J67_RUNUP_MAX_SPEED = 80;   // of 127
-constexpr int J67_LINE_MAX_MS = 2500;       // each slow line drive gives up after this long
+constexpr int FAR_BACK_TO_TUNNEL_TIMEOUT_MS = 700;
+constexpr float FAR_SIDE_RUNUP_IN = 10;     // then to a point this far short of mark 4, on its line (was 6)
+constexpr int FAR_RUNUP_TIMEOUT_MS = 2000;
+constexpr float FAR_RUNUP_MAX_SPEED = 80;   // of 127
+constexpr int FAR_LINE_MAX_MS = 2500;       // each slow line drive gives up after this long
 // the slow line drive's speed, motor rpm (120 rpm is about 13 in/s): top speed, the rpm it may have per inch still
 // to go, its slowest, the time it takes to reach top speed, and how far short of the point it lets go
-constexpr float J67_LINE_MAX_RPM = 100;    // was a flat 120 (J67_FORWARD_RPM), then 60 (too slow, 2026-11-27)
-constexpr float J67_LINE_RPM_PER_IN = 60; // was 40
-constexpr float J67_LINE_MIN_RPM = 60;     // was 24, then 32: both stalled short of the end with the intake pushing back; then 45
-constexpr float J67_LINE_RAMP_MS = 250;
-constexpr float J67_LINE_STOP_EARLY_IN = 0.15;
-constexpr int J67_STOP_MS = 150;            // standing after each slow line drive, before the next move
+constexpr float FAR_LINE_MAX_RPM = 100;    // was a flat 120 (FAR_FORWARD_RPM), then 60 (too slow, 2026-11-27)
+constexpr float FAR_LINE_RPM_PER_IN = 60; // was 40
+constexpr float FAR_LINE_MIN_RPM = 60;     // was 24, then 32: both stalled short of the end with the intake pushing back; then 45
+constexpr float FAR_LINE_RAMP_MS = 250;
+constexpr float FAR_LINE_STOP_EARLY_IN = 0.15;
+constexpr int FAR_STOP_MS = 150;            // standing after each slow line drive, before the next move
 // the line-up point is this far back from the pin along the pin's heading. 16.4 puts it at (5.1, -14.2), on the
 // goal's own line, so backing off the goal straight reaches it
-constexpr float J67_LINEUP_IN = 16.4;
-constexpr int J67_LINEUP_TIMEOUT_MS = 1500;
-// on the slow drive to the pin: steer at the pin until it is this close, then hold J67_PIN1_THETA
-constexpr float J67_PIN_AIM_UNTIL_IN = 5;
+constexpr float FAR_LINEUP_IN = 16.4;
+constexpr int FAR_LINEUP_TIMEOUT_MS = 1500;
+// on the slow drive to the pin: steer at the pin until it is this close, then hold FAR_PIN1_THETA
+constexpr float FAR_PIN_AIM_UNTIL_IN = 5;
 // and give up this far past the distance it started from the pin (the wall stops it before that)
-constexpr float J67_PIN_PAST_IN = 1;
-// between the turn and the pin drive: straight forward this far at J67_FORWARD_RPM on the motors' own speed control
+constexpr float FAR_PIN_PAST_IN = 1;
+// between the turn and the pin drive: straight forward this far at FAR_FORWARD_RPM on the motors' own speed control
 // (move_velocity, percent of the blue motors' 600 rpm), both sides the same, until odometry says it got there.
 // Tried before: a 5 in LemLib drive (about 1.2 in in 0.8 s); 50% straight power then a step down to a slow speed
 // (twitched at the switch); a ramp up, easing from 50% down to 20% and holding the heading with the inertial
 // sensor (too fast); straight power under about 28 of 127 stalled
-constexpr float J67_FORWARD_IN = 16; // was 5, 10, 8, 12, 16, then 18
-constexpr int J67_FORWARD_RPM = 600 * 20 / 100; // 20%, about 13 in/s
-// heading hold on that drive: each degree off J67_TURN1_THETA moves the two sides this many rpm apart (each way),
-// up to J67_FORWARD_HOLD_MAX_RPM. 5 deg off is 50 rpm on a 120 rpm drive
-constexpr float J67_FORWARD_HOLD_RPM_PER_DEG = 5; // was 6 (sat 4.4 deg off after a turn that had not settled), then 10 (wiggled)
+constexpr float FAR_FORWARD_IN = 16; // was 5, 10, 8, 12, 16, then 18
+constexpr int FAR_FORWARD_RPM = 600 * 20 / 100; // 20%, about 13 in/s
+// heading hold on that drive: each degree off FAR_TURN1_THETA moves the two sides this many rpm apart (each way),
+// up to FAR_FORWARD_HOLD_MAX_RPM. 5 deg off is 50 rpm on a 120 rpm drive
+constexpr float FAR_FORWARD_HOLD_RPM_PER_DEG = 5; // was 6 (sat 4.4 deg off after a turn that had not settled), then 10 (wiggled)
 // the drive to the pin follows a line: degrees to turn toward the line per inch off it, and the most it may turn
-constexpr float J67_PIN_LINE_DEG_PER_IN = 3; // was 6
-constexpr float J67_PIN_LINE_MAX_DEG = 5;    // was 8
-// its trace: one sample per J67_TRACE_MS, at most J67_TRACE_MAX of them
-constexpr std::uint32_t J67_TRACE_MS = 40;
-constexpr int J67_TRACE_MAX = 60;
+constexpr float FAR_PIN_LINE_DEG_PER_IN = 3; // was 6
+constexpr float FAR_PIN_LINE_MAX_DEG = 5;    // was 8
+// its trace: one sample per FAR_TRACE_MS, at most FAR_TRACE_MAX of them
+constexpr std::uint32_t FAR_TRACE_MS = 40;
+constexpr int FAR_TRACE_MAX = 60;
 // print those traces after each slow drive (false: off, 2026-11-27: about 90 lines at the end of a drive took time
 // over the cable and the terminal dropped some)
-constexpr bool J67_PRINT_TRACE = false;
+constexpr bool FAR_PRINT_TRACE = false;
 // the last move's drive moves on as soon as the claw sensor reads the pin this close (caught it read 16 to 27 mm; it
 // already reads about 80 before the drive, so CLAW_CATCH_MM would end it at once)
-constexpr std::int32_t J67_GOT_PIN_MM = 35;
+constexpr std::int32_t FAR_GOT_PIN_MM = 35;
 // the intake comes on this long into that last drive, once the robot is moving, not before it: started before, it
 // shoved the robot about 2 in backward against the pin every time (2026-11-27 traces)
-constexpr int J67_INTAKE_AFTER_MS = 300;
+constexpr int FAR_INTAKE_AFTER_MS = 300;
 // the turn that gets the pin out never reaches its heading (it stops about 6 deg short) and used to run out the
-// whole J67_TURN1_TIMEOUT_MS every time
-constexpr int J67_OUT_TURN_TIMEOUT_MS = 1200; // was 900 for the turn on the spot
+// whole FAR_TURN1_TIMEOUT_MS every time
+constexpr int FAR_OUT_TURN_TIMEOUT_MS = 1200; // was 900 for the turn on the spot
 // that turn: nearly on the spot, the right side forward and the left backward a touch slower, so the robot creeps
 // forward about 0.1 in over the ~70 deg turn (forward per turn = half track x (R + L) / (R - L); with these about
 // 0.12 in). (80 forward / 20 forward was tried: far too far forward)
 // (2026-12-06) 64 / -62 -> 80 / -78, a quarter more, the same 2 apart: "we need a bit more power to sweep away the
 // goal". It is a fixed power from the first moment (no PID, so no kI); against the piece it slowed and ran out its
 // 1.2 s: 85.6 -> 61.8 while pushing 3.1 in, and 86.2 -> 27.3 (practice_1206.log). Clear of it, it took 0.55 s
-constexpr int J67_SWEEP_RIGHT_POWER = 80; // was 64
+constexpr int FAR_SWEEP_RIGHT_POWER = 80; // was 64
 // -25 (2026-12-03): a real curve, driving forward while it turns left (the user's ask): about 2.5 in forward per
 // radian, ~3 in over the ~72 deg turn. (-62, nearly on the spot, before: 0.3-1.9 in)
 // SWEEP ASSIST (2026-12-06, "we still aren't turning enough, maybe some sort of pseudo PID override?"): what the
 // sweep does when it stops getting anywhere, instead of holding one power until its time is up.
-//  - turning slower than J67_SWEEP_SLOW_DPS: J67_SWEEP_BOOST_STEP more power on both sides every
-//    J67_SWEEP_WINDOW_MS, up to full power (the part that works like a PID's integral). The extra is dropped within
-//    J67_SWEEP_EASE_DEG of the heading, so it does not fly past
-//  - hardly turning at all (under J67_SWEEP_STUCK_DPS for J67_SWEEP_STUCK_MS): straight back J67_SWEEP_BACK_IN and
-//    the turn again, J67_SWEEP_MAX_BACKS times at most
+//  - turning slower than FAR_SWEEP_SLOW_DPS: FAR_SWEEP_BOOST_STEP more power on both sides every
+//    FAR_SWEEP_WINDOW_MS, up to full power (the part that works like a PID's integral). The extra is dropped within
+//    FAR_SWEEP_EASE_DEG of the heading, so it does not fly past
+//  - hardly turning at all (under FAR_SWEEP_STUCK_DPS for FAR_SWEEP_STUCK_MS): straight back FAR_SWEEP_BACK_IN and
+//    the turn again, FAR_SWEEP_MAX_BACKS times at most
 // Why the back-off and not power alone: of 11 sweeps on the new field (practice_1206.log) 3 went through in 0.55 s
 // and 7 stopped short (at 47 to 76 deg, wanted 14.8). After 6 of those 7 the turn back to the tunnel, LemLib's own
 // turn asking for 84 to all 127 of power, moved the robot under 1 deg in 0.73 s: it was held, not weak. And with the
 // sweep a quarter stronger (80 / -78) one stopped at 47 having shoved the robot 3.8 in instead of turning it.
-// Nothing is judged for J67_SWEEP_SPINUP_MS after the start and after each back-off. Not yet run on the robot
-constexpr bool J67_SWEEP_ASSIST = true; // false = one power until the heading or J67_OUT_TURN_TIMEOUT_MS, as before
-constexpr int J67_SWEEP_SPINUP_MS = 200;
-constexpr int J67_SWEEP_WINDOW_MS = 50;   // the turn rate is taken over this long
-constexpr float J67_SWEEP_SLOW_DPS = 60;  // a clear sweep averages about 130 deg/s
-constexpr int J67_SWEEP_BOOST_STEP = 12;  // 80 -> 127 in four windows, 0.2 s
-constexpr float J67_SWEEP_STUCK_DPS = 15;
-constexpr int J67_SWEEP_STUCK_MS = 150;
-constexpr float J67_SWEEP_BACK_IN = 1.0;
-constexpr int J67_SWEEP_BACK_POWER = 70;
-constexpr int J67_SWEEP_BACK_MAX_MS = 300;
-constexpr int J67_SWEEP_MAX_BACKS = 2;
-constexpr float J67_SWEEP_EASE_DEG = 20;
-constexpr int J67_SWEEP_ASSIST_TIMEOUT_MS = 1800; // the whole sweep with the assist on (1200 without)
-constexpr int J67_SWEEP_LEFT_POWER = -78; // was -62 (2026-12-06, above). negative: backward (a forward curve, -25 then -10, tried 2026-12-03 and reverted)
-constexpr float J67_FORWARD_HOLD_MAX_RPM = 70; // was 60, then 40 (the last drive was pushed 20 deg left with it maxed out, 2026-11-27)
-// after the drive (L1's grab running): grab, then turn to J67_TURN3_THETA
+// Nothing is judged for FAR_SWEEP_SPINUP_MS after the start and after each back-off. Not yet run on the robot
+constexpr bool FAR_SWEEP_ASSIST = true; // false = one power until the heading or FAR_OUT_TURN_TIMEOUT_MS, as before
+constexpr int FAR_SWEEP_SPINUP_MS = 200;
+constexpr int FAR_SWEEP_WINDOW_MS = 50;   // the turn rate is taken over this long
+constexpr float FAR_SWEEP_SLOW_DPS = 60;  // a clear sweep averages about 130 deg/s
+constexpr int FAR_SWEEP_BOOST_STEP = 12;  // 80 -> 127 in four windows, 0.2 s
+constexpr float FAR_SWEEP_STUCK_DPS = 15;
+constexpr int FAR_SWEEP_STUCK_MS = 150;
+constexpr float FAR_SWEEP_BACK_IN = 1.0;
+constexpr int FAR_SWEEP_BACK_POWER = 70;
+constexpr int FAR_SWEEP_BACK_MAX_MS = 300;
+constexpr int FAR_SWEEP_MAX_BACKS = 2;
+constexpr float FAR_SWEEP_EASE_DEG = 20;
+constexpr int FAR_SWEEP_ASSIST_TIMEOUT_MS = 1800; // the whole sweep with the assist on (1200 without)
+constexpr int FAR_SWEEP_LEFT_POWER = -78; // was -62 (2026-12-06, above). negative: backward (a forward curve, -25 then -10, tried 2026-12-03 and reverted)
+constexpr float FAR_FORWARD_HOLD_MAX_RPM = 70; // was 60, then 40 (the last drive was pushed 20 deg left with it maxed out, 2026-11-27)
+// after the drive (L1's grab running): grab, then turn to FAR_TURN3_THETA
 // the nudge after the drive, before the grab: only the right side drives forward (the left holds), at
-// J67_NUDGE_POWER for J67_NUDGE_MS, which swings the robot to the left. (Stopping once the heading had dropped
+// FAR_NUDGE_POWER for FAR_NUDGE_MS, which swings the robot to the left. (Stopping once the heading had dropped
 // 5 deg was tried first: 40 of 127 turned it 1 deg in 0.5 s, 90 swung 5 deg in 0.22 s)
 // the swing onto the pin after the forward drive: left side held, right side forward, to this heading. 45 (the
 // forward drive's heading) minus about 10, the average of what the timed nudge did. TUNE THIS on the robot:
@@ -438,16 +438,16 @@ constexpr float J67_FORWARD_HOLD_MAX_RPM = 70; // was 60, then 40 (the last driv
 // 35 was the first guess. A photo of a miss (2026-11-27) shows the robot about 35 to 40 deg off square to the wall
 // with its LEFT arm on the wall and the pin just inside that arm, so squaring up means turning to about 5 to 13
 // (the pose drive that was tried earlier used 13)
-constexpr float J67_SWING_THETA = 10;
-constexpr int J67_SWING_TIMEOUT_MS = 1500; // about 35 deg with one side
-constexpr float J67_SWING_MAX_SPEED = 64; // of 127, the nudge's old power
+constexpr float FAR_SWING_THETA = 10;
+constexpr int FAR_SWING_TIMEOUT_MS = 1500; // about 35 deg with one side
+constexpr float FAR_SWING_MAX_SPEED = 64; // of 127, the nudge's old power
 // (the timed nudge these replace; kept for the record)
-constexpr int J67_NUDGE_POWER = 64; // of 127: 50%
-constexpr int J67_NUDGE_MS = 1000;
-constexpr float J67_TURN3_THETA = 40; // was 45
-constexpr int J67_TURN3_TIMEOUT_MS = 1500; // was 800 for the turn on the spot
-constexpr int J67_TURN3_POWER = 64; // of 127: 50%, the right side only (backward)
-constexpr int J67_FORWARD_MAX_MS = 4500; // 9 in at 3.2 in/s is about 2.8 s; was 3500; // 2500 ran out at 28 power (17.4 of 18 in); // was 2000 before the longer slow part; 600 (for 5 in), 1000 (for 10), 1200 (for 12), 1500 (16 at 80)
+constexpr int FAR_NUDGE_POWER = 64; // of 127: 50%
+constexpr int FAR_NUDGE_MS = 1000;
+constexpr float FAR_TURN3_THETA = 40; // was 45
+constexpr int FAR_TURN3_TIMEOUT_MS = 1500; // was 800 for the turn on the spot
+constexpr int FAR_TURN3_POWER = 64; // of 127: 50%, the right side only (backward)
+constexpr int FAR_FORWARD_MAX_MS = 4500; // 9 in at 3.2 in/s is about 2.8 s; was 3500; // 2500 ran out at 28 power (17.4 of 18 in); // was 2000 before the longer slow part; 600 (for 5 in), 1000 (for 10), 1200 (for 12), 1500 (16 at 80)
 
 // first goal: drive here, lifting on the way, and score
 constexpr float GOAL_X = -13.27;
@@ -465,7 +465,7 @@ constexpr int PRELOAD_PUSH_MAX_MS = 1500;
 // lift height on the way to the goal, motor degrees (tried: level 1, 440; half of level 1, 220)
 constexpr double TO_GOAL_LIFT_DEG = 300 + STARTUP_ZERO_OFFSET_DEG; // (300 before the startup re-zero, 2026-12-04)
 constexpr int LIFT_DELAY_MS = 500; // the lift starts this long into the drive (was 100)
-// james_67's preload: the lift starts later (2026-12-06: "lift a bit later"); 67james keeps LIFT_DELAY_MS
+// closeSide's preload: the lift starts later (2026-12-06: "lift a bit later"); farSide keeps LIFT_DELAY_MS
 constexpr int PRELOAD_LIFT_DELAY_MS = 700;
 // (a min speed of 50 was tried and taken out: it also makes LemLib end the move still moving)
 // (a horizontalDrift of 8 on this drive, then 6 on every pose drive, to go faster round curves: both
@@ -527,7 +527,7 @@ constexpr float BACK3_IN = 25; // was 20; 30 tried and taken back
 // too far left of pin 5, so this much less (2026-11-30)
 // 24.25 (2026-11-30; 23.5 and 22.75 tried the same day)
 constexpr float PIN5_BACK3_IN = BACK3_IN - 0.75;
-// pin 5's turn to 90 jammed against the wall (2026-12-06; the note is at its use in james_67): more than this far off
+// pin 5's turn to 90 jammed against the wall (2026-12-06; the note is at its use in closeSide): more than this far off
 // 90 after the turn counts as jammed, and the robot backs straight off this far before turning again
 // (2026-12-06, "it's having drift issues again") pin 5's back-up aims at the point the back-up before pin 4's grab
 // aimed at (PIN5_BACK3_IN's 0.75 in shorter), instead of going PIN5_BACK3_IN straight back the way the robot faces.
@@ -1215,7 +1215,7 @@ void startScore() {
 // (SQUARE_UP_PUSH_MAX_MS at most). Pin 1's score (2026-12-03)
 bool scoreSquareUp = false;
 // the next score: a stall starts it only this close to its point (0 = anywhere, as every score until 2026-12-06).
-// Why: james_67's preload sometimes scored at the start of its first drive, the pin put down on the floor nowhere
+// Why: closeSide's preload sometimes scored at the start of its first drive, the pin put down on the floor nowhere
 // near the goal ("we exited way too early ... it's kind of getting stuck in the wall"). The robot starts against the
 // wall and can hang on it as it turns away. Both sides under SCORE_STALL_RPM for SCORE_STALL_MS (0.06 s) reads as
 // "stopped against the goal", and that check does not look at where the robot is (the other one, SCORE_STUCK_*, has
@@ -1226,14 +1226,14 @@ bool scoreSquareUp = false;
 // PRELOAD_STALL_WITHIN_IN: the goal is 24.5 in from the start, and real stalls on a first goal came 4 to 5 in out
 // The same limit holds when the drive runs out of time: further out than this it does not score at all (the end of
 // waitPoseThenScore). "Guarded by odometry location", the user's call: how long the robot hangs cannot be told
-// J67_SCORE2_STALL_WITHIN_IN: farside's second score (67james). Its drive is about 11 in long and scores start 4 in
+// FAR_SCORE2_STALL_WITHIN_IN: farside's second score (farSide). Its drive is about 11 in long and scores start 4 in
 // out; on 2026-12-06 the one run that caught the tunnel pin put it down 8.8 in short, 0.35 s into that drive, the
 // robot slow to get going after a back-out that had run out of time
 float scoreStallWithinIn = 0;
 constexpr float PRELOAD_STALL_WITHIN_IN = 10;
-constexpr float J67_SCORE2_STALL_WITHIN_IN = 6;
+constexpr float FAR_SCORE2_STALL_WITHIN_IN = 6;
 constexpr bool PIN1_SQUARE_UP = false; // false = pin 1 scores where it stalls, as before
-// (2026-12-06) james_67's preload squares up on the first goal before it scores (the same square-up, 0.4 s at most).
+// (2026-12-06) closeSide's preload squares up on the first goal before it scores (the same square-up, 0.4 s at most).
 // The user: "it always misaligns on the first goal". The robot touches the goal about 4 in before its point, and
 // LemLib turns to the final heading only inside its last 7.5 in, so it has about 3.5 in to straighten: the eight
 // logged first scores stalled between 4.1 deg right and 5.4 deg left of the goal's heading, and the one at 5.4 left
@@ -1413,7 +1413,7 @@ void waitPoseThenScore(float x, float y, float theta, const std::function<void()
 // robot has backed `onceAfterIn` (or at the end, if the drive stopped short of that)
 constexpr float BACK_FAST_FROM_IN = 5;
 constexpr float BACK_MIN_SPEED = 70; // out of 127 (50 before, 2026-11-30)
-bool fastBackups = false; // james_67 only (set while it runs); 67james's back-ups stay as they were
+bool fastBackups = false; // closeSide only (set while it runs); farSide's back-ups stay as they were
 // the point the last back-up aimed at (driveBack sets it), and the one the back-up before pin 4's grab aimed at
 // (thirdPinCycle copies it; back3TargetSet false until then). Pin 5's back-up aims at it: PIN5_BACK_TO_PIN4S_POINT
 lemlib::Pose lastBackTarget(0, 0, 0), back3Target(0, 0, 0);
@@ -1635,7 +1635,7 @@ std::uint32_t grabPin(float x, float y, float theta, float exitWithin = POSE_EXI
 }
 
 // With the claw closed the sensor reads about 80 mm with nothing in it (CLAW_CATCH_MM, 100, saw a pin at once), and
-// 16-27 mm with a pin in (the same as J67_GOT_PIN_MM, 67james's closed-claw drive, 2026-11-27/29)
+// 16-27 mm with a pin in (the same as FAR_GOT_PIN_MM, farSide's closed-claw drive, 2026-11-27/29)
 constexpr std::int32_t L2_GOT_PIN_MM = 35;
 // pin 5 stops sooner, with the pin at the mouth of the claw, and leaves the intake to pull the pin and cup in during the
 // wait (PIN5_GOT_WAIT_MS): at 35 it pushed on past 43 mm until the stall check stopped it, by then shoving the match
@@ -1834,7 +1834,7 @@ void turnToPointFast(float x, float y, int timeoutMs, float maxSpeed = 127) {
 // Pins 3 to 9 only: pins 1 and 2 start their grab while B's reset is still running, and stay as they were.
 // false = as before. Not yet run on the robot
 constexpr bool LIFT_DOWN_WHILE_DRIVING = true;
-// james_67's grab height (2026-12-04): the driver's B height (CASCADE_LOAD + B_LIFT_EXTRA_DEG in controls.cpp, 295)
+// closeSide's grab height (2026-12-04): the driver's B height (CASCADE_LOAD + B_LIFT_EXTRA_DEG in controls.cpp, 295)
 // tried in the auton too, for pins 1-4 and 6-9 (pin 5 stays fully down, PIN5_LIFT_FULLY_DOWN). false = CASCADE_LOAD (90)
 constexpr bool AUTON_LOAD_AS_DRIVER_B = true;
 // (2026-12-05) the driver's B height itself (DRIVER_B_EXTRA_DEG, shared), not a copy of it (205, then out of step)
@@ -2120,17 +2120,17 @@ void thirdPinCycle(double liftDeg, double floorDeg, float pinX, float pinY, floa
 // paused after every movement)
 bool teachPause(const char*) { return stopAsked(); }
 
-// ---- slow, exact moves for the wall pin (67james) ------------------------------------------------------------------
+// ---- slow, exact moves for the wall pin (farSide) ------------------------------------------------------------------
 // A turn on the spot with LemLib's own turn, not the team's wrapper: the wrapper gives a turn under SMALL_TURN_DEG a
 // minimum speed, and LemLib then ends that turn the moment it crosses the target, still spinning. Without it the
 // turn settles before it ends. Waits, and prints what it did
-void settleTurn(const char* what, float heading, int timeoutMs, int minSpeed = 0, float exitDeg = J67_TURN_EXIT_DEG) {
+void settleTurn(const char* what, float heading, int timeoutMs, int minSpeed = 0, float exitDeg = FAR_TURN_EXIT_DEG) {
     const float before = chassis.getPose().theta;
     const std::uint32_t start = pros::millis();
     if (stopAsked()) return;
-    if (minSpeed > 0) chassis.lemlib::Chassis::turnToHeading(heading, timeoutMs, {.minSpeed = minSpeed, .earlyExitRange = J67_TURN_EXIT_DEG});
+    if (minSpeed > 0) chassis.lemlib::Chassis::turnToHeading(heading, timeoutMs, {.minSpeed = minSpeed, .earlyExitRange = FAR_TURN_EXIT_DEG});
     else chassis.lemlib::Chassis::turnToHeading(heading, timeoutMs);
-    // early exit: ends the turn (HOLD stops it) once within J67_TURN_EXIT_DEG, instead of waiting for it to settle
+    // early exit: ends the turn (HOLD stops it) once within FAR_TURN_EXIT_DEG, instead of waiting for it to settle
     pros::delay(10); // the turn's task starts
     while (chassis.isInMotion() && std::fabs(lemlib::angleError(heading, chassis.getPose().theta, false)) > exitDeg) {
         if (stopAsked()) break;
@@ -2151,14 +2151,14 @@ void settleTurn(const char* what, float heading, int timeoutMs, int minSpeed = 0
 
 // Drive slowly forward along the straight line that runs through (x, y) in the direction `heading`, and stop when
 // the robot is level with (x, y) (or, with stopOnPin, as soon as the claw sensor sees a pin). Both sides run at
-// J67_FORWARD_RPM on the motors' own speed control; the heading wanted is `heading`, turned toward the line by
-// J67_PIN_LINE_DEG_PER_IN for every inch the robot is to one side of it. HOLD stops it. Prints where it ended and,
-// after that, a trace of the drive (one [pin] line per J67_TRACE_MS)
+// FAR_FORWARD_RPM on the motors' own speed control; the heading wanted is `heading`, turned toward the line by
+// FAR_PIN_LINE_DEG_PER_IN for every inch the robot is to one side of it. HOLD stops it. Prints where it ended and,
+// after that, a trace of the drive (one [pin] line per FAR_TRACE_MS)
 void lineDrive(const char* what, float x, float y, float heading, int maxMs, bool stopOnPin) {
     const float rad = lemlib::degToRad(heading);
     const lemlib::Pose to(x, y);
     struct Sample { std::uint16_t ms; float ahead, side, heading; };
-    static Sample trace[J67_TRACE_MAX];
+    static Sample trace[FAR_TRACE_MAX];
     int traceCount = 0;
     std::uint32_t traceAt = 0;
     float worstOff = 0;
@@ -2180,56 +2180,56 @@ void lineDrive(const char* what, float x, float y, float heading, int maxMs, boo
         // inches still to go along the line, and inches to the RIGHT of it (negative: left)
         const float ahead = (to.x - now.x) * std::sin(rad) + (to.y - now.y) * std::cos(rad);
         const float side = (now.x - to.x) * std::cos(rad) - (now.y - to.y) * std::sin(rad);
-        if (ahead <= J67_LINE_STOP_EARLY_IN) { // HOLD takes about this far to stop it from the slow speed
+        if (ahead <= FAR_LINE_STOP_EARLY_IN) { // HOLD takes about this far to stop it from the slow speed
             why = "reached the point";
             break;
         }
-        const float want = heading - std::clamp(side * J67_PIN_LINE_DEG_PER_IN, -J67_PIN_LINE_MAX_DEG,
-                                                J67_PIN_LINE_MAX_DEG);
+        const float want = heading - std::clamp(side * FAR_PIN_LINE_DEG_PER_IN, -FAR_PIN_LINE_MAX_DEG,
+                                                FAR_PIN_LINE_MAX_DEG);
         // off = heading minus the heading wanted, so a robot turned left of it (negative) gets more left side
         const float off = lemlib::angleError(now.theta, want, false);
         if (std::fabs(off) > std::fabs(worstOff)) worstOff = off;
-        if (traceCount < J67_TRACE_MAX && pros::millis() - traceAt >= J67_TRACE_MS) {
+        if (traceCount < FAR_TRACE_MAX && pros::millis() - traceAt >= FAR_TRACE_MS) {
             traceAt = pros::millis();
             trace[traceCount++] = {static_cast<std::uint16_t>(traceAt - start), ahead, side, now.theta};
         }
-        // Speed: ramp up over J67_LINE_RAMP_MS, and slow down with the distance left, never under J67_LINE_MIN_RPM.
+        // Speed: ramp up over FAR_LINE_RAMP_MS, and slow down with the distance left, never under FAR_LINE_MIN_RPM.
         // At a flat 120 rpm (2026-11-27) the left side started late, which swung the heading 22 deg left in the
         // first 0.3 s, and the robot ran 0.8 to 1.9 in past every point before HOLD stopped it. That, with the
         // steering fighting it, was the S-curve that knocked all three pieces over
-        const float ramp = std::min(1.0f, static_cast<float>(pros::millis() - start) / J67_LINE_RAMP_MS);
-        const float rpm = std::max(J67_LINE_MIN_RPM, std::min(J67_LINE_MAX_RPM * ramp, ahead * J67_LINE_RPM_PER_IN));
+        const float ramp = std::min(1.0f, static_cast<float>(pros::millis() - start) / FAR_LINE_RAMP_MS);
+        const float rpm = std::max(FAR_LINE_MIN_RPM, std::min(FAR_LINE_MAX_RPM * ramp, ahead * FAR_LINE_RPM_PER_IN));
         // steering is scaled with the speed, so it cannot spin the robot round while it is barely moving
-        const float steer = std::clamp(off * J67_FORWARD_HOLD_RPM_PER_DEG, -J67_FORWARD_HOLD_MAX_RPM,
-                                       J67_FORWARD_HOLD_MAX_RPM) * (rpm / J67_LINE_MAX_RPM);
+        const float steer = std::clamp(off * FAR_FORWARD_HOLD_RPM_PER_DEG, -FAR_FORWARD_HOLD_MAX_RPM,
+                                       FAR_FORWARD_HOLD_MAX_RPM) * (rpm / FAR_LINE_MAX_RPM);
         leftMotors.move_velocity(rpm - steer);
         rightMotors.move_velocity(rpm + steer);
         pros::delay(10);
     }
     leftMotors.brake(); // HOLD
     rightMotors.brake();
-    pros::delay(J67_STOP_MS); // let it stop before the next move reads the pose
+    pros::delay(FAR_STOP_MS); // let it stop before the next move reads the pose
     const lemlib::Pose end = chassis.getPose();
     std::printf("[auton] %s to (%.2f, %.2f) along %.1f: %s after %u ms; ended (%.2f, %.2f) heading %.1f, %.2f in from "
                 "the point, worst steering error %.1f deg, sensor %d mm\n",
                 what, x, y, heading, why, static_cast<unsigned>(pros::millis() - start), end.x, end.y, end.theta,
                 end.distance(to), worstOff, static_cast<int>(clawSensor.get_distance()));
-    for (int k = 0; J67_PRINT_TRACE && k < traceCount; k++)
+    for (int k = 0; FAR_PRINT_TRACE && k < traceCount; k++)
         std::printf("[pin] %s t=%u ahead=%.2f side=%+.2f heading=%.1f\n", what, static_cast<unsigned>(trace[k].ms),
                     trace[k].ahead, trace[k].side, trace[k].heading);
 }
 
 // Drive slowly forward `inches`, easing the heading round from `fromDeg` at the start to `toDeg` at the end (a
 // gentle arc). Speed as lineDrive: ramped up, slowed with the distance left. The two sides are driven apart by
-// what the turn itself needs (from the arc and J67_HALF_TRACK_IN) plus a correction for the heading error. HOLD
-// stops it. Prints where it ended, then a trace (one [pin] line per J67_TRACE_MS: ms, inches left, heading wanted,
+// what the turn itself needs (from the arc and FAR_HALF_TRACK_IN) plus a correction for the heading error. HOLD
+// stops it. Prints where it ended, then a trace (one [pin] line per FAR_TRACE_MS: ms, inches left, heading wanted,
 // heading)
 void easeDrive(const char* what, float inches, float fromDeg, float toDeg, int maxMs, std::int32_t stopMm = 0,
                int intakeAfterMs = -1, bool pushRightOnStall = false) {
     const lemlib::Pose from = chassis.getPose();
     const float radPerIn = lemlib::degToRad(toDeg - fromDeg) / inches;
     struct Sample { std::uint16_t ms; float left, want, heading; };
-    static Sample trace[J67_TRACE_MAX];
+    static Sample trace[FAR_TRACE_MAX];
     int traceCount = 0;
     std::uint32_t traceAt = 0;
     float worstOff = 0;
@@ -2242,21 +2242,21 @@ void easeDrive(const char* what, float inches, float fromDeg, float toDeg, int m
             break;
         }
         if (pushRightOnStall) { // stalled: hold the left side, push the right side alone
-            const bool still = std::fabs(leftMotors.get_actual_velocity()) < J67_DRIVE_STALL_RPM &&
-                               std::fabs(rightMotors.get_actual_velocity()) < J67_DRIVE_STALL_RPM;
-            stalledMs = still && pros::millis() - start >= J67_DRIVE_STALL_IGNORE_MS ? stalledMs + 10 : 0;
+            const bool still = std::fabs(leftMotors.get_actual_velocity()) < FAR_DRIVE_STALL_RPM &&
+                               std::fabs(rightMotors.get_actual_velocity()) < FAR_DRIVE_STALL_RPM;
+            stalledMs = still && pros::millis() - start >= FAR_DRIVE_STALL_IGNORE_MS ? stalledMs + 10 : 0;
             const std::int32_t seenMm = clawSensor.get_distance();
-            if (stalledMs >= J67_DRIVE_STALL_MS && seenMm > 0 && seenMm <= J67_STALL_SEES_MM) {
+            if (stalledMs >= FAR_DRIVE_STALL_MS && seenMm > 0 && seenMm <= FAR_STALL_SEES_MM) {
                 why = "stalled with a pin or cup in the claw, no push";
                 break;
             }
-            if (stalledMs >= J67_DRIVE_STALL_MS) {
+            if (stalledMs >= FAR_DRIVE_STALL_MS) {
                 why = "stalled, then pushed the right side (time limit)";
                 const float h0 = chassis.getPose().theta;
                 const std::uint32_t pushAt = pros::millis();
                 leftMotors.brake(); // HOLD
-                rightMotors.move(J67_STALL_RIGHT_POWER);
-                while (pros::millis() - pushAt < static_cast<std::uint32_t>(J67_STALL_RIGHT_MS) && !stopAsked()) {
+                rightMotors.move(FAR_STALL_RIGHT_POWER);
+                while (pros::millis() - pushAt < static_cast<std::uint32_t>(FAR_STALL_RIGHT_MS) && !stopAsked()) {
                     const std::int32_t mm = clawSensor.get_distance();
                     if (stopMm > 0 && mm > 0 && mm <= stopMm) {
                         why = "stalled, then pushed the right side (sensor saw the pin)";
@@ -2290,37 +2290,37 @@ void easeDrive(const char* what, float inches, float fromDeg, float toDeg, int m
         const float gone = (now.x - from.x) * std::sin(lemlib::degToRad(fromDeg)) +
                            (now.y - from.y) * std::cos(lemlib::degToRad(fromDeg));
         const float left = inches - gone;
-        if (left <= J67_LINE_STOP_EARLY_IN) {
+        if (left <= FAR_LINE_STOP_EARLY_IN) {
             why = "went the distance";
             break;
         }
         const float want = fromDeg + (toDeg - fromDeg) * std::clamp(gone / inches, 0.0f, 1.0f);
         const float off = lemlib::angleError(now.theta, want, false); // heading minus the heading wanted
         if (std::fabs(off) > std::fabs(worstOff)) worstOff = off;
-        if (traceCount < J67_TRACE_MAX && pros::millis() - traceAt >= J67_TRACE_MS) {
+        if (traceCount < FAR_TRACE_MAX && pros::millis() - traceAt >= FAR_TRACE_MS) {
             traceAt = pros::millis();
             trace[traceCount++] = {static_cast<std::uint16_t>(traceAt - start), left, want, now.theta};
         }
-        const float ramp = std::min(1.0f, static_cast<float>(pros::millis() - start) / J67_LINE_RAMP_MS);
-        const float rpm = std::max(J67_LINE_MIN_RPM, std::min(J67_LINE_MAX_RPM * ramp, left * J67_LINE_RPM_PER_IN));
+        const float ramp = std::min(1.0f, static_cast<float>(pros::millis() - start) / FAR_LINE_RAMP_MS);
+        const float rpm = std::max(FAR_LINE_MIN_RPM, std::min(FAR_LINE_MAX_RPM * ramp, left * FAR_LINE_RPM_PER_IN));
         // + steer turns left (the heading falls). The arc's own share: a heading falling radPerIn per inch needs
         // the sides this far apart at this speed
-        const float arc = -radPerIn * J67_HALF_TRACK_IN * rpm;
-        const float fix = std::clamp(off * J67_FORWARD_HOLD_RPM_PER_DEG, -J67_FORWARD_HOLD_MAX_RPM,
-                                     J67_FORWARD_HOLD_MAX_RPM) * (rpm / J67_LINE_MAX_RPM);
+        const float arc = -radPerIn * FAR_HALF_TRACK_IN * rpm;
+        const float fix = std::clamp(off * FAR_FORWARD_HOLD_RPM_PER_DEG, -FAR_FORWARD_HOLD_MAX_RPM,
+                                     FAR_FORWARD_HOLD_MAX_RPM) * (rpm / FAR_LINE_MAX_RPM);
         leftMotors.move_velocity(rpm - arc - fix);
         rightMotors.move_velocity(rpm + arc + fix);
         pros::delay(10);
     }
     leftMotors.brake(); // HOLD
     rightMotors.brake();
-    pros::delay(J67_STOP_MS);
+    pros::delay(FAR_STOP_MS);
     const lemlib::Pose end = chassis.getPose();
     std::printf("[auton] %s, %.1f in easing %.1f -> %.1f: %s after %u ms; went %.2f in, ended (%.2f, %.2f) heading %.1f, "
                 "worst heading error %.1f deg, sensor %d mm\n",
                 what, inches, fromDeg, toDeg, why, static_cast<unsigned>(pros::millis() - start), end.distance(from),
                 end.x, end.y, end.theta, worstOff, static_cast<int>(clawSensor.get_distance()));
-    for (int n = 0; J67_PRINT_TRACE && n < traceCount; n++)
+    for (int n = 0; FAR_PRINT_TRACE && n < traceCount; n++)
         std::printf("[pin] %s t=%u left=%.2f want=%.1f heading=%.1f\n", what, static_cast<unsigned>(trace[n].ms),
                     trace[n].left, trace[n].want, trace[n].heading);
 }
@@ -2598,7 +2598,7 @@ lemlib::Pose goal5Target() {
 // the goal (as liftDrive's stall check), pushing gently on (GOAL5_IN_PUSH_POWER) until the claw opens. false = a
 // LemLib drive to goal5Target() (liftDrive)
 constexpr bool GOAL5_STRAIGHT_IN = true;
-// TEMPORARY (2026-12-04): james_67 stops after pin 5's score and the drive back to the loader after it (the back-up off
+// TEMPORARY (2026-12-04): closeSide stops after pin 5's score and the drive back to the loader after it (the back-up off
 // goal 2, the turn to 90, the drive to the loader), just before pin 6's grab: pins 6-9 and the end don't run. (It
 // stopped after pin 5's turn toward goal 2, then after its score, before that.) false = the whole routine
 constexpr bool STOP_AFTER_PIN5_TURN = false;
@@ -3126,10 +3126,10 @@ void wallPinCycle(double scoreDeg, double liftAfterDeg = -1, double floorDeg = m
     }
 }
 
-// TEST (2026-11-30): true = james_67 starts at pin 4's goal point and runs from pin 5's back-up on (place the robot
+// TEST (2026-11-30): true = closeSide starts at pin 4's goal point and runs from pin 5's back-up on (place the robot
 // there, as if it had just scored pin 4). false = the whole routine
 constexpr bool TEST_FROM_PIN4_GOAL = false;
-// 2026-11-30: true = james_67 stops right after pin 5's grab (and its wait); its score and pins 6-8 don't run
+// 2026-11-30: true = closeSide stops right after pin 5's grab (and its wait); its score and pins 6-8 don't run
 constexpr bool STOP_AFTER_PIN5_GRAB = false; // (true: the "pin 5 try" path below instead, 2026-11-30)
 // and instead, after pin 5's grab, tries this way toward goal 2, then stops (2026-11-30)
 constexpr float PIN5_TRY_BACK_IN = 20;
@@ -3138,7 +3138,7 @@ constexpr float PIN5_TRY_THETA = 225;
 constexpr float PIN5_TRY_X = -30;
 constexpr float PIN5_TRY_Y = 45;
 constexpr int PIN5_TRY_TIMEOUT_MS = 2500;
-// set by pin5Test() (Tests tab, "PIN5 TEST"): james_67 starts at pin 4's goal as above and runs pins 5-8 (it ended
+// set by pin5Test() (Tests tab, "PIN5 TEST"): closeSide starts at pin 4's goal as above and runs pins 5-8 (it ended
 // after pin 5's score until 2026-11-30)
 bool pin5OnlyTest = false;
 // where the test says the robot starts: pin 4's goal x, and the y where pin 4's score really ends, stalled against the
@@ -3155,11 +3155,11 @@ constexpr bool PIN5_TEST_LOW_LIFT = true;
 // PIN5 TEST starts where pin 4's score should end (as TEST_FROM_PIN4_GOAL: pin 4's goal, facing 180) and runs pin 5's
 // grab too (2026-12-04, to try pin 5's L1 grab). false = as before: started against the loader holding pin 5
 constexpr bool PIN5_TEST_FROM_PIN4 = true;
-// TEMPORARY: james_67 stops after pin 5's grab, holding it at the loader (2026-12-03, to measure points)
+// TEMPORARY: closeSide stops after pin 5's grab, holding it at the loader (2026-12-03, to measure points)
 constexpr bool STOP_AT_PIN5 = false;
 
 // Qual routine 2
-void james_67() {
+void closeSide() {
     runStartMs = pros::millis();
     // pin 5's line and x are set again by this run's pin 5 grab (they kept the last run's before, 2026-12-04)
     goal5SideLineY = NAN;
@@ -3601,7 +3601,7 @@ void james_67() {
                     std::remainder(chassis.getPose().theta, 360.0f));
     }
 
-    // the end (2026-12-03): the same wiggle 67james does at its start, forward, back, forward
+    // the end (2026-12-03): the same wiggle farSide does at its start, forward, back, forward
     {
         const int powers[] = {WIGGLE_POWER, -WIGGLE_POWER, WIGGLE_POWER};
         const int times[] = {WIGGLE_MS, WIGGLE_MS, WIGGLE_LAST_MS};
@@ -3691,17 +3691,17 @@ void pin5Test() {
         return;
     }
     pin5OnlyTest = true;
-    james_67();
+    closeSide();
     pin5OnlyTest = false;
 }
 
-// Qual routine 3, "farside" on the selector since 2026-12-06 ("67james" before, which the comments and the log lines
-// here still say) (the default)
-// 67james (2026-12-06): the robot keeps driving in, held on theta at PRELOAD_PUSH_POWER, until the scoring motion is
-// completely over (PRELOAD_PUSH_MAX_MS at most), as james_67's preload. what: for the printout
-constexpr bool J67_PUSH_WHILE_SCORING = true; // false = the drive ends and HOLDs while the lift comes down, as before
-void j67PushWhileScoring(const char* what, float theta) {
-    if (!J67_PUSH_WHILE_SCORING) return;
+// Qual routine 3, "farside" on the selector since 2026-12-06 ("67james" before; james67b() in the code until
+// 2026-12-06) (the default)
+// farSide (2026-12-06): the robot keeps driving in, held on theta at PRELOAD_PUSH_POWER, until the scoring motion is
+// completely over (PRELOAD_PUSH_MAX_MS at most), as closeSide's preload. what: for the printout
+constexpr bool FAR_PUSH_WHILE_SCORING = true; // false = the drive ends and HOLDs while the lift comes down, as before
+void farPushWhileScoring(const char* what, float theta) {
+    if (!FAR_PUSH_WHILE_SCORING) return;
     const std::uint32_t pushStart = pros::millis();
     while (macros::isBusy() && pros::millis() - pushStart < PRELOAD_PUSH_MAX_MS && !stopAsked()) {
         const float off = lemlib::angleError(theta, chassis.getPose().theta, false); // + = clockwise
@@ -3720,7 +3720,7 @@ void j67PushWhileScoring(const char* what, float theta) {
                 chassis.getPose().theta);
 }
 
-void james67b() {
+void farSide() {
     fastBackups = false;
     // twice: the odometry task can write over a setPose that lands in the middle of its update (umbmark.cpp)
     chassis.setPose(0, 0, 0);
@@ -3748,29 +3748,29 @@ void james67b() {
     if (teachPause("the wiggle")) return;
 
     // back off, then to the first goal lifting to 300 on the way, and score there
-    driveBack(J67_BACK_IN, J67_BACK_TIMEOUT_MS);
+    driveBack(FAR_BACK_IN, FAR_BACK_TIMEOUT_MS);
     if (teachPause("the first back-off")) return;
-    // scored the way james_67 scores its preload (2026-12-03): the drive starts, the lift follows LIFT_DELAY_MS into
+    // scored the way closeSide scores its preload (2026-12-03): the drive starts, the lift follows LIFT_DELAY_MS into
     // it, and the score lets go with no outtake and waits its 0.3 s (scoreNoOuttake). (Was liftDrive: the lift up as
     // the drive started, and the score's outtake)
-    chassis.moveToPose(J67_GOAL1_X, J67_GOAL1_Y, J67_GOAL1_THETA, TO_J67_GOAL1_TIMEOUT_MS, {.forwards = true});
+    chassis.moveToPose(FAR_GOAL1_X, FAR_GOAL1_Y, FAR_GOAL1_THETA, TO_FAR_GOAL1_TIMEOUT_MS, {.forwards = true});
     pros::delay(LIFT_DELAY_MS);
-    cascade.move_absolute(J67_GOAL1_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
+    cascade.move_absolute(FAR_GOAL1_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
     scoreNoOuttake = true;
-    waitPoseThenScore(J67_GOAL1_X, J67_GOAL1_Y, J67_GOAL1_THETA);
-    j67PushWhileScoring("preload", J67_GOAL1_THETA);
+    waitPoseThenScore(FAR_GOAL1_X, FAR_GOAL1_Y, FAR_GOAL1_THETA);
+    farPushWhileScoring("preload", FAR_GOAL1_THETA);
     scoreNoOuttake = false;
-    finishScore(true); // the full 0.3 s wait before backing off, as james_67's first goal
+    finishScore(true); // the full 0.3 s wait before backing off, as closeSide's first goal
     // B's lift homing after the preload (2026-12-03): down to the bottom stop, both motors zeroed there, then up to
-    // CASCADE_LOAD. It runs in the macro task while the robot drives on. 67james never homed the lift: on 2026-12-03
+    // CASCADE_LOAD. It runs in the macro task while the robot drives on. farSide never homed the lift: on 2026-12-03
     // motor A slipped 100 deg away from B at this score and stayed off for the rest of the run, and the next score
     // let go without the lift going up
-    if (J67_HOME_LIFT_AFTER_PRELOAD) {
+    if (FAR_HOME_LIFT_AFTER_PRELOAD) {
         // the height it comes back up to is said here (2026-12-06), not left to whatever is waiting: in two test
         // runs started straight after the program came up, the start-up B reset had been cut short by the run and
         // its height (290, the driver's) was still waiting, so this homing went up to 290 and the claw went into
         // the tunnel 200 too high (practice_1206.log: "zeroed, up to 290", no pin both times)
-        macros::setResetLiftDeg(J67_GRAB_LIFT_DEG);
+        macros::setResetLiftDeg(FAR_GRAB_LIFT_DEG);
         macros::request(macros::Macro::HomeLift, true);
         std::printf("[auton t=%.1fs] lift homing after the preload\n", runS());
     }
@@ -3779,15 +3779,15 @@ void james67b() {
     // position). The pin sits in a narrow gap ("the tunnel") with another piece just left of it. The robot comes
     // in from the side, facing along the wall, and turns left into the gap: the turn swings the robot's front-left
     // edge across and knocks the other piece away, and leaves the robot pointing up the tunnel. The marks:
-    //   4  (9.25, -2.54) facing 86.9   alongside, about to turn        = J67_SIDE_*
+    //   4  (9.25, -2.54) facing 86.9   alongside, about to turn        = FAR_SIDE_*
     //   5  (9.73, -0.94) facing 36.6   turned: the edge has swept the other piece away
-    //   6  (11.31, -0.90) facing 31.7  facing the pin                  = J67_MOUTH_*
-    //   7  (11.80, -0.24) facing 31.3  pushed in with the intake spinning: the pin intakes  = J67_PIN1_*
+    //   6  (11.31, -0.90) facing 31.7  facing the pin                  = FAR_MOUTH_*
+    //   7  (11.80, -0.24) facing 31.3  pushed in with the intake spinning: the pin intakes  = FAR_PIN1_*
     // Between 5 and 6 the robot was slid 1.4 in sideways by hand, which it cannot drive. So from mark 4 it turns
     // to face mark 6, drives the 2.6 in to it, turns to the tunnel's heading and drives in: the same poses at 4, 6
     // and 7, with the sweep made by the two turns. Mark 5 is not used.
     // Getting to mark 4 from the goal was not shown (the start of the recording stood in for it), so this is a
-    // guess: straight back off the goal to x = J67_BACKOFF_X, across to a point J67_SIDE_RUNUP_IN short of mark 4,
+    // guess: straight back off the goal to x = FAR_BACKOFF_X, across to a point FAR_SIDE_RUNUP_IN short of mark 4,
     // turn to face along the wall, and run up to mark 4 on a straight line.
     // Tried before, all missed: back 9 in, turn to 45, 16 in forward with no steering (veered 4 to 10 deg left,
     // once swung 72 deg round its right side on the wall), a timed right-side nudge, a swing to 35 / 10, and a
@@ -3796,30 +3796,30 @@ void james67b() {
     {
         const lemlib::Pose at = chassis.getPose();
         const std::uint32_t start = pros::millis();
-        chassis.moveToPoint(J67_BACKOFF_X, at.y, J67_LINEUP_TIMEOUT_MS, {.forwards = false});
-        waitMoveWithin(J67_BACKOFF_X, at.y, J67_LINEUP_EXIT_IN); // early exit (was LemLib's own 0.5 in)
+        chassis.moveToPoint(FAR_BACKOFF_X, at.y, FAR_LINEUP_TIMEOUT_MS, {.forwards = false});
+        waitMoveWithin(FAR_BACKOFF_X, at.y, FAR_LINEUP_EXIT_IN); // early exit (was LemLib's own 0.5 in)
         if (stopAsked()) return;
         const lemlib::Pose end = chassis.getPose();
         std::printf("[auton t=%.1fs] back off the goal to x %.1f: ended (%.2f, %.2f) heading %.1f after %u ms\n", runS(),
-                    J67_BACKOFF_X, end.x, end.y, end.theta, static_cast<unsigned>(pros::millis() - start));
+                    FAR_BACKOFF_X, end.x, end.y, end.theta, static_cast<unsigned>(pros::millis() - start));
     }
-    const float sideRad = lemlib::degToRad(J67_SIDE_THETA);
-    const float runupX = J67_SIDE_X - J67_SIDE_RUNUP_IN * std::sin(sideRad);
-    const float runupY = J67_SIDE_Y - J67_SIDE_RUNUP_IN * std::cos(sideRad);
+    const float sideRad = lemlib::degToRad(FAR_SIDE_THETA);
+    const float runupX = FAR_SIDE_X - FAR_SIDE_RUNUP_IN * std::sin(sideRad);
+    const float runupY = FAR_SIDE_Y - FAR_SIDE_RUNUP_IN * std::cos(sideRad);
     {
         const lemlib::Pose at = chassis.getPose();
-        settleTurn("to the run-up", lemlib::radToDeg(std::atan2(runupX - at.x, runupY - at.y)), J67_TURN1_TIMEOUT_MS);
+        settleTurn("to the run-up", lemlib::radToDeg(std::atan2(runupX - at.x, runupY - at.y)), FAR_TURN1_TIMEOUT_MS);
         if (stopAsked()) return;
         const std::uint32_t start = pros::millis();
-        chassis.moveToPoint(runupX, runupY, J67_RUNUP_TIMEOUT_MS, {.forwards = true, .maxSpeed = J67_RUNUP_MAX_SPEED});
-        waitMoveWithin(runupX, runupY, J67_LINEUP_EXIT_IN); // early exit (was LemLib's own 0.5 in)
+        chassis.moveToPoint(runupX, runupY, FAR_RUNUP_TIMEOUT_MS, {.forwards = true, .maxSpeed = FAR_RUNUP_MAX_SPEED});
+        waitMoveWithin(runupX, runupY, FAR_LINEUP_EXIT_IN); // early exit (was LemLib's own 0.5 in)
         if (stopAsked()) return;
         const lemlib::Pose end = chassis.getPose();
         std::printf("[auton t=%.1fs] run-up point (%.2f, %.2f): ended (%.2f, %.2f) heading %.1f, %.2f in off, after %u ms\n", runS(),
                     runupX, runupY, end.x, end.y, end.theta, end.distance(lemlib::Pose(runupX, runupY)),
                     static_cast<unsigned>(pros::millis() - start));
     }
-    settleTurn("along the wall", J67_SIDE_TURN_THETA, J67_TURN1_TIMEOUT_MS, 0, J67_SIDE_TURN_CHAINED ? J67_TURN_EXIT_DEG : -1);
+    settleTurn("along the wall", FAR_SIDE_TURN_THETA, FAR_TURN1_TIMEOUT_MS, 0, FAR_SIDE_TURN_CHAINED ? FAR_TURN_EXIT_DEG : -1);
     if (stopAsked()) return;
     // FROM HERE: TAUGHT BY HAND (2026-11-27, second teaching run). The routine was stopped right here, after the
     // turn above, at (-1.37, -4.42) facing 87.0, and the robot was pushed through the rest with a tap of Y at each
@@ -3830,8 +3830,8 @@ void james67b() {
     //   4  (12.15, 1.98) facing 14.8    "proofing": a slight turn more, to make sure of the pin
     // From 1 to 4 the hand moved the robot 4.3 in almost straight (toward 12 deg) while turning it left through 75
     // deg. A robot cannot slide sideways like that, so it does the same thing as: stop the drive in at a point
-    // 0.8 in short of mark 1 (J67_IN_*), turn on the spot to mark 2's heading, then one slow push forward of
-    // J67_PUSH_IN that eases the heading round from mark 2's to mark 4's. That ends on mark 4 exactly and passes
+    // 0.8 in short of mark 1 (FAR_IN_*), turn on the spot to mark 2's heading, then one slow push forward of
+    // FAR_PUSH_IN that eases the heading round from mark 2's to mark 4's. That ends on mark 4 exactly and passes
     // within about 0.3 in of mark 3. Mark 2's position is the one thing it does not reproduce: the robot turns
     // 2.2 in short of it and 1.8 in to its right, and makes that up during the push.
     // What this replaces (untaught guesses of 2026-11-27): a drive to an "alongside" point, a turn toward a
@@ -3839,18 +3839,18 @@ void james67b() {
     // all three pieces over.
     {
         const std::uint32_t start = pros::millis();
-        chassis.moveToPoint(J67_IN_X, J67_IN_Y, J67_RUNUP_TIMEOUT_MS, {.forwards = true, .maxSpeed = J67_RUNUP_MAX_SPEED});
-        waitMoveWithin(J67_IN_X, J67_IN_Y, J67_DRIVE_IN_CHAINED ? J67_DRIVE_IN_EXIT_IN : -1); // -1: no early exit
+        chassis.moveToPoint(FAR_IN_X, FAR_IN_Y, FAR_RUNUP_TIMEOUT_MS, {.forwards = true, .maxSpeed = FAR_RUNUP_MAX_SPEED});
+        waitMoveWithin(FAR_IN_X, FAR_IN_Y, FAR_DRIVE_IN_CHAINED ? FAR_DRIVE_IN_EXIT_IN : -1); // -1: no early exit
         if (stopAsked()) return;
         const lemlib::Pose end = chassis.getPose();
         std::printf("[auton t=%.1fs] drives in (%.2f, %.2f): ended (%.2f, %.2f) heading %.1f, %.2f in off, after %u ms\n", runS(),
-                    J67_IN_X, J67_IN_Y, end.x, end.y, end.theta, end.distance(lemlib::Pose(J67_IN_X, J67_IN_Y)),
+                    FAR_IN_X, FAR_IN_Y, end.x, end.y, end.theta, end.distance(lemlib::Pose(FAR_IN_X, FAR_IN_Y)),
                     static_cast<unsigned>(pros::millis() - start));
     }
-    if (J67_STOP_AFTER_DRIVE_IN) { // (everything after the drive in is off for now, 2026-12-03)
+    if (FAR_STOP_AFTER_DRIVE_IN) { // (everything after the drive in is off for now, 2026-12-03)
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] STOP after the drive in (J67_STOP_AFTER_DRIVE_IN)\n", runS());
+        std::printf("[auton t=%.1fs] STOP after the drive in (FAR_STOP_AFTER_DRIVE_IN)\n", runS());
         return;
     }
     // The claw CLOSES here, after the drive in, and stays closed through the turn and into the tunnel (asked for
@@ -3858,33 +3858,33 @@ void james67b() {
     // motion left it open; that motion must be over first, or the two would fight over the claw
     while (macros::isRunning(macros::Macro::PlaceRelease) && !stopAsked()) pros::delay(10);
     if (stopAsked()) return;
-    if (J67_GRAB_TURN) {
-        // (2026-12-03) from the drive in: one turn to J67_GRAB_THETA, then the claw closes and it goes in and grabs
-        // (the same slow drive as "drives a little", J67_GRAB_IN at most). Replaces the pin-out turn and the turn
-        // back to the tunnel below, which stay as they were with J67_GRAB_TURN = false
-        settleTurn("to the grab", J67_GRAB_THETA, J67_TURN1_TIMEOUT_MS);
+    if (FAR_GRAB_TURN) {
+        // (2026-12-03) from the drive in: one turn to FAR_GRAB_THETA, then the claw closes and it goes in and grabs
+        // (the same slow drive as "drives a little", FAR_GRAB_IN at most). Replaces the pin-out turn and the turn
+        // back to the tunnel below, which stay as they were with FAR_GRAB_TURN = false
+        settleTurn("to the grab", FAR_GRAB_THETA, FAR_TURN1_TIMEOUT_MS);
         if (stopAsked()) return;
     } else {
     subsystems::setClaw(false);
-    // The turn that gets the pin out goes J67_OUT_EXTRA_DEG further left than mark 2's heading, then comes back to
+    // The turn that gets the pin out goes FAR_OUT_EXTRA_DEG further left than mark 2's heading, then comes back to
     // it before the push ("turn more, like 15 degrees more, before turning back and going forward to get the
     // pin", 2026-11-27). In a teaching run the stop comes after the first of the two
-    // nearly a turn on the spot, creeping forward a fraction of an inch while it turns left (J67_SWEEP_*,
+    // nearly a turn on the spot, creeping forward a fraction of an inch while it turns left (FAR_SWEEP_*,
     // 2026-11-27; a plain turn on the spot and a wide forward curve were tried).
-    // Ends when the heading reaches the target or J67_OUT_TURN_TIMEOUT_MS is up
+    // Ends when the heading reaches the target or FAR_OUT_TURN_TIMEOUT_MS is up
     {
-        const float target = J67_OUT_THETA - J67_OUT_EXTRA_DEG;
+        const float target = FAR_OUT_THETA - FAR_OUT_EXTRA_DEG;
         const float startHeading = chassis.getPose().theta;
         const lemlib::Pose startPose = chassis.getPose();
         const std::uint32_t start = pros::millis();
-        // the sweep assist (J67_SWEEP_ASSIST, by the powers above): more power while it turns slowly, a straight
+        // the sweep assist (FAR_SWEEP_ASSIST, by the powers above): more power while it turns slowly, a straight
         // back-off and the turn again when it hardly turns at all. Off = the two powers and nothing else, as before
         const std::uint32_t limitMs =
-            static_cast<std::uint32_t>(J67_SWEEP_ASSIST ? J67_SWEEP_ASSIST_TIMEOUT_MS : J67_OUT_TURN_TIMEOUT_MS);
+            static_cast<std::uint32_t>(FAR_SWEEP_ASSIST ? FAR_SWEEP_ASSIST_TIMEOUT_MS : FAR_OUT_TURN_TIMEOUT_MS);
         int boost = 0, topBoost = 0, backs = 0, stuckMs = 0;
         float windowHeading = startHeading;        // the heading at the start of the window being timed
         std::uint32_t windowStart = start;
-        std::uint32_t judgeFrom = start + J67_SWEEP_SPINUP_MS; // nothing is judged before this
+        std::uint32_t judgeFrom = start + FAR_SWEEP_SPINUP_MS; // nothing is judged before this
         while (pros::millis() - start < limitMs && !stopAsked()) {
             const float theta = chassis.getPose().theta;
             const float toGo = -lemlib::angleError(target, theta, false); // deg still to turn, counter-clockwise
@@ -3893,33 +3893,33 @@ void james67b() {
             if (now < judgeFrom) { // getting going: the first window starts when this is over
                 windowHeading = theta;
                 windowStart = now;
-            } else if (J67_SWEEP_ASSIST && now - windowStart >= static_cast<std::uint32_t>(J67_SWEEP_WINDOW_MS)) {
+            } else if (FAR_SWEEP_ASSIST && now - windowStart >= static_cast<std::uint32_t>(FAR_SWEEP_WINDOW_MS)) {
                 // how fast it turned, counter-clockwise, over the window just ended
                 const float dps = lemlib::angleError(windowHeading, theta, false) * 1000.0f / (now - windowStart);
                 windowHeading = theta;
                 windowStart = now;
-                if (dps < J67_SWEEP_SLOW_DPS) boost = std::min(boost + J67_SWEEP_BOOST_STEP, 127 - J67_SWEEP_RIGHT_POWER);
-                stuckMs = dps < J67_SWEEP_STUCK_DPS ? stuckMs + J67_SWEEP_WINDOW_MS : 0;
-                if (stuckMs >= J67_SWEEP_STUCK_MS && backs < J67_SWEEP_MAX_BACKS) {
-                    // held: straight back J67_SWEEP_BACK_IN (J67_SWEEP_BACK_MAX_MS at most), then the turn again
+                if (dps < FAR_SWEEP_SLOW_DPS) boost = std::min(boost + FAR_SWEEP_BOOST_STEP, 127 - FAR_SWEEP_RIGHT_POWER);
+                stuckMs = dps < FAR_SWEEP_STUCK_DPS ? stuckMs + FAR_SWEEP_WINDOW_MS : 0;
+                if (stuckMs >= FAR_SWEEP_STUCK_MS && backs < FAR_SWEEP_MAX_BACKS) {
+                    // held: straight back FAR_SWEEP_BACK_IN (FAR_SWEEP_BACK_MAX_MS at most), then the turn again
                     const lemlib::Pose from = chassis.getPose();
                     const std::uint32_t backStart = pros::millis();
-                    leftMotors.move(-J67_SWEEP_BACK_POWER);
-                    rightMotors.move(-J67_SWEEP_BACK_POWER);
-                    while (pros::millis() - backStart < static_cast<std::uint32_t>(J67_SWEEP_BACK_MAX_MS) &&
-                           !stopAsked() && chassis.getPose().distance(from) < J67_SWEEP_BACK_IN)
+                    leftMotors.move(-FAR_SWEEP_BACK_POWER);
+                    rightMotors.move(-FAR_SWEEP_BACK_POWER);
+                    while (pros::millis() - backStart < static_cast<std::uint32_t>(FAR_SWEEP_BACK_MAX_MS) &&
+                           !stopAsked() && chassis.getPose().distance(from) < FAR_SWEEP_BACK_IN)
                         pros::delay(10);
                     ++backs;
                     stuckMs = 0;
                     windowHeading = chassis.getPose().theta;
                     windowStart = pros::millis();
-                    judgeFrom = windowStart + J67_SWEEP_SPINUP_MS;
+                    judgeFrom = windowStart + FAR_SWEEP_SPINUP_MS;
                 }
             }
-            const int extra = toGo > J67_SWEEP_EASE_DEG ? boost : 0; // none close to the heading
+            const int extra = toGo > FAR_SWEEP_EASE_DEG ? boost : 0; // none close to the heading
             topBoost = std::max(topBoost, extra);
-            rightMotors.move(J67_SWEEP_RIGHT_POWER + extra);
-            leftMotors.move(J67_SWEEP_LEFT_POWER - extra);
+            rightMotors.move(FAR_SWEEP_RIGHT_POWER + extra);
+            leftMotors.move(FAR_SWEEP_LEFT_POWER - extra);
             pros::delay(10);
         }
         leftMotors.brake(); // HOLD
@@ -3930,38 +3930,38 @@ void james67b() {
                     static_cast<unsigned>(pros::millis() - start), topBoost, backs);
     }
     if (stopAsked()) return;
-    settleTurn("back to the tunnel", J67_OUT_THETA + J67_BACK_TO_TUNNEL_EXTRA_DEG, J67_BACK_TO_TUNNEL_TIMEOUT_MS,
-               J67_BACK_TO_TUNNEL_MIN_SPEED);
+    settleTurn("back to the tunnel", FAR_OUT_THETA + FAR_BACK_TO_TUNNEL_EXTRA_DEG, FAR_BACK_TO_TUNNEL_TIMEOUT_MS,
+               FAR_BACK_TO_TUNNEL_MIN_SPEED);
     if (stopAsked()) return;
     }
     // (the intake used to start here, before the last drive: against the pin it shoved the robot about 2 in
-    // BACKWARD at the start of that drive, every time. It now starts J67_INTAKE_AFTER_MS into the drive, see below)
-    // (2026-11-27, later: the points are now the fourth teaching run's, see J67_IN_* and J67_PIN1_*; the moves
+    // BACKWARD at the start of that drive, every time. It now starts FAR_INTAKE_AFTER_MS into the drive, see below)
+    // (2026-11-27, later: the points are now the fourth teaching run's, see FAR_IN_* and FAR_PIN1_*; the moves
     // are the same.)
     // INTO THE TUNNEL, INTAKING: taught on the third teaching run (2026-11-27). The routine stopped right here,
     // after the turn, at (10.08, -2.22) facing 34.2, and the robot was pushed in to where the pin intakes: one
-    // mark, (13.46, 0.94) facing 29.3 = J67_PIN1_*. The hand went 3.3 in straight ahead and then slid about 1.6 in
+    // mark, (13.46, 0.94) facing 29.3 = FAR_PIN1_*. The hand went 3.3 in straight ahead and then slid about 1.6 in
     // to the right ("it's not necessarily a straight line"), which the robot cannot do. So: the drive in now goes
-    // 0.5 in further, as asked (J67_IN_*), which takes up part of that; from the turn the robot drives slowly
+    // 0.5 in further, as asked (FAR_IN_*), which takes up part of that; from the turn the robot drives slowly
     // along the straight line from where it is to the mark, steering onto it; and it finishes with a small turn
     // to the mark's heading (the earlier recording had the same small left turn at the end: "proofing").
     // What this replaces: one 4.3 in push easing the heading from 33.5 to 14.8 (second teaching run), which ran
     // out of time 3.5 in in, 16 deg past its heading: jammed.
-    // (2026-11-27, 17:15: the push is now a plain straight push, J67_TUNNEL_PUSH_IN forward holding the heading
+    // (2026-11-27, 17:15: the push is now a plain straight push, FAR_TUNNEL_PUSH_IN forward holding the heading
     // the turn left, measured from where the robot stands, with no steering at a point. The version above steered
     // along a line to an absolute point: its line was 13 deg off the robot's heading, so it swung to 55 deg and
     // back, and it relied on the pose right after a turn, which reads up to 0.75 in off.)
-    // the push follows the straight line into mark 2 at J67_OUT_THETA, steering gently back onto it (the turn
-    // was made 0.6 in left of it, see J67_IN_X), and ends J67_TUNNEL_PAST_IN past mark 2
+    // the push follows the straight line into mark 2 at FAR_OUT_THETA, steering gently back onto it (the turn
+    // was made 0.6 in left of it, see FAR_IN_X), and ends FAR_TUNNEL_PAST_IN past mark 2
     // (the push into the tunnel, lineDrive to just past mark 2, was the first of two goes in and taken out on
     // 2026-11-27: it ended with the sensor at 114 mm, no pin; the last move below is the go that gets it, 27 mm)
 
-    // grab, then turn to J67_TURN3_THETA (40), still intaking, then stop the intake. (A right-side-only nudge before
+    // grab, then turn to FAR_TURN3_THETA (40), still intaking, then stop the intake. (A right-side-only nudge before
     // the grab was tried and taken out.)
     // (Tried and taken out: the early catch during the drive, closing straight after the drive, turning to 35 after
     // the grab, L1's grab at the 0 / 25 deg turn, a timed right-side nudge and a right-side swing before the grab)
     // the grab: close, and intake from here
-    const bool l1Grab = J67_GRAB_TURN && J67_GRAB_L1;
+    const bool l1Grab = FAR_GRAB_TURN && FAR_GRAB_L1;
     std::uint32_t closedAt = pros::millis();
     if (!l1Grab) {
     subsystems::setClaw(false);
@@ -3972,67 +3972,67 @@ void james67b() {
     // (a right-side-only swing back to 40 here, which pulled the robot out between the two goes in, was taken out on
     // 2026-11-27)
     // AFTER THE PIN: one more movement, shown by hand after a full run (2026-11-27, one Y mark, the robot pushed
-    // on from where the routine ended): (14.51, 3.36) facing 9.3 = J67_AFTER_*, "it turns and drives a little".
+    // on from where the routine ended): (14.51, 3.36) facing 9.3 = FAR_AFTER_*, "it turns and drives a little".
     // From where the routine ends (about (12.4, 0.7) facing 40) that mark is 3.4 in almost straight ahead, with
     // the robot turned 31 deg left once there. By hand the two happened together; the robot drives the 3.4 in
     // first, holding the heading that points at the mark, and then turns on the spot to 9.3. Turning first and
     // then driving 3.4 in would end 1.7 in to the left of the mark. The intake runs all the way through
     {
         const lemlib::Pose at = chassis.getPose();
-        const lemlib::Pose after(J67_AFTER_X, J67_AFTER_Y);
+        const lemlib::Pose after(FAR_AFTER_X, FAR_AFTER_Y);
         // straight on along the heading the turn back to the tunnel left it at: it is already aimed (a turn to face
         // the point first was taken out, 2026-11-27). The point only sets how far it drives
         const float ahead = at.theta;
         if (l1Grab) {
-            // james_67's grab (L1's: grabPin, as its pins 1 and 2): claw open and intaking, a drive to the point
-            // J67_GRAB_IN straight ahead, the claw closing as soon as the sensor sees the pin (2026-12-03)
+            // closeSide's grab (L1's: grabPin, as its pins 1 and 2): claw open and intaking, a drive to the point
+            // FAR_GRAB_IN straight ahead, the claw closing as soon as the sensor sees the pin (2026-12-03)
             const float rad = lemlib::degToRad(ahead);
-            closedAt = grabPin(at.x + J67_GRAB_IN * std::sin(rad), at.y + J67_GRAB_IN * std::cos(rad), ahead,
+            closedAt = grabPin(at.x + FAR_GRAB_IN * std::sin(rad), at.y + FAR_GRAB_IN * std::cos(rad), ahead,
                                POSE_EXIT_WITHIN_IN, PIN12_CATCH_AFTER_MS, true, TO_PIN_TIMEOUT_MS,
                                PIN12_CATCH_WITHIN_IN);
         } else
-        easeDrive(J67_GRAB_TURN ? "goes in" : "drives a little", J67_GRAB_TURN ? J67_GRAB_IN : at.distance(after),
-                  ahead, ahead, J67_LAST_DRIVE_MAX_MS, J67_GOT_PIN_MM,
-                  J67_INTAKE_AFTER_MS, J67_PUSH_RIGHT_ON_STALL);
+        easeDrive(FAR_GRAB_TURN ? "goes in" : "drives a little", FAR_GRAB_TURN ? FAR_GRAB_IN : at.distance(after),
+                  ahead, ahead, FAR_LAST_DRIVE_MAX_MS, FAR_GOT_PIN_MM,
+                  FAR_INTAKE_AFTER_MS, FAR_PUSH_RIGHT_ON_STALL);
         if (stopAsked()) return;
-        if (J67_AFTER_LEFT_TURN) settleTurn("turns", J67_AFTER_THETA, J67_AFTER_TURN_TIMEOUT_MS);
+        if (FAR_AFTER_LEFT_TURN) settleTurn("turns", FAR_AFTER_THETA, FAR_AFTER_TURN_TIMEOUT_MS);
         if (stopAsked()) return;
     }
-    // then back to J67_BACK45_THETA: the left side forward and the right side backward at J67_BACK45_POWER (a turn
-    // clockwise on the spot), until the heading gets there or J67_TURN1_TIMEOUT_MS is up. The intake keeps going
-    if (J67_UNSTICK_LIFT_DEG > 0) { // the lift up a little first, so the claw clears whatever it is caught on
-        cascade.move_absolute(J67_UNSTICK_LIFT_DEG, subsystems::rpm(100));
-        if (J67_UNSTICK_LIFT_WAIT_MS > 0) pros::delay(J67_UNSTICK_LIFT_WAIT_MS);
-        std::printf("[auton t=%.1fs] lift up to %.0f as it turns out (lift at %.0f)\n", runS(), J67_UNSTICK_LIFT_DEG,
+    // then back to FAR_BACK45_THETA: the left side forward and the right side backward at FAR_BACK45_POWER (a turn
+    // clockwise on the spot), until the heading gets there or FAR_TURN1_TIMEOUT_MS is up. The intake keeps going
+    if (FAR_UNSTICK_LIFT_DEG > 0) { // the lift up a little first, so the claw clears whatever it is caught on
+        cascade.move_absolute(FAR_UNSTICK_LIFT_DEG, subsystems::rpm(100));
+        if (FAR_UNSTICK_LIFT_WAIT_MS > 0) pros::delay(FAR_UNSTICK_LIFT_WAIT_MS);
+        std::printf("[auton t=%.1fs] lift up to %.0f as it turns out (lift at %.0f)\n", runS(), FAR_UNSTICK_LIFT_DEG,
                     cascade.get_position());
     }
-    if (J67_LIFT_ON_TURN_OUT) { // the lift starts up to the scoring height as the turn out starts (2026-12-03)
+    if (FAR_LIFT_ON_TURN_OUT) { // the lift starts up to the scoring height as the turn out starts (2026-12-03)
         cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
         std::printf("[auton t=%.1fs] lift up to %.0f as it turns out, before backing off\n", runS(), AUTON_LEVEL1_DEG);
     }
-    if (J67_BACK45_TURN) {
+    if (FAR_BACK45_TURN) {
         const float startHeading = chassis.getPose().theta;
         const std::uint32_t start = pros::millis();
-        if (J67_BACK45_SWING) {
+        if (FAR_BACK45_SWING) {
             // LemLib's swing, the left side locked: only the right side drives (backward, turning clockwise), the
             // robot pivoting on its left wheels. Only if it is short of 45 (clockwise), as the spin
-            if (lemlib::angleError(J67_BACK45_THETA, startHeading, false) > 0) {
-                chassis.swingToHeading(J67_BACK45_THETA, lemlib::DriveSide::LEFT, J67_TURN1_TIMEOUT_MS,
+            if (lemlib::angleError(FAR_BACK45_THETA, startHeading, false) > 0) {
+                chassis.swingToHeading(FAR_BACK45_THETA, lemlib::DriveSide::LEFT, FAR_TURN1_TIMEOUT_MS,
                                        {.direction = lemlib::AngularDirection::CW_CLOCKWISE});
                 chassis.waitUntilDone();
             }
         } else {
-        leftMotors.move(J67_BACK45_POWER);
-        if (J67_BACK45_LEFT_ONLY) rightMotors.brake(); // HOLD: pivots on the right wheels
-        else rightMotors.move(-J67_BACK45_POWER);
-        while (pros::millis() - start < J67_TURN1_TIMEOUT_MS && !stopAsked() &&
-               lemlib::angleError(J67_BACK45_THETA, chassis.getPose().theta, false) > 0)
+        leftMotors.move(FAR_BACK45_POWER);
+        if (FAR_BACK45_LEFT_ONLY) rightMotors.brake(); // HOLD: pivots on the right wheels
+        else rightMotors.move(-FAR_BACK45_POWER);
+        while (pros::millis() - start < FAR_TURN1_TIMEOUT_MS && !stopAsked() &&
+               lemlib::angleError(FAR_BACK45_THETA, chassis.getPose().theta, false) > 0)
             pros::delay(10);
         }
         leftMotors.brake(); // HOLD
         rightMotors.brake();
         std::printf("[auton t=%.1fs] back to %.0f, %s: heading %.1f -> %.1f after %u ms\n", runS(),
-                    J67_BACK45_THETA, J67_BACK45_SWING ? "swing, left side locked" : "left forward / right back",
+                    FAR_BACK45_THETA, FAR_BACK45_SWING ? "swing, left side locked" : "left forward / right back",
                     startHeading, chassis.getPose().theta, static_cast<unsigned>(pros::millis() - start));
     }
     if (stopAsked()) return;
@@ -4040,59 +4040,59 @@ void james67b() {
         pros::delay(subsystems::CLAW_INTAKE_AFTER_MS - (pros::millis() - closedAt));
     xMotors.brake();
 
-    // then straight back J67_SCORE2_BACK_IN, turn to face the first goal's point, and score the pin there at alliance
-    // level 1, lifting on the way (the same goal as the first score, ending facing J67_GOAL1_THETA)
+    // then straight back FAR_SCORE2_BACK_IN, turn to face the first goal's point, and score the pin there at alliance
+    // level 1, lifting on the way (the same goal as the first score, ending facing FAR_GOAL1_THETA)
     {
         const std::uint32_t backStart = pros::millis();
-        if (J67_BACKOUT_HOLD) {
+        if (FAR_BACKOUT_HOLD) {
             // straight back holding a heading (2026-12-03: the moveToPoint back-out drifted from 90.5 to 104.5):
-            // J67_BACK45_THETA if the turn out ran, otherwise the heading it has now. Both sides backward at
-            // J67_BACKOUT_POWER, steered by J67_BACKOUT_KP per degree off, until it has gone J67_SCORE2_BACK_IN
-            // along that heading or J67_SCORE2_BACK_TIMEOUT_MS is up; HOLD stops it
+            // FAR_BACK45_THETA if the turn out ran, otherwise the heading it has now. Both sides backward at
+            // FAR_BACKOUT_POWER, steered by FAR_BACKOUT_KP per degree off, until it has gone FAR_SCORE2_BACK_IN
+            // along that heading or FAR_SCORE2_BACK_TIMEOUT_MS is up; HOLD stops it
             const lemlib::Pose from = chassis.getPose();
-            const float hold = J67_BACK45_TURN ? J67_BACK45_THETA : from.theta;
+            const float hold = FAR_BACK45_TURN ? FAR_BACK45_THETA : from.theta;
             const float rad = lemlib::degToRad(hold);
-            while (pros::millis() - backStart < static_cast<std::uint32_t>(J67_SCORE2_BACK_TIMEOUT_MS) && !stopAsked()) {
+            while (pros::millis() - backStart < static_cast<std::uint32_t>(FAR_SCORE2_BACK_TIMEOUT_MS) && !stopAsked()) {
                 const lemlib::Pose p = chassis.getPose();
                 const float back = -((p.x - from.x) * std::sin(rad) + (p.y - from.y) * std::cos(rad));
-                if (back >= J67_SCORE2_BACK_IN) break;
-                const float turn = std::clamp(J67_BACKOUT_KP * lemlib::angleError(hold, p.theta, false),
-                                              -J67_BACKOUT_MAX_TURN, J67_BACKOUT_MAX_TURN);
-                leftMotors.move(-J67_BACKOUT_POWER + turn); // + turn: clockwise
-                rightMotors.move(-J67_BACKOUT_POWER - turn);
+                if (back >= FAR_SCORE2_BACK_IN) break;
+                const float turn = std::clamp(FAR_BACKOUT_KP * lemlib::angleError(hold, p.theta, false),
+                                              -FAR_BACKOUT_MAX_TURN, FAR_BACKOUT_MAX_TURN);
+                leftMotors.move(-FAR_BACKOUT_POWER + turn); // + turn: clockwise
+                rightMotors.move(-FAR_BACKOUT_POWER - turn);
                 pros::delay(10);
             }
             leftMotors.brake(); // HOLD
             rightMotors.brake();
         } else
-        driveBack(J67_SCORE2_BACK_IN, J67_SCORE2_BACK_TIMEOUT_MS, nullptr, 0, J67_SCORE2_BACK_EXIT_IN);
+        driveBack(FAR_SCORE2_BACK_IN, FAR_SCORE2_BACK_TIMEOUT_MS, nullptr, 0, FAR_SCORE2_BACK_EXIT_IN);
         const lemlib::Pose end = chassis.getPose();
         std::printf("[auton t=%.1fs] back %.0f in before the last goal: %u ms, ended (%.2f, %.2f) heading %.1f\n", runS(),
-                    J67_SCORE2_BACK_IN, static_cast<unsigned>(pros::millis() - backStart), end.x, end.y, end.theta);
+                    FAR_SCORE2_BACK_IN, static_cast<unsigned>(pros::millis() - backStart), end.x, end.y, end.theta);
     }
-    if (J67_STOP_AFTER_BACKOUT) {
+    if (FAR_STOP_AFTER_BACKOUT) {
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        std::printf("[auton t=%.1fs] STOP after the back-out (J67_STOP_AFTER_BACKOUT)\n", runS());
+        std::printf("[auton t=%.1fs] STOP after the back-out (FAR_STOP_AFTER_BACKOUT)\n", runS());
         return;
     }
     if (stopAsked()) return;
     // the lift starts up now, during the turn, instead of at the start of the drive to the goal
-    // (2026-12-03: james_67's whole second score here, its fast turn and lifting during the drive, was tried for a
-    // moment and taken out: the turn and lift stay as they were, only the score is softer, J67_SCORE2_SOFT)
+    // (2026-12-03: closeSide's whole second score here, its fast turn and lifting during the drive, was tried for a
+    // moment and taken out: the turn and lift stay as they were, only the score is softer, FAR_SCORE2_SOFT)
     cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
     {
         const lemlib::Pose at = chassis.getPose();
-        settleTurn("to the goal", lemlib::radToDeg(std::atan2(J67_SCORE2_X - at.x, J67_SCORE2_Y - at.y)),
-                   J67_TURN1_TIMEOUT_MS);
+        settleTurn("to the goal", lemlib::radToDeg(std::atan2(FAR_SCORE2_X - at.x, FAR_SCORE2_Y - at.y)),
+                   FAR_TURN1_TIMEOUT_MS);
     }
     if (stopAsked()) return;
-    scoreSoft = J67_SCORE2_SOFT;
-    scoreStallWithinIn = J67_SCORE2_STALL_WITHIN_IN; // (2026-12-06) a stall, or the drive's end, far out is not the goal
-    liftDrive(AUTON_LEVEL1_DEG, J67_SCORE2_X, J67_SCORE2_Y, J67_SCORE2_THETA, TO_J67_GOAL1_TIMEOUT_MS,
+    scoreSoft = FAR_SCORE2_SOFT;
+    scoreStallWithinIn = FAR_SCORE2_STALL_WITHIN_IN; // (2026-12-06) a stall, or the drive's end, far out is not the goal
+    liftDrive(AUTON_LEVEL1_DEG, FAR_SCORE2_X, FAR_SCORE2_Y, FAR_SCORE2_THETA, TO_FAR_GOAL1_TIMEOUT_MS,
               closedAt);
     scoreStallWithinIn = 0;
-    j67PushWhileScoring("first pin", J67_SCORE2_THETA);
+    farPushWhileScoring("first pin", FAR_SCORE2_THETA);
     scoreSoft = false;
     finishScore();
 
@@ -4100,5 +4100,5 @@ void james67b() {
 }
 
 
-// simple67 (src/simple67.cpp) checks Y in a test run through this
+// simpleCloseSide (src/simpleCloseSide.cpp) checks Y in a test run through this
 bool autonStopAsked() { return stopAsked(); }

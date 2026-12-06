@@ -8,7 +8,7 @@
 // pump() sends one at a time: the driver loop never waits for the screen.
 //
 //   AUTON 1/4    QUAL        which one of how many, and its tab
-//   >james_67                its button's name
+//   >closeSide                its button's name
 //   A+<> pick  A+B run       (disabled: "<> pick")
 
 #include <cstdint>

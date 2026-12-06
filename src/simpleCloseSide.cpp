@@ -1,4 +1,4 @@
-// simple67: james_67's route, done the plain way.
+// simpleCloseSide: closeSide's route, done the plain way.
 //
 // Every step is one ordinary LemLib move (moveToPose, moveToPoint, turnToHeading, turnToPoint) that runs until
 // LemLib itself ends it (it got there, or its time limit ran out), then the next step starts. Nothing else:
@@ -8,7 +8,7 @@
 //
 // Selector: Qual tab, "simple67" (routine 4). Written 2026-12-03.
 //
-// Field frame (as in james_67): the robot starts at (0, 0) facing 0. Headings in degrees, clockwise positive:
+// Field frame (as in closeSide): the robot starts at (0, 0) facing 0. Headings in degrees, clockwise positive:
 // 0 = +y, 90 = +x, 180 = -y. Distances in inches. Lift heights in motor degrees.
 
 #include <cmath>
@@ -25,7 +25,7 @@
 namespace {
 
 // ---------------------------------------------------------------------------------------------------------------
-// LIFT HEIGHTS (the same as james_67's)
+// LIFT HEIGHTS (the same as closeSide's)
 // ---------------------------------------------------------------------------------------------------------------
 constexpr double LEVEL(int n) { return subsystems::CASCADE_ALLIANCE[n - 1] + subsystems::DRIVER_ALLIANCE_EXTRA_DEG; }
 constexpr double PRELOAD_LIFT = 300;  // preload
@@ -38,7 +38,7 @@ constexpr double LOAD_LIFT = subsystems::CASCADE_LOAD; // 90: where the lift wai
 constexpr int LIFT_SPEED_PCT = 80;
 
 // ---------------------------------------------------------------------------------------------------------------
-// POINTS (the same as james_67's)
+// POINTS (the same as closeSide's)
 // ---------------------------------------------------------------------------------------------------------------
 // preload's goal
 constexpr float PRELOAD_GOAL_X = -13.27, PRELOAD_GOAL_Y = 20.6, PRELOAD_GOAL_THETA = 0;
@@ -88,7 +88,7 @@ constexpr int LEVEL4_SPEED = 102; // out of 127: pin 4's drive to the goal (80%)
 constexpr std::uint32_t CATCH_AFTER_MS = 250; // the claw sensor is ignored this long after the claw opens
 constexpr int INTAKE_AFTER_MS = 300;          // the intake keeps running this long after the claw closes
 constexpr int PLACE_DOWN_PCT = 80;            // R1's lift-down speed
-constexpr double START_TOGGLE_DEG = 360;      // toggleB's spin at the start (as james_67)
+constexpr double START_TOGGLE_DEG = 360;      // toggleB's spin at the start (as closeSide)
 
 // ===============================================================================================================
 // THE STEPS
@@ -190,7 +190,7 @@ void scoreAt(const char* what, double lift, float x, float y, float theta, float
 // ===============================================================================================================
 // THE ROUTINE
 // ===============================================================================================================
-void simple67() {
+void simpleCloseSide() {
     startMs = pros::millis();
     chassis.setPose(0, 0, 0);
     pros::delay(20);
@@ -203,7 +203,7 @@ void simple67() {
     const lemlib::TurnBalance savedBalance = lemlib::getTurnBalance();
     lemlib::setTurnBalance(lemlib::TURN_BALANCE_DEFAULT);
 
-    // the colour toggle's start spin (as james_67)
+    // the colour toggle's start spin (as closeSide)
     subsystems::pauseColourToggle(true);
     subsystems::spinTo(toggleB, toggleB.get_position() + START_TOGGLE_DEG, subsystems::rpm(100));
     subsystems::pauseColourToggle(false);

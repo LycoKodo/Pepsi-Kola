@@ -1,4 +1,4 @@
-# Skills run (`james_67`): odometry drift 35 to 40 s in
+# Skills run (`closeSide`): odometry drift 35 to 40 s in
 
 For the Claude session working with whoever has the robot. Written 2026-12-01 by the session on the other
 laptop, which has no logs of the skills runs. **The cause is not known yet. The job now is to capture runs, not
@@ -39,7 +39,7 @@ Only one program can hold the robot's serial port: stop `pros terminal` before `
 3. `pros terminal --output docs/logs/skills_drift.log`
    (not `auton*.log` in the project folder: those names are ignored by git).
 4. Leave the robot still for 5 s (the drift watch needs a still second to measure), then hold A + press B to
-   run `james_67`. Y stops a test run at once.
+   run `closeSide`. Y stops a test run at once.
 5. Three full runs, back on the tape each time, the terminal left running throughout. After each run, ask your
    user: which pin it went wrong at, which way the robot was off (left, right, short, too far) and by about how
    many inches. Write those down in this file, by run. The log cannot tell where the robot really was.

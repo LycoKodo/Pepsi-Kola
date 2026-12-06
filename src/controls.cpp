@@ -237,7 +237,7 @@ PickupHold leftHold{"LEFT", ROLLER_LEFT, LEFT_PICKUP_MM, macros::Macro::PickUp};
 constexpr int DRIVER_SKILLS_ROUTINE = 102;
 constexpr double DRIVER_SKILLS_UP_DEG = 400;
 
-// Y (2026-12-03): the lift to the preload's score height, the one james_67 lifts to on the way to its first goal
+// Y (2026-12-03): the lift to the preload's score height, the one closeSide lifts to on the way to its first goal
 // (TO_GOAL_LIFT_DEG in autons.cpp: change both together). Always that height: no stepping like R2
 constexpr double Y_PRELOAD_LIFT_DEG = 500; // (300, the preload's auton height, before 2026-12-04: B leaves it at 295)
 
@@ -856,7 +856,7 @@ void driverControl() {
                 macros::cancel();
                 // as autonomous() does (main.cpp): a B reset cut short by this run (the start-up one, if the run is
                 // started straight after the program comes up) must not leave its higher lift for the routine's own
-                // resets (2026-12-06: 67james's homing went up to 290 instead of 90 in two test runs)
+                // resets (2026-12-06: farSide's homing went up to 290 instead of 90 in two test runs)
                 macros::setResetLiftDeg(-1);
                 pathStop("a test run started");
                 std::printf("[test] running routine %d\n", routine);

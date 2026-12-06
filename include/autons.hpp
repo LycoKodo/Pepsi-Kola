@@ -6,19 +6,19 @@
 // button + description to its selector tab in initialize(), and a case in
 // runAuton() (src/main.cpp)
 
-/** @brief Qual routine 2 (selector: Qual tab, "closeside" since 2026-12-06, "james_67" before): the close side match
- *  routine, and the skills run */
-void james_67();
+/** @brief Qual routine 2 (selector: Qual tab, "closeside" since 2026-12-06, "james_67" before, the function too): the
+ *  close side match routine, and the skills run */
+void closeSide();
 /** @brief Tests tab "PIN5 TEST": pin 5's grab and score only, starting where pin 4's score ends */
 void pin5Test();
 
-/** @brief Qual routine 3 (selector: Qual tab, "farside" since 2026-12-06; "67james" before, and a C++ name cannot
- * start with a digit) */
-void james67b();
+/** @brief Qual routine 3 (selector: Qual tab, "farside" since 2026-12-06; "67james" before; james67b() until
+ * 2026-12-06) */
+void farSide();
 
-/** @brief Qual routine 4 (selector: Qual tab, "simple67"; src/simple67.cpp): james_67's points with plain LemLib
- *  moves only */
-void simple67();
+/** @brief Qual routine 4 (selector: Qual tab, "simple67"; src/simpleCloseSide.cpp; simple67() until 2026-12-06):
+ *  closeSide's points with plain LemLib moves only */
+void simpleCloseSide();
 /** @brief True once Y has stopped a test run (for routines outside autons.cpp; false in a match) */
 bool autonStopAsked();
 

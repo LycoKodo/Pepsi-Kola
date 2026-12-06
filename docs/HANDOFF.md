@@ -5,6 +5,20 @@ over with the user directly. `CLAUDE.md` has the durable repo knowledge;
 `docs/TUNING_RUNBOOK.md` has the step-by-step for a tuning session. This file is
 the rest: what was done, what is known, what is undecided, and what was planned.
 
+## Update: routine names in the code, 2026-12-06
+
+Renamed so the code says what each routine is. Only names changed; no number or step did. Compiled, not run.
+
+| Selector button | Function before | Function now | Constants before | Now |
+|---|---|---|---|---|
+| closeside (also the skills run) | `james_67()` | `closeSide()` | | |
+| farside | `james67b()` | `farSide()` | `J67_*` | `FAR_*` |
+| simple67 | `simple67()` in `src/simple67.cpp` | `simpleCloseSide()` in `src/simpleCloseSide.cpp` | | |
+
+Also `j67PushWhileScoring` is `farPushWhileScoring`, `TURN_BALANCE_IN_JAMES_67` is `TURN_BALANCE_IN_CLOSE_SIDE`, and
+`isJames67` in `runAuton()` is `isCloseSide`. Two log lines changed with them: `(J67_STOP_AFTER_DRIVE_IN)` and
+`(J67_STOP_AFTER_BACKOUT)` now print `FAR_`. Older logs and notes still use the old names.
+
 ## Update: first calibration session on the robot, 2026-11-23 (read this first)
 
 Everything in this section ran on the robot unless it says otherwise.
