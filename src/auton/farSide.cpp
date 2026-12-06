@@ -52,7 +52,8 @@ void settleTurn(const char* what, float heading, int timeoutMs, int minSpeed = 0
     const float before = chassis.getPose().theta;
     const std::uint32_t start = pros::millis();
     if (stopAsked()) return;
-    if (minSpeed > 0) chassis.lemlib::Chassis::turnToHeading(heading, timeoutMs, {.minSpeed = minSpeed, .earlyExitRange = FAR_TURN_EXIT_DEG});
+    // (the early exit range is exitDeg since 2026-12-06; every turn with a min speed then passed FAR_TURN_EXIT_DEG)
+    if (minSpeed > 0) chassis.lemlib::Chassis::turnToHeading(heading, timeoutMs, {.minSpeed = static_cast<float>(minSpeed), .earlyExitRange = exitDeg});
     else chassis.lemlib::Chassis::turnToHeading(heading, timeoutMs);
     // early exit: ends the turn (HOLD stops it) once within FAR_TURN_EXIT_DEG, instead of waiting for it to settle
     pros::delay(10); // the turn's task starts
@@ -250,8 +251,60 @@ void easeDrive(const char* what, float inches, float fromDeg, float toDeg, int m
                     trace[n].left, trace[n].want, trace[n].heading);
 }
 
+// (2026-12-06) the drive already started ends (or the robot stalls on the goal) WITHOUT scoring; then the robot drives
+// in, held on `theta` at FAR_PUSH_POWER, for pushMs; only then does the score start (the push while scoring carries
+// on through it). eachTick runs every 10 ms of the drive. withinIn > 0: ended further than that from (goalX, goalY),
+// it is not on the goal: no push and no score, the pin stays in the claw (as scoreStallWithinIn). @return scored
+bool driveInThenScore(const char* what, float theta, int pushMs, const std::function<void()>& eachTick = nullptr,
+                      float goalX = 0, float goalY = 0, float withinIn = 0) {
+    const std::uint32_t driveStart = pros::millis();
+    int stillMs = 0;
+    while (chassis.isInMotion() && !stopAsked()) {
+        if (eachTick) eachTick();
+        const bool still = std::fabs(leftMotors.get_actual_velocity()) < SCORE_STALL_RPM &&
+                           std::fabs(rightMotors.get_actual_velocity()) < SCORE_STALL_RPM;
+        stillMs = still && pros::millis() - driveStart >= SCORE_STALL_IGNORE_MS ? stillMs + 10 : 0;
+        if (stillMs >= SCORE_STALL_MS) break;
+        pros::delay(10);
+    }
+    chassis.cancelMotion();
+    chassis.waitUntilDone();
+    if (eachTick) eachTick();
+    const lemlib::Pose reached = chassis.getPose();
+    const float away = reached.distance(lemlib::Pose(goalX, goalY));
+    if (withinIn > 0 && away > withinIn) {
+        runlog::print("[auton t=%.1fs] %s: drive %s %.1f in from the goal at (%.2f, %.2f) heading %.1f: not scoring "
+                      "there (over %.0f in out), the pin stays in the claw\n", runS(), what,
+                      stillMs >= SCORE_STALL_MS ? "stalled" : "ended", away, reached.x, reached.y, reached.theta,
+                      withinIn);
+        return false;
+    }
+    const std::uint32_t pushStart = pros::millis();
+    while (pros::millis() - pushStart < static_cast<std::uint32_t>(pushMs) && !stopAsked()) {
+        if (eachTick) eachTick();
+        const float off = lemlib::angleError(theta, chassis.getPose().theta, false);
+        const int turn = static_cast<int>(std::clamp(off * STRAIGHT_IN_KP, -30.0f, 30.0f));
+        leftMotors.move(FAR_PUSH_POWER + turn);
+        rightMotors.move(FAR_PUSH_POWER - turn);
+        pros::delay(10);
+    }
+    runlog::print("[auton t=%.1fs] %s: drive %s at (%.2f, %.2f) after %lu ms, then in %d ms first: (%.2f, %.2f) "
+                  "heading %.1f; scoring now\n", runS(), what, stillMs >= SCORE_STALL_MS ? "stalled" : "ended",
+                  reached.x, reached.y, static_cast<unsigned long>(pushStart - driveStart), pushMs,
+                  chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    if (stopAsked()) return false;
+    startScore(); // the push while scoring keeps it in while the lift comes down
+    return true;
+}
+
 void farPushWhileScoring(const char* what, float theta) {
     if (!FAR_PUSH_WHILE_SCORING) return;
+    // (2026-12-06, 22:40 run) no score under way (the drive ended too far out and did not score): no push. That run's
+    // push drove the robot 45 in across the field at full power with the pin still in the claw
+    if (!macros::isBusy()) {
+        runlog::print("[auton t=%.1fs] %s: no score under way, no push\n", runS(), what);
+        return;
+    }
     const std::uint32_t pushStart = pros::millis();
     while ((macros::isBusy() || pros::millis() - pushStart < static_cast<std::uint32_t>(FAR_PUSH_MIN_MS)) &&
            pros::millis() - pushStart < static_cast<std::uint32_t>(std::max(PRELOAD_PUSH_MAX_MS, FAR_PUSH_MIN_MS)) &&
@@ -322,7 +375,12 @@ bool wiggleAndPreload() {
     cascade.move_absolute(FAR_GOAL1_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
     }
     scoreNoOuttake = true;
-    waitPoseThenScore(FAR_GOAL1_X, FAR_GOAL1_Y, FAR_GOAL1_THETA);
+    if (FAR_PRELOAD_DRIVE_IN_FIRST_MS > 0) // (2026-12-06, "drive it forward before the pin goes down, not after")
+        driveInThenScore("preload", FAR_GOAL1_THETA, FAR_PRELOAD_DRIVE_IN_FIRST_MS);
+    else
+    // (2026-12-06) FAR_PRELOAD_SCORE_EARLY_IN: the score waits until the robot is on the goal
+    waitPoseThenScore(FAR_GOAL1_X, FAR_GOAL1_Y, FAR_GOAL1_THETA, nullptr, POSE_EXIT_WITHIN_IN,
+                      FAR_PRELOAD_SCORE_EARLY_IN);
     farPushWhileScoring("preload", FAR_GOAL1_THETA);
     scoreNoOuttake = false;
     finishScore(true); // the full 0.3 s wait before backing off, as skills' first goal
@@ -391,6 +449,14 @@ bool toTheTunnel() {
     }
     settleTurn("along the wall", FAR_SIDE_TURN_THETA, FAR_TURN1_TIMEOUT_MS, 0, FAR_SIDE_TURN_CHAINED ? FAR_TURN_EXIT_DEG : -1);
     if (stopAsked()) return false;
+    if (FAR_STOP_BEFORE_DRIVE_IN) { // (2026-12-06) the routine ends here, facing along the wall, lined up to drive in
+        leftMotors.brake(); // HOLD
+        rightMotors.brake();
+        const lemlib::Pose at = chassis.getPose();
+        runlog::print("[auton t=%.1fs] STOP before the drive in (FAR_STOP_BEFORE_DRIVE_IN) at (%.2f, %.2f) heading %.1f\n",
+                      runS(), at.x, at.y, at.theta);
+        return false;
+    }
     // FROM HERE: TAUGHT BY HAND (2026-11-27, second teaching run). The routine was stopped right here, after the
     // turn above, at (-1.37, -4.42) facing 87.0, and the robot was pushed through the rest with a tap of Y at each
     // step:
@@ -551,6 +617,14 @@ bool intoTheTunnel(std::uint32_t& closedAtOut) {
     runlog::print("[auton t=%.1fs] claw closed again, before the last move (sensor %d mm)\n", runS(),
                 static_cast<int>(clawSensor.get_distance()));
     }
+    if (FAR_STOP_BEFORE_GRAB_DRIVE) { // (2026-12-06) the routine ends here: turned to the tunnel, before its drive in
+        leftMotors.brake(); // HOLD
+        rightMotors.brake();
+        const lemlib::Pose at = chassis.getPose();
+        runlog::print("[auton t=%.1fs] STOP before the drive into the tunnel (FAR_STOP_BEFORE_GRAB_DRIVE) at (%.2f, "
+                      "%.2f) heading %.1f\n", runS(), at.x, at.y, at.theta);
+        return false;
+    }
     // (a right-side-only swing back to 40 here, which pulled the robot out between the two goes in, was taken out on
     // 2026-11-27)
     // AFTER THE PIN: one more movement, shown by hand after a full run (2026-11-27, one Y mark, the robot pushed
@@ -572,10 +646,30 @@ bool intoTheTunnel(std::uint32_t& closedAtOut) {
             closedAt = grabPin(at.x + FAR_GRAB_IN * std::sin(rad), at.y + FAR_GRAB_IN * std::cos(rad), ahead,
                                POSE_EXIT_WITHIN_IN, PIN12_CATCH_AFTER_MS, true, TO_PIN_TIMEOUT_MS,
                                PIN12_CATCH_WITHIN_IN);
+        } else if (FAR_GRAB_PUSH_ONLY) {
+            // (2026-12-06) no drive in: the right-side push below does the grab, with the intake on from its start
+            xMotors.move_velocity(subsystems::rpm(100));
+            runlog::print("[auton t=%.1fs] no drive in (FAR_GRAB_PUSH_ONLY): right push only\n", runS());
         } else
         easeDrive(FAR_GRAB_TURN ? "goes in" : "drives a little", FAR_GRAB_TURN ? FAR_GRAB_IN : at.distance(after),
-                  ahead, ahead, FAR_LAST_DRIVE_MAX_MS, FAR_GOT_PIN_MM,
+                  ahead, ahead - FAR_GRAB_RIGHT_MORE_DEG, FAR_LAST_DRIVE_MAX_MS, FAR_GOT_PIN_MM,
                   FAR_INTAKE_AFTER_MS, FAR_PUSH_RIGHT_ON_STALL);
+        if (!l1Grab && FAR_GRAB_END_RIGHT_MS > 0 && !stopAsked()) { // the right side in a bit (FAR_GRAB_END_RIGHT_*)
+            const float h0 = chassis.getPose().theta;
+            const std::uint32_t pushAt = pros::millis();
+            if (FAR_GRAB_END_LEFT_COAST) leftMotors.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST); // free, as the stick
+            leftMotors.brake(); // HOLD, or free to roll with FAR_GRAB_END_LEFT_COAST
+            while (pros::millis() - pushAt < static_cast<std::uint32_t>(FAR_GRAB_END_RIGHT_MS) && !stopAsked()) {
+                rightMotors.move(FAR_GRAB_END_RIGHT_POWER);
+                pros::delay(10);
+            }
+            leftMotors.set_brake_mode_all(pros::E_MOTOR_BRAKE_HOLD);
+            leftMotors.brake();
+            rightMotors.brake();
+            runlog::print("[auton t=%.1fs] right side in %d ms at %d: heading %.1f -> %.1f, sensor %d mm\n", runS(),
+                          FAR_GRAB_END_RIGHT_MS, FAR_GRAB_END_RIGHT_POWER, h0, chassis.getPose().theta,
+                          static_cast<int>(clawSensor.get_distance()));
+        }
         if (!l1Grab && FAR_LAST_GRAB_OPEN) { // the open-claw grab: close on it now (the intake stops with it)
             grabClose();
             closedAt = pros::millis();
@@ -706,7 +800,7 @@ void scoreTunnelPin(std::uint32_t closedAt) {
     // the lift starts up now, during the turn, instead of at the start of the drive to the goal
     // (2026-12-03: skills' whole second score here, its fast turn and lifting during the drive, was tried for a
     // moment and taken out: the turn and lift stay as they were, only the score is softer, FAR_SCORE2_SOFT)
-    cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
+    if (FAR_LIFT_AFTER_DRIVE_STARTS_MS <= 0) cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
     // (2026-12-06, evening) the cup goes to mark 7's point (FAR_SCORE3_*), square on the goal, and the drive there
     // starts straight from the back-out with no turn on the spot first (the drive curves round itself; FAR_SCORE3_ON).
     // Otherwise the point of 2026-12-03 (FAR_SCORE2_*) and the turn to face it, as before
@@ -715,19 +809,43 @@ void scoreTunnelPin(std::uint32_t closedAt) {
     const float goalTheta = FAR_SCORE3_ON ? FAR_SCORE3_THETA : FAR_SCORE2_THETA;
     if (!FAR_SCORE3_ON) {
         const lemlib::Pose at = chassis.getPose();
-        settleTurn("to the goal", lemlib::radToDeg(std::atan2(goalX - at.x, goalY - at.y)), FAR_TURN1_TIMEOUT_MS);
+        settleTurn("to the goal", lemlib::radToDeg(std::atan2(goalX - at.x, goalY - at.y)), FAR_TURN1_TIMEOUT_MS,
+                   FAR_GOAL_TURN_MIN_SPEED, FAR_GOAL_TURN_EXIT_DEG);
     }
     if (stopAsked()) return;
     scoreSoft = FAR_SCORE2_SOFT;
     scoreStallWithinIn = FAR_SCORE2_STALL_WITHIN_IN; // (2026-12-06) a stall, or the drive's end, far out is not the goal
     // (2026-12-06, "before scoring just start driving forward at 127 min speed") the drive to the goal at
     // FAR_SCORE2_MIN_SPEED at least (0 = LemLib's own slow-down, as before)
+    bool scoring = true;
+    if (FAR_SCORE2_DRIVE_IN_FIRST_MS > 0) {
+        // (2026-12-07, "do a similar drive in for scoring the last pin, like the preload") the drive to the goal
+        // scores nothing on the way: on the goal it drives in FAR_SCORE2_DRIVE_IN_FIRST_MS, then the lift comes down.
+        // The lift goes up FAR_LIFT_AFTER_DRIVE_STARTS_MS into the drive, as before
+        while (macros::isRunning(macros::Macro::ResetAll) && !stopAsked()) pros::delay(10);
+        const float lead = FAR_SCORE3_ON ? FAR_SCORE3_LEAD : 0.6f;
+        chassis.moveToPose(goalX, goalY, goalTheta, FAR_SCORE3_ON ? TO_FAR_SCORE3_TIMEOUT_MS : TO_FAR_GOAL1_TIMEOUT_MS,
+                           {.forwards = true, .lead = lead, .minSpeed = FAR_SCORE2_MIN_SPEED});
+        const std::uint32_t driveStart = pros::millis();
+        bool lifted = false;
+        scoring = driveInThenScore("first pin", goalTheta, FAR_SCORE2_DRIVE_IN_FIRST_MS, [&] {
+            if (lifted || pros::millis() - driveStart < static_cast<std::uint32_t>(FAR_LIFT_AFTER_DRIVE_STARTS_MS))
+                return;
+            lifted = true;
+            cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
+            runlog::print("[auton t=%.1fs] lift up to %.0f, %d ms into the drive\n", runS(), AUTON_LEVEL1_DEG,
+                          FAR_LIFT_AFTER_DRIVE_STARTS_MS);
+        }, goalX, goalY, FAR_SCORE2_STALL_WITHIN_IN);
+    } else {
+    liftDriveLiftDelayMs = FAR_LIFT_AFTER_DRIVE_STARTS_MS; // (2026-12-06) the lift waits until the drive is under way
     liftDrive(AUTON_LEVEL1_DEG, goalX, goalY, goalTheta,
               FAR_SCORE3_ON ? TO_FAR_SCORE3_TIMEOUT_MS : TO_FAR_GOAL1_TIMEOUT_MS,
               closedAt, 127, LIFT_PERCENT, POSE_EXIT_WITHIN_IN, macros::NO_PLACE_FLOOR, SCORE_EARLY_IN, 0, 0,
               FAR_SCORE3_ON ? FAR_SCORE3_LEAD : 0.6f, 0, 127, false, FAR_SCORE2_MIN_SPEED);
+    liftDriveLiftDelayMs = 0;
+    }
     scoreStallWithinIn = 0;
-    farPushWhileScoring("first pin", goalTheta);
+    if (scoring) farPushWhileScoring("first pin", goalTheta);
     scoreSoft = false;
     finishScore();
 }

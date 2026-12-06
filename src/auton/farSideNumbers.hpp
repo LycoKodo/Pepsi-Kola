@@ -35,8 +35,48 @@ constexpr int FAR_BACK_TIMEOUT_MS = 1000;
 constexpr bool FAR_PRELOAD_LINEUP = true; // false = back FAR_BACK_IN, then the curve to the goal, as before
 constexpr int FAR_LINEUP_BACK_TIMEOUT_MS = 1500; // the 15.3 in back-off: 1.0 s in the simulator
 constexpr int FAR_GOAL1_TURN_TIMEOUT_MS = 1300; // as FAR_TURN1_TIMEOUT_MS: an 87 deg turn, 0.9 s in the simulator
-constexpr float FAR_GOAL1_TAUGHT_X = 11.89;
-constexpr float FAR_GOAL1_TAUGHT_Y = -14.76;
+// (2026-12-06, "the first preload point is too far right now, make it 3 inches left") the taught point, and with it
+// the back-off line and the goal point, moved FAR_GOAL1_LEFT_IN to the robot's left (facing 87.3: left is
+// (-0.0471, 0.9989)). 0 = the taught point, 11.89, -14.76
+// (2026-12-06, "it doesn't drive all the way in, it drives in after the pin already missed") the preload's score
+// starts this far out at most. It was SCORE_EARLY_IN (4): the 22:40 run started it 3.9 in out, the drive stopped as
+// the claw opened (3.2 in short, 11.6 deg twisted) and the push came after. 0 = only when the robot stalls on the
+// goal (or the drive ends)
+constexpr float FAR_PRELOAD_SCORE_EARLY_IN = 0;
+// (2026-12-06, "drive it forward before the pin goes down, not after") > 0: the drive to the preload goal ends (or
+// stalls on the goal) without scoring, the robot drives in at FAR_PUSH_POWER this long, and only then the lift goes
+// down, still pushing. 0 = scoring from inside the drive (FAR_PRELOAD_SCORE_EARLY_IN)
+constexpr int FAR_PRELOAD_DRIVE_IN_FIRST_MS = 300;
+// (2026-12-07) the same for the last score (the tunnel pin): no score on the way, on the goal it drives in this long
+// at FAR_PUSH_POWER, then the lift comes down. 0 = liftDrive's score (starts SCORE_EARLY_IN out), as before
+constexpr int FAR_SCORE2_DRIVE_IN_FIRST_MS = 300;
+// (2026-12-06, "when grabbing, instead of just going straight forward, push the right drivetrain a bit more") the
+// grab's drive into the tunnel ("drives a little") eases its heading this many degrees LEFT over the drive, so the
+// right side runs a little faster than the left the whole way. 0 = straight, as before
+constexpr float FAR_GRAB_RIGHT_MORE_DEG = 0; // (5 tried for a moment, 2026-12-06)
+// (2026-12-06, "just line up and then when it stalls just drive the right side in a bit") once the grab's drive has
+// ended (on the pin, stalled, or its time), the left side holds and the right side alone drives in at
+// FAR_GRAB_END_RIGHT_POWER for FAR_GRAB_END_RIGHT_MS. 0 ms = none, as before
+// (2026-12-06, 23:13: copied from the driver showing it on the sticks: right stick 62-66 for about 550 ms, left
+// stick at 0 with the left side coasting (it rolled on at 15-27 rpm), turned 15.6 deg left and went about 2.5 in.
+// Was: right 100 for 300 ms with the left side held)
+// (2026-12-06, "make the right stronger, it needs to be stronger in auton, like 90% max") 90% of 127; it was 64,
+// the driver's stick, which turned it only 1.5 deg against the pin
+constexpr int FAR_GRAB_END_RIGHT_POWER = 114; // of 127
+constexpr int FAR_GRAB_END_RIGHT_MS = 1000; // (550 before, 2026-12-07: "drive in longer like 1 second"; off for a moment 2026-12-06)
+// the routine stops after the turn along the wall, before the drive in (2026-12-06, for a moment). false = runs on
+constexpr bool FAR_STOP_BEFORE_DRIVE_IN = false;
+// (2026-12-06, "pause it right before the drive in after you turn") the routine stops after the turn back to the
+// tunnel, with the claw closed, before the drive into the tunnel ("drives a little"). false = runs on
+constexpr bool FAR_STOP_BEFORE_GRAB_DRIVE = false; // (true for a moment, 2026-12-06)
+// (2026-12-06, "try just right push only, no drive in") after the turn back to the tunnel: no drive into the tunnel,
+// only the right-side push (FAR_GRAB_END_RIGHT_*), with the intake on from its start. false = the drive in, then
+// the push
+constexpr bool FAR_GRAB_PUSH_ONLY = true;
+constexpr bool FAR_GRAB_END_LEFT_COAST = true; // false = the left side held (HOLD) during it
+constexpr float FAR_GOAL1_LEFT_IN = 4; // (2026-12-06: 3, then "left 1 more inch")
+constexpr float FAR_GOAL1_TAUGHT_X = 11.89f - FAR_GOAL1_LEFT_IN * 0.0471f;
+constexpr float FAR_GOAL1_TAUGHT_Y = -14.76f + FAR_GOAL1_LEFT_IN * 0.9989f;
 constexpr float FAR_GOAL1_THETA = 87.3; // was 90
 constexpr float FAR_GOAL1_PAST_IN = 2.6;
 constexpr float FAR_GOAL1_AIM_RIGHT_IN = FAR_PRELOAD_LINEUP ? 0.0f : 1.0f; // (1.0 with the curve)
@@ -104,7 +144,7 @@ constexpr bool FAR_SIDE_TURN_CHAINED = true; // false (settled) tried 2026-12-03
 // runs at 12.46 ended the drive in at (11.74, -1.98) and (11.67, -1.76) facing 84.2, 0.73 and 0.80 in short of the
 // point (its early exit, FAR_DRIVE_IN_EXIT_IN), and turned there: 1.0 to 1.1 in short of the mark and 0.4 to 0.6 in
 // to its right. 12.46 -> 13.5, so that it ends at about 12.75. Not yet run
-constexpr float FAR_IN_X = 13.5;
+constexpr float FAR_IN_X = 13.5; // (2026-12-06: 13.0 tried, "0.5 less": ended at 12.34, "didn't go far enough in"; at 13.5 the 22:40 run ended at 12.79)
 // (2026-12-06) this far to the robot's right (facing 86.9, right is (0.0541, -0.9985)): too close to the wall.
 // (A 2 in move back made here the same day was dropped for the 10.46 above, pulled from the team's push)
 // (same day, evening) 0.25 -> 0 with the taught y below. If it rubs the wall on the way in, this moves it back right
@@ -197,14 +237,19 @@ constexpr bool FAR_HOME_LIFT_AFTER_PRELOAD = true;
 // is what it was in a match and in the run that caught the pin; lower it here if the claw is still too high
 // (2026-12-06, "make it the taller b height, like the one before changes today") the driver's B as it was this
 // morning, CASCADE_LOAD + 200 = 290 (B is 150 above now). subsystems::CASCADE_LOAD (90) before
-constexpr double FAR_GRAB_B_EXTRA_DEG = 200;
+constexpr double FAR_GRAB_B_EXTRA_DEG = 185; // (200 = 290 first; 2026-12-07 "a tiny bit too high", 15 less: 275)
 constexpr double FAR_GRAB_LIFT_DEG = subsystems::CASCADE_LOAD + FAR_GRAB_B_EXTRA_DEG; // see farSide()
 // the spin back to FAR_BACK45_THETA before backing out. (2026-12-03: it got stuck in the tunnel, 1.3 s and short of
 // 45; false, backing straight out the way it points, was tried for a moment: "won't work")
 constexpr bool FAR_BACK45_TURN = true;
 // the lift starts up to the last score's height (AUTON_LEVEL1_DEG) as that turn starts, not after the back-off
 // (2026-12-03). false = after the back-off, as before
-constexpr bool FAR_LIFT_ON_TURN_OUT = true;
+// (2026-12-06, "it backs up and then goes to the point, only start lifting the lift 400 ms after it starts going to
+// the point") false, and no lift during the turn to the goal either: FAR_LIFT_AFTER_DRIVE_STARTS_MS
+constexpr bool FAR_LIFT_ON_TURN_OUT = false;
+// the last score's lift starts up this long after the drive to the goal starts (0 = with the turn to the goal and
+// the drive's start, as before)
+constexpr int FAR_LIFT_AFTER_DRIVE_STARTS_MS = 200; // (400 first, 2026-12-06: "a bit too late")
 // before that turn: the lift up to FAR_UNSTICK_LIFT_DEG, waiting FAR_UNSTICK_LIFT_WAIT_MS (2026-12-03). Stuck runs got
 // free at the turn to the goal, the first move after the lift starts up to 625. 0 = no lift, as before
 constexpr double FAR_UNSTICK_LIFT_DEG = 0; // (200 tried 2026-12-03, reverted)
@@ -274,9 +319,14 @@ constexpr float FAR_WAY_MAX_SPEED = 127; // of 127
 // to 76. A line-up point with turns on the spot (turn, drive, turn, drive) came in square too but took 3.4 to
 // 3.6 s, which puts the run over 15 s. AIM_RIGHT: on the line the simulator meets it 0.0 to 0.1 in left; the robot
 // missed the preload's curve about 0.6 in further left than the simulator did, half an inch for that
-constexpr bool FAR_SCORE3_ON = true; // false = FAR_SCORE2_* and the turn to face it, as before
-constexpr float FAR_SCORE3_TAUGHT_X = 12.89;
-constexpr float FAR_SCORE3_TAUGHT_Y = -16.28;
+// (2026-12-06, 22:40 run: from the back-out at heading 94.6 the drive with no turn first swung round to 180 and
+// ended 15.6 in from the point, so it never scored; "make it like before when it did score at the end") off
+constexpr bool FAR_SCORE3_ON = false; // false = FAR_SCORE2_* and the turn to face it, as before
+// (2026-12-06, "scoring point is also too far, make same as preload point") moved FAR_SCORE3_LEFT_IN to the robot's
+// left, as the preload's (FAR_GOAL1_LEFT_IN; facing 82.1: left is (-0.1374, 0.9905)). 0 = the taught 12.89, -16.28
+constexpr float FAR_SCORE3_LEFT_IN = FAR_GOAL1_LEFT_IN;
+constexpr float FAR_SCORE3_TAUGHT_X = 12.89f - FAR_SCORE3_LEFT_IN * 0.1374f;
+constexpr float FAR_SCORE3_TAUGHT_Y = -16.28f + FAR_SCORE3_LEFT_IN * 0.9905f;
 constexpr float FAR_SCORE3_THETA = 82.1;
 constexpr float FAR_SCORE3_PAST_IN = 2.6;
 constexpr float FAR_SCORE3_AIM_RIGHT_IN = 0.5; // (1.0 from mark 6)
@@ -314,6 +364,11 @@ constexpr float FAR_TURN_EXIT_DEG = 2;
 // it ends as soon as it reaches or passes the heading. 0 = a normal LemLib turn, as before (2026-12-03: 450 to
 // 620 ms then)
 constexpr int FAR_BACK_TO_TUNNEL_MIN_SPEED = 50;
+// (2026-12-06) the turn to the last goal after the back-up: it crept the last 5-7 deg and ran out its whole 1.3 s
+// twice (23:20 and 23:30 runs; 570-810 ms before). Now at FAR_GOAL_TURN_MIN_SPEED at least, ending within
+// FAR_GOAL_TURN_EXIT_DEG. Min speed 0 = a normal LemLib turn to within FAR_TURN_EXIT_DEG (2), as before
+constexpr int FAR_GOAL_TURN_MIN_SPEED = 50;
+constexpr float FAR_GOAL_TURN_EXIT_DEG = 5;
 // ...and gives up after this long (it had FAR_TURN1_TIMEOUT_MS, 1300: on 2026-12-03 it sat stuck that long without
 // moving once; good runs take 420 to 620 ms)
 constexpr int FAR_BACK_TO_TUNNEL_TIMEOUT_MS = 700;

@@ -150,6 +150,7 @@ void startScore() {
 }
 bool scoreSquareUp = false;
 float scoreStallWithinIn = 0;
+int liftDriveLiftDelayMs = 0;
 
 void waitPoseThenScore(float x, float y, float theta, const std::function<void()>& eachTick,
                        float exitWithin, float earlyIn, int stallWaitMs,
@@ -438,7 +439,16 @@ void liftDrive(double liftDeg, float x, float y, float theta, int timeoutMs, std
     scoreFloorDeg = placeFloorDeg;
     // B's reset must be over before lifting, or the two fight over the lift (normally long over by now)
     while (macros::isRunning(macros::Macro::ResetAll)) pros::delay(10);
-    cascade.move_absolute(liftDeg, subsystems::rpm(liftPercent));
+    const std::uint32_t driveStart = pros::millis();
+    bool lifted = liftDriveLiftDelayMs <= 0;
+    if (lifted) cascade.move_absolute(liftDeg, subsystems::rpm(liftPercent));
+    // (liftDriveLiftDelayMs) the lift up once the drive has been going that long, checked every 10 ms below
+    auto liftWhenDue = [&] {
+        if (lifted || pros::millis() - driveStart < static_cast<std::uint32_t>(liftDriveLiftDelayMs)) return;
+        lifted = true;
+        cascade.move_absolute(liftDeg, subsystems::rpm(liftPercent));
+        runlog::print("[auton t=%.1fs] lift up to %.0f, %d ms into the drive\n", runS(), liftDeg, liftDriveLiftDelayMs);
+    };
     // theta NAN: a plain drive to the point (moveToPoint), no final heading to curve round to (goal 2, 2026-11-30)
     if (std::isnan(theta)) chassis.moveToPoint(x, y, timeoutMs, {.forwards = true, .maxSpeed = maxSpeed});
     else chassis.moveToPose(x, y, theta, timeoutMs,
@@ -479,7 +489,8 @@ void liftDrive(double liftDeg, float x, float y, float theta, int timeoutMs, std
             chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
         }
     }
-    waitPoseThenScore(x, y, theta, [closedAt] {
+    waitPoseThenScore(x, y, theta, [closedAt, &liftWhenDue] {
+        liftWhenDue();
         if (pros::millis() - closedAt >= AUTON_INTAKE_AFTER_GRAB_MS) xMotors.brake();
     }, exitWithin, earlyIn, stallWaitMs, pushOnIn, stallEndsDrive);
     scoreFloorDeg = macros::NO_PLACE_FLOOR; // (startScore has already passed it on)

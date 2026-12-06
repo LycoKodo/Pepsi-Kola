@@ -25,11 +25,19 @@ using namespace auton; // the shared numbers (this header is included by one rou
 
 // at the start: toggleB turns this far, motor degrees
 constexpr double START_TOGGLE_DEG = 360;
-constexpr int END_WIGGLE_FIRST_BACK_MS = 200; // skills' end wiggle: a back this long before its first forward (2026-12-06)
+constexpr int END_WIGGLE_FIRST_BACK_MS = 200; // skills' end wiggle: a back this long before its first forward (2026-12-06; 350 tried for a moment)
+// (2026-12-07, "the first forward doesn't go far enough") the end wiggle's first forward, after that back. WIGGLE_MS
+// (200) before; the second back and the last forward are unchanged
+constexpr int END_WIGGLE_FIRST_FORWARD_MS = 500; // (300 first, 2026-12-07: still not far enough)
+// (2026-12-07) the second back and the last forward, longer: in the run with 500 above the second back (200) still
+// moved the robot +3.35 in FORWARD (it was still rolling from the forward before it) and the last forward (400) only
+// +1.12 in. WIGGLE_MS (200) and WIGGLE_LAST_MS (400) before
+constexpr int END_WIGGLE_SECOND_BACK_MS = 400;
+constexpr int END_WIGGLE_LAST_FORWARD_MS = 550;
 
 // first goal: drive here, lifting on the way, and score
-constexpr float GOAL_X = -13.27;
-constexpr float GOAL_Y = 20.6;
+constexpr float GOAL_X = -13.77; // (2026-12-07: -13.27, then 0.5 in left; facing 0, left is -x)
+constexpr float GOAL_Y = 20.1; // (2026-12-07: 20.6, then 0.5 in back; facing 0, back is -y)
 constexpr float GOAL_THETA = 0;
 // (2026-12-06) 2000 -> 5000: the robot starts against the wall and sometimes hangs on it before it gets away ("it
 // usually does, but it just takes a while, and it's not predictable"). At 2000 a slow get-away left the drive out of
@@ -155,13 +163,13 @@ constexpr float PIN5_END_X = 4.1; // 3.6 a little short (2026-11-30) (not used n
 // ends still moving at PIN5_CREEP_POWER) and carries straight on at PIN5_CREEP_POWER, no stop between, until the claw
 // touches the loader (both sides under PIN5_TOUCH_RPM for PIN5_TOUCH_MS), then backs off PIN5_BACK_OFF_IN: the spot
 // to intake from. Gives up creeping after PIN5_CREEP_MAX_IN or PIN5_CREEP_MAX_MS
-constexpr float PIN5_CREEP_FROM_X = 0;    // about 4 in before where the right spot was (x 3.6-4.3 by the odometry)
+constexpr float PIN5_CREEP_FROM_X = 2;    // (0 before, 2026-12-07: creep 2 in shorter) about 4 in before where the right spot was (x 3.6-4.3 by the odometry)
 // 32 (2026-11-30): at 25 the creep was so slow its normal speed was near PIN5_TOUCH_RPM: once it "touched" 4 in early
 // (x 1.5, no pin), once it never felt the loader at all
 // pin 5: the lift keeps going down (and outtakes) through the 0.3 s after letting go, as the preload. false = off
 constexpr bool PIN5_DOWN_AFTER_LET_GO = false;
 constexpr double PIN5_LIFT_OFF_FLOOR_DEG = 60; // pin 5's grab: this far above the bottom (2026-12-05: 20 still dragged; 40, then 60)
-constexpr int PIN5_CREEP_POWER = 32;      // out of 127, about 25%
+constexpr int PIN5_CREEP_POWER = 45;      // out of 127, about 35% (32 before, 2026-12-07: faster creep)
 // and the drive in before the creep goes at most this fast (full speed, 127, before, 2026-11-30)
 constexpr float PIN5_IN_MAX_SPEED = 90;
 constexpr double PIN5_TOUCH_RPM = 40;     // motor rpm; creeping is about 150
@@ -411,6 +419,11 @@ constexpr float GOAL5_SIDE_RETURN_SLOW_IN = 3;
 // distance it drove in
 constexpr float GOAL5_SIDE_RETURN_BACK_IN = 7;
 constexpr int GOAL5_SIDE_TURN_TIMEOUT_MS = 1300; // about 120 deg
+// (2026-12-07) the turn at goal 2's side (about 135 deg, clockwise) at this speed at least (of 127), ending within
+// GOAL5_SIDE_TURN_EXIT_DEG; the drive in after it steers onto the goal's line itself. 0 = a normal LemLib turn ending
+// within GOAL5_FAST_TURN_EXIT_DEG (3), as before
+constexpr int GOAL5_SIDE_TURN_MIN_SPEED = 50;
+constexpr float GOAL5_SIDE_TURN_EXIT_DEG = 3; // (5 for one build, 2026-12-07)
 // and the x pin 5's grab ended at (2026-12-04): every back-up to the turn spot is GOAL5_SIDE_BACK_IN from this, not from
 // where that cycle's grab ended (GOAL5_SIDE_BACK_FROM_PIN5_X). Pin 7's grab once ended 5.7 in short (x -5.7 against
 // pin 5's -0.2), and the turn spots for pins 7 and 8 moved 5-6 in back with it. false = from each grab, as before
@@ -443,7 +456,7 @@ constexpr bool GOAL5_SIDE_BACK_HOLD_90 = true;
 // GOAL5_SIDE_SLOW_IN) and is not braked: GOAL5_SIDE_CHAINED_EARLY_IN before the spot's x it lets go (COAST) and the turn
 // to goal 2's side starts at once, the robot still rolling back through the turn. Each took 1.6-1.7 s (back, slow for
 // the last 10 in, stop, turn). false = slow, braked, then the turn
-constexpr bool GOAL5_SIDE_BACK_CHAINED = false; // (true tried 2026-12-04, not run: "too risky to chain")
+constexpr bool GOAL5_SIDE_BACK_CHAINED = true; // (false 2026-12-04 to 12-07: "too risky to chain"; true again 2026-12-07 to try)
 // (2026-12-04, time) the back-up from the loader (not chained): slow for only the last GOAL5_SIDE_BACK_SLOW_IN, at
 // GOAL5_SIDE_BACK_SLOW_SPEED, then braked (was the last GOAL5_SIDE_SLOW_IN 10 at GOAL5_SIDE_SLOW_SPEED 60, half the way)
 constexpr float GOAL5_SIDE_BACK_SLOW_IN = 5;
@@ -584,7 +597,7 @@ constexpr float PIN4_SCORE_EARLY_IN = 0;
 constexpr double PIN4_LIFT_EXTRA_DEG = 0;
 // pin 4's score: once the robot stalls against the goal it keeps pushing this long before the score starts
 // (2026-11-30)
-constexpr int PIN4_STALL_WAIT_MS = 300;
+constexpr int PIN4_STALL_WAIT_MS = 600; // (300 before; 2026-12-07 "pin 4, make it so that before scoring it waits")
 // pin 4's score: the robot waits this long after the scoring motion ends before backing away (2026-12-04)
 constexpr int PIN4_AFTER_SCORE_MS = 300;
 // pin 5's score: settles this long against goal 2 (pushing gently) before the score starts (2026-12-04)
@@ -606,7 +619,9 @@ constexpr double STACK_PLACE_FLOOR_DEG = 300; // pins 3 and 7
 // pin 5's score (the first on goal 2, empty): a landing only counts at or below this lift height (2026-12-03: it let
 // go at 91, the pin on the rim). A guess, not yet measured: the [place] line shows where it lets go.
 // macros::NO_LAND_BELOW = as before
-constexpr double PIN5_LAND_BELOW_DEG = 20;
+// (2026-12-07) off: no other score uses such a limit, and goal 2 with the pin in stops the lift at 31-44, so every
+// pin 5 score sat out the 400 ms stuck timer (7 of 7 logged). 20 before
+constexpr double PIN5_LAND_BELOW_DEG = macros::NO_LAND_BELOW;
 // pin 1's score, the same (2026-12-05): the landing check let go at 158 (62, 98, 125 on earlier runs), too early.
 // Standing still above it for 0.4 s still lets go there
 // 50 at first: the pin bottoms out on the goal at 49-72, so it mostly waited out the 0.4 s (1.1-1.5 s scores, 2026-12-05)
@@ -636,6 +651,11 @@ constexpr bool PIN1_SQUARE_UP = false; // false = pin 1 scores where it stalls, 
 // (docs/logs/spin_tune_1206.log) missed. The push after it (PRELOAD_PUSH_POWER) does hold the heading, but only once
 // the lift is already coming down. false = scores where it stalls, as before
 constexpr bool PRELOAD_SQUARE_UP = true;
+// (2026-12-07, "for scoring the preload, it sometimes doesn't reach the point properly") the preload's score starts
+// this far out at most. It was SCORE_EARLY_IN (4): the last two runs started 4.0 in out and the drive ended 1.9 and
+// 2.2 in short as the claw opened. 0 = only once the robot stalls on the goal (then the square-up, then the score),
+// as farside's preload
+constexpr float PRELOAD_SCORE_EARLY_IN = SCORE_EARLY_IN; // (0 tried for a moment 2026-12-07, not run: "no, it just doesn't line up")
 
 // Pins 3-8 all come off the same spot, so where the claw catches one is a fixed place on the field. The first such
 // catch of the run (pin 3) sets the reference; every later one puts the odometry back onto it, so the drift on
@@ -741,7 +761,7 @@ constexpr int PIN34_LINEUP_TIMEOUT_MS = 1500;
 constexpr int PIN34_LINEUP_TURN_TIMEOUT_MS = 900;
 // (2026-12-04) one curved move onto the spot ending facing GOAL3_THETA. false = the drive to the spot and the turn
 // (that worked well but stopped dead at the spot: it is now chained, below)
-constexpr bool PIN34_LINEUP_SMOOTH = false;
+constexpr bool PIN34_LINEUP_SMOOTH = true; // (2026-12-07: tried, "try smooth version"; false before)
 // the drive to the spot never slows below this (chained into the turn; LemLib's own slowing to a stop at the spot was
 // the "sudden stop", 2026-12-04), and the drive and the turn hand over coasting, not braking
 // pin 4 (the lift all the way up): the line-up drive and turn gentler, so it doesn't rock (2026-12-04: it tipped back and
@@ -887,7 +907,15 @@ constexpr int PIN9_SIDESTEP_TIMEOUT_MS = 1000;
 // holds the heading itself, so it corrects what's left
 constexpr float PIN9_SIDESTEP_EXIT_IN = 2;
 constexpr float PIN9_BACK_IN = 45; // (47 before, 2026-12-04: 2 in shorter)
-constexpr int PIN9_BACK_POWER = 110;       // out of 127
+// (2026-12-07) the straight back goes to a fixed x on the field instead of a fixed distance (PIN9_BACK_IN, now the
+// fallback when PIN9_BACK_TO_FIXED_X is false). A run whose pin 9 grab missed and pushed on to x 14 backed its 45 in
+// from there and ended at x -44.8 instead of about -59: the end score went in 14 in off its line.
+// The robot rolls on about PIN9_BACK_ROLL_IN after the motors let go: with PIN9_BACK_IN 45 it travelled 57-60 in
+// (three runs), so the motors stop that much before PIN9_BACK_TO_X
+constexpr bool PIN9_BACK_TO_FIXED_X = false; // (true for one build, 2026-12-07: swapped back)
+constexpr float PIN9_BACK_TO_X = -59;  // where it should end: the two good runs ended at -59.2 and -58.6
+constexpr float PIN9_BACK_ROLL_IN = 13;
+constexpr int PIN9_BACK_POWER = 127;       // out of 127 (110 before, 2026-12-07: "faster when not close to the point")
 constexpr int PIN9_BACK_SLOW_POWER = 45;   // for the last PIN9_BACK_SLOW_IN, to stop on 47
 constexpr float PIN9_BACK_SLOW_IN = 6;
 constexpr int PIN9_BACK_TIMEOUT_MS = 2500;
@@ -902,6 +930,11 @@ constexpr int END_BACK_POWER = 127; // out of 127 (80 before, 2026-12-04: "make 
 constexpr int END_BACK_TIMEOUT_MS = 1500;
 constexpr float END_THETA = 180;
 constexpr int END_TURN_TIMEOUT_MS = 1300;
+// (2026-12-07, "speed up the end turn") the 180 deg turn before the last drive at END_TURN_MIN_SPEED at least (of
+// 127), ending within END_TURN_EXIT_DEG (the straight drive after it holds 180 itself). It took about 0.9 s. 0 = a
+// normal LemLib turn ending within FAST_TURN_EXIT_DEG (3), as before
+constexpr int END_TURN_MIN_SPEED = 50;
+constexpr float END_TURN_EXIT_DEG = 5;
 constexpr float END_X = -51; // 2 in to the robot's right facing 180 (-x) from -50, then 1 in back left (+x) (2026-12-04)
 constexpr float END_Y = -11; // forward (facing 180): -3, -5, -7, then 4 in more (2026-12-04: -3 ended at y -1.4 to -2.0, short; -5 still short)
 constexpr int END_DRIVE_TIMEOUT_MS = 3000;
@@ -924,10 +957,10 @@ constexpr int END_FINAL_SLOW_POWER = 45;
 constexpr float END_FINAL_SLOW_IN = 6;
 constexpr int END_FINAL_TIMEOUT_MS = 2500;
 constexpr float END_IN_MAX_IN = 35;        // the score starts here if it hasn't stalled first (55 before, 2026-12-04)
-constexpr int END_IN_POWER = 100;          // out of 127 (first guess)
+constexpr int END_IN_POWER = 127;          // out of 127 (100 before, 2026-12-07: "make it faster")
 constexpr int END_IN_END_POWER = 60;       // eased down to over the last END_IN_EASE_IN of END_IN_MAX_IN
 constexpr float END_IN_EASE_IN = 8; // (20 before, 2026-12-04: held 100 longer)
-constexpr int END_IN_RAMP_PER_TICK = 6;    // 0 to 100 in ~0.17 s
+constexpr int END_IN_RAMP_PER_TICK = 10;   // 0 to 127 in ~0.13 s (6 before, 2026-12-07)
 constexpr int END_IN_TIMEOUT_MS = 3000;
 
 // TEST (2026-11-30): true = skills starts at pin 4's goal point and runs from pin 5's back-up on (place the robot

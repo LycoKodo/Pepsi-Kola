@@ -525,15 +525,24 @@ void backOntoGoal5Line(bool stopIntake = true, double liftDeg = -1, float backIn
             // chained (2026-12-02): ends once within GOAL5_FAST_TURN_EXIT_DEG, and the drive in (a moveToPoint along
             // GOAL5_SIDE_THETA) steers the rest. (Settled, then an exact turn to within EXACT_TURN_DEG, was used the
             // same day: LemLib's turn was already within 0.5 deg, the exact turn only cost 80 ms)
+            const std::uint32_t turnStart = pros::millis();
+            // (2026-12-07) at GOAL5_SIDE_TURN_MIN_SPEED at least, ending within GOAL5_SIDE_TURN_EXIT_DEG (0 = as before)
+            const float exitDeg = GOAL5_SIDE_TURN_MIN_SPEED > 0 ? GOAL5_SIDE_TURN_EXIT_DEG : GOAL5_FAST_TURN_EXIT_DEG;
+            if (GOAL5_SIDE_TURN_MIN_SPEED > 0)
+                chassis.turnToHeading(goal5SideThetaNow, GOAL5_SIDE_TURN_TIMEOUT_MS,
+                                      {.direction = lemlib::AngularDirection::CW_CLOCKWISE,
+                                       .minSpeed = GOAL5_SIDE_TURN_MIN_SPEED, .earlyExitRange = exitDeg});
+            else
             chassis.turnToHeading(goal5SideThetaNow, GOAL5_SIDE_TURN_TIMEOUT_MS,
                                   {.direction = lemlib::AngularDirection::CW_CLOCKWISE});
             while (chassis.isInMotion() &&
-                   std::fabs(lemlib::angleError(goal5SideThetaNow, chassis.getPose().theta, false)) >
-                       GOAL5_FAST_TURN_EXIT_DEG &&
+                   std::fabs(lemlib::angleError(goal5SideThetaNow, chassis.getPose().theta, false)) > exitDeg &&
                    !stopAsked())
                 pros::delay(10);
             chassis.cancelMotion();
             chassis.waitUntilDone();
+            runlog::print("[auton t=%.1fs] goal 2's side: the turn to %.1f took %lu ms\n", runS(), goal5SideThetaNow,
+                          static_cast<unsigned long>(pros::millis() - turnStart));
         }
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD); // (COAST through the chained turn)
         goal5SideTurnSpot = chassis.getPose();
@@ -1144,7 +1153,7 @@ void scorePreload(double liftZeroUp) {
     scoreDownAfterLetGo = true; // (2026-12-05) the lift keeps going down through the 0.3 s after letting go
     scoreStallWithinIn = PRELOAD_STALL_WITHIN_IN; // (2026-12-06) hung on the wall at the start is not the goal
     scoreSquareUp = PRELOAD_SQUARE_UP; // (2026-12-06) straight on the goal before the lift comes down
-    waitPoseThenScore(GOAL_X, GOAL_Y, GOAL_THETA);
+    waitPoseThenScore(GOAL_X, GOAL_Y, GOAL_THETA, nullptr, POSE_EXIT_WITHIN_IN, PRELOAD_SCORE_EARLY_IN);
     scoreSquareUp = false;
     scoreStallWithinIn = 0;
     scoreLandBelowDeg = macros::NO_LAND_BELOW;
@@ -1505,11 +1514,15 @@ void pin9() {
         const lemlib::Pose from = chassis.getPose();
         const std::uint32_t start = pros::millis();
         while (!stopAsked() && pros::millis() - start < PIN9_BACK_TIMEOUT_MS) {
-            const float gone = chassis.getPose().distance(from);
-            if (gone >= PIN9_BACK_IN) break;
+            // how far is left before the motors let go: to x PIN9_BACK_TO_X less the roll (PIN9_BACK_TO_FIXED_X,
+            // 2026-12-07), or PIN9_BACK_IN from where the sidestep left it (before)
+            const float left = PIN9_BACK_TO_FIXED_X
+                                   ? chassis.getPose().x - (PIN9_BACK_TO_X + PIN9_BACK_ROLL_IN)
+                                   : PIN9_BACK_IN - chassis.getPose().distance(from);
+            if (left <= 0) break;
             const float off = lemlib::angleError(GOAL2_THETA, chassis.getPose().theta, false); // + = turn clockwise
             const int turn = static_cast<int>(std::clamp(off * STRAIGHT_IN_KP, -30.0f, 30.0f));
-            const int power = gone >= PIN9_BACK_IN - PIN9_BACK_SLOW_IN ? PIN9_BACK_SLOW_POWER : PIN9_BACK_POWER;
+            const int power = left <= PIN9_BACK_SLOW_IN ? PIN9_BACK_SLOW_POWER : PIN9_BACK_POWER;
             leftMotors.move(-power + turn);
             rightMotors.move(-power - turn);
             pros::delay(10);
@@ -1537,16 +1550,33 @@ void theEnd() {
     // 0 = no back first, as before
     {
         const int powers[] = {-WIGGLE_POWER, WIGGLE_POWER, -WIGGLE_POWER, WIGGLE_POWER};
-        const int times[] = {END_WIGGLE_FIRST_BACK_MS, WIGGLE_MS, WIGGLE_MS, WIGGLE_LAST_MS};
+        const int times[] = {END_WIGGLE_FIRST_BACK_MS, END_WIGGLE_FIRST_FORWARD_MS, END_WIGGLE_SECOND_BACK_MS,
+                             END_WIGGLE_LAST_FORWARD_MS};
+        // (2026-12-07) each part's real time and how far it moved (+ forward, - back, along the heading at the
+        // start), and how fast the drive was already going when the wiggle began
+        const char* names[] = {"back", "forward", "back", "forward"};
+        const float startRpm = (leftMotors.get_actual_velocity() + rightMotors.get_actual_velocity()) / 2;
+        const float rad = lemlib::degToRad(chassis.getPose().theta);
+        float moved[4] = {};
+        std::uint32_t took[4] = {};
         for (int i = 0; i < 4 && !stopAsked(); ++i) {
             if (times[i] <= 0) continue;
+            const lemlib::Pose p0 = chassis.getPose();
+            const std::uint32_t t0 = pros::millis();
             leftMotors.move(powers[i]);
             rightMotors.move(powers[i]);
             pros::delay(times[i]);
+            const lemlib::Pose p1 = chassis.getPose();
+            took[i] = pros::millis() - t0;
+            moved[i] = (p1.x - p0.x) * std::sin(rad) + (p1.y - p0.y) * std::cos(rad);
         }
         leftMotors.brake(); // HOLD
         rightMotors.brake();
-        runlog::print("[auton t=%.1fs] wiggle done\n", runS());
+        runlog::print("[auton t=%.1fs] wiggle done: moving at %.0f rpm when it began; %s %lu ms %+.2f in, %s %lu ms "
+                      "%+.2f in, %s %lu ms %+.2f in, %s %lu ms %+.2f in\n", runS(), startRpm,
+                      names[0], static_cast<unsigned long>(took[0]), moved[0], names[1],
+                      static_cast<unsigned long>(took[1]), moved[1], names[2], static_cast<unsigned long>(took[2]),
+                      moved[2], names[3], static_cast<unsigned long>(took[3]), moved[3]);
     }
 
     // (2026-12-04) then score pin 9: straight back END_BACK_IN held on heading END_BACK_THETA, turn to END_THETA, and
@@ -1568,13 +1598,22 @@ void theEnd() {
                     chassis.getPose().distance(from), chassis.getPose().x, chassis.getPose().y,
                     std::remainder(chassis.getPose().theta, 360.0f));
         if (!stopAsked()) {
-            chassis.turnToHeading(END_THETA, END_TURN_TIMEOUT_MS);
+            const std::uint32_t turnStart = pros::millis();
+            const float turnFrom = chassis.getPose().theta;
+            if (END_TURN_MIN_SPEED > 0) // (2026-12-07) at END_TURN_MIN_SPEED at least, ending within END_TURN_EXIT_DEG
+                chassis.turnToHeading(END_THETA, END_TURN_TIMEOUT_MS,
+                                      {.minSpeed = END_TURN_MIN_SPEED,
+                                       .earlyExitRange = END_TURN_EXIT_DEG});
+            else chassis.turnToHeading(END_THETA, END_TURN_TIMEOUT_MS);
             while (chassis.isInMotion() &&
-                   std::fabs(lemlib::angleError(END_THETA, chassis.getPose().theta, false)) > FAST_TURN_EXIT_DEG &&
+                   std::fabs(lemlib::angleError(END_THETA, chassis.getPose().theta, false)) >
+                       (END_TURN_MIN_SPEED > 0 ? END_TURN_EXIT_DEG : FAST_TURN_EXIT_DEG) &&
                    !stopAsked())
                 pros::delay(10);
             chassis.cancelMotion();
             chassis.waitUntilDone();
+            runlog::print("[auton t=%.1fs] end: turned to %.0f, heading %.1f -> %.1f after %lu ms\n", runS(), END_THETA,
+                          turnFrom, chassis.getPose().theta, static_cast<unsigned long>(pros::millis() - turnStart));
         }
         chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
         if (!END_DRIVE_AND_SCORE) {

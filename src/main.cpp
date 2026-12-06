@@ -236,7 +236,7 @@ void initialize() {
                                            nullptr};
 
     // 2 = skills() (Qual tab, second button, "closeside"; farside is 3); -4 = PIN5 TEST, pins 5-8; 999 = none
-    constexpr int DEFAULT_AUTON = 3; // farside, the old farSide (2026-12-06; closeSide, 2, on 2026-12-05; none, 999, on 2026-12-04)
+    constexpr int DEFAULT_AUTON = 2; // closeside (2026-12-07; farside, 3, on 2026-12-06; closeSide, 2, on 2026-12-05; none, 999, on 2026-12-04)
     lemlib::selector::init(DEFAULT_AUTON, qualBtnmMap, AIBtnmMap, skillsBtnmMap, qualBtnmDesc, AIBtnmDesc, skillsBtnmDesc); // declaring default auton
     pidtuner::init(lemlib::selector::tabview); // PID tuning tab, added after the selector's tabs
     runlog::init(); // the SD card run log's two tasks (include/runlog.hpp); they idle until a routine starts

@@ -65,6 +65,25 @@ double antiTipScale() {
     return 1.0 - t * (1.0 - ANTI_TIP_MIN_SCALE);
 }
 
+// DRIVE RECORDER (2026-12-06, "can I do the right push on the driver and you see what it looks like and replicate"):
+// while either drive stick is off centre, one [drv] line every DRIVE_RECORD_MS: ms, pose, both sticks, both sides'
+// rpm and mV, claw sensor mm. Off the field only. Switch it off again afterwards: it floods the terminal while driving
+constexpr bool DRIVE_RECORD = true;
+constexpr std::uint32_t DRIVE_RECORD_MS = 50;
+void driveRecord(int leftY, int rightY) {
+    static std::uint32_t lastAt = 0;
+    if (!DRIVE_RECORD || pros::competition::is_connected()) return;
+    if (std::abs(leftY) < 5 && std::abs(rightY) < 5) return;
+    const std::uint32_t now = pros::millis();
+    if (now - lastAt < DRIVE_RECORD_MS) return;
+    lastAt = now;
+    const lemlib::Pose p = chassis.getPose();
+    std::printf("[drv] %lu x=%.2f y=%.2f th=%.1f stickL=%d stickR=%d rpmL=%.0f rpmR=%.0f mvL=%.0f mvR=%.0f claw=%d\n",
+                static_cast<unsigned long>(now), p.x, p.y, p.theta, leftY, rightY, leftMotors.get_actual_velocity(),
+                rightMotors.get_actual_velocity(), leftMotors.get_voltage(), rightMotors.get_voltage(),
+                static_cast<int>(clawSensor.get_distance()));
+}
+
 // tank drive: left stick = left side, right stick = right side (Blocks used split arcade)
 void drive() {
     const int leftY = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
@@ -76,6 +95,7 @@ void drive() {
 
     // anti-tip: lower top speed with the lift up
     const double scale = antiTipScale();
+    driveRecord(leftY, rightY);
     chassis.tank(static_cast<int>(leftY * scale), static_cast<int>(rightY * scale));
 }
 

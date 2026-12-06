@@ -218,7 +218,7 @@ void waitPose(float x, float y, float theta, float exitWithin = POSE_EXIT_WITHIN
 // (2026-12-06) once the claw is told to open the robot stays SCORE_CLAW_OPEN_WAIT_MS before it drives away (the
 // lift waits the same in the macro, PLACE_OPEN_WAIT_MS): leaving at once, the claw not open yet, "the arm lifts up
 // before the pin ins properly in and it eventually yanks the pins out". 0 = leave at once, as before
-constexpr int SCORE_CLAW_OPEN_WAIT_MS = 100;
+constexpr int SCORE_CLAW_OPEN_WAIT_MS = 100; // (0 for one build, 2026-12-07, put back)
 void finishScore(bool waitOuttake = false);
 
 // Start R1's motion in the macro task (finishScore() waits for it). Motors 14/16 stop here: the motion owns them
@@ -245,6 +245,8 @@ extern bool scoreSquareUp;
 // out; on 2026-12-06 the one run that caught the tunnel pin put it down 8.8 in short, 0.35 s into that drive, the
 // robot slow to get going after a back-out that had run out of time
 extern float scoreStallWithinIn;
+// liftDrive: > 0 = the lift starts up this long after the drive starts, not with it (farside, 2026-12-06); 0 = with it
+extern int liftDriveLiftDelayMs;
 constexpr float SQUARE_UP_DEG = 1.5;
 constexpr int SQUARE_UP_MAX_MS = 400;
 constexpr int SQUARE_UP_PUSH = 30;          // out of 127
