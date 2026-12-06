@@ -1,0 +1,342 @@
+// Farside's numbers (farSide.cpp; included there only). Inches and degrees; the robot starts at 0, 0 facing 0 deg
+// (= +y), clockwise positive. Lift heights in motor degrees. Numbers both routines use are in common.hpp
+// (WIGGLE_POWER, WIGGLE_MS and WIGGLE_LAST_MS are there: the skills run's end wiggle uses them too).
+// Many FAR_ switches pick between ways that were tried (true / false); the comment by each says which one is in use.
+// Several points (FAR_SIDE_*, FAR_MARK2_*, FAR_IN_*, FAR_AFTER_*) come from hand-pushed "teaching runs" (Y marks)
+#pragma once
+
+#include "common.hpp"
+
+using namespace auton; // the shared numbers (this header is included by one routine file only)
+
+constexpr int WIGGLE_BACK_MS = 300; // farSide: the back part, longer than the forward (200 to 2026-12-03)
+constexpr int WIGGLE_PAUSE_MS = 200; // farSide: stopped this long after the back, before going in again (2026-12-03)
+// farSide after the wiggle: straight back this far, then to its first goal lifting to FAR_GOAL1_LIFT_DEG on the
+// way, and score there
+constexpr float FAR_BACK_IN = 10;
+constexpr int FAR_BACK_TIMEOUT_MS = 1000;
+constexpr float FAR_GOAL1_X = 14.5; // 2 in forward of 12.5 (facing 90: forward is +x)
+constexpr float FAR_GOAL1_Y = -14.2;
+constexpr float FAR_GOAL1_THETA = 90;
+constexpr double FAR_GOAL1_LIFT_DEG = 300 + STARTUP_ZERO_OFFSET_DEG;
+constexpr int TO_FAR_GOAL1_TIMEOUT_MS = 2000;
+// after the score: straight back this far (the back-up after the wiggle stays FAR_BACK_IN)
+constexpr float FAR_SCORE_BACK_IN = 9; // was 10 (FAR_BACK_IN), 11, then 8
+// then turn on the spot to this heading, and L1's grab at the first pin (closes once there)
+constexpr float FAR_TURN1_THETA = 45; // was 45, 40, 37.5, 35, 40, then 35
+constexpr int FAR_TURN1_TIMEOUT_MS = 1300; // was 800: a turn that settles takes 0.8 to 1.0 s
+// The pose with the claw on the wall pin, read off a Y-button mark with the robot pushed there by hand from the
+// start position (2026-11-27: x 13.508, y -0.131, theta 30.903). Was 17, 0, 13 (and 13.8 before: "the odometry
+// only got to about 10.5 there")
+// SUPERSEDED the same day by the marks below (the first mark put it at 13.51, -0.13, 30.9; the second recording,
+// 1.7 in away, is the one in use: see the note at FAR_PIN1_X)
+// The wall pin's poses, from Y-button marks 4, 6 and 7 of the second hand-pushed recording (2026-11-27, robot
+// pushed from the start position; mark numbers as in farSide). All three are in the same recording, so they are
+// right relative to each other; against the start position they are only as good as where the robot stood when
+// the program was started
+constexpr float FAR_SIDE_X = 9.25;   // mark 4: alongside, facing along the wall, about to turn in
+constexpr float FAR_SIDE_Y = -2.54;
+constexpr float FAR_SIDE_THETA = 86.9;
+// the turn along the wall turns to this (FAR_SIDE_THETA before, 2026-12-03); the run-up point still uses FAR_SIDE_THETA
+constexpr float FAR_SIDE_TURN_THETA = 86.9; // 85 tried 2026-12-03, back to FAR_SIDE_THETA
+// ...and is not chained: it runs until LemLib has settled it, no early exit at FAR_TURN_EXIT_DEG (2026-12-03: it
+// stopped about 2 deg short, at 83 for 85, and the drive in started straight away). true = chained, as before
+constexpr bool FAR_SIDE_TURN_CHAINED = true; // false (settled) tried 2026-12-03, back to chained
+// TAUGHT BY HAND, second teaching run (2026-11-27): see farSide for the four marks these come from
+// WHERE THE DRIVE IN STOPS. From the fifth teaching run (2026-11-27, 17:20, stopped after the turn along the wall,
+// two marks): 1 = (11.76, -2.71) facing 90.3, the drive in; 2 = (13.50, 0.21) facing 29.8, after the turn. The
+// drive in had been ending at about (10.9, -1.4): "too left", by 1.3 in, and 0.9 in short. Mark 2 is 3.4 in from
+// mark 1 along a bearing of 30.8, within a degree of its own heading, so a turn on the spot at mark 1 followed by a
+// straight push of 3.4 in lands on it: the drive in goes to mark 1 itself. Y is 0.15 in lower: the last drives in
+// ended on average that much to the left of where they were sent.
+// Before: (10.40, -1.92); (10.89, -1.82) ("0.5 inch further"); (10.96, -1.50) (fourth teaching run)
+// (17:25) That missed the piece completely: "too far to the right, it doesn't scoop anything". A sixth teaching
+// run gave the same two marks to within 0.15 in: 1 = (11.62, -2.69) facing 91.8, 2 = (13.47, 0.18) facing 28.4.
+// The marks were right; turning ON THE SPOT at mark 1 was not. By hand the robot slides about 0.6 in to the LEFT
+// of the straight line into mark 2 during the first 20 deg of the turn (91.8 -> 71), which is when the front-left
+// edge sweeps the piece, and is back on the line by about 64 deg. So the turn is now made 0.6 in left of that line
+// and 3.0 in back from mark 2, where the hand's turn was; the push then steers back onto the line. (The runs that
+// were "too left" turned 1.4 to 1.6 in left of it; mark 1 itself is on it.) Y keeps the 0.15 in correction
+// 2026-12-06: 1 in back, 11.96 -> 10.96. On a new field the sweep jammed: the drive in ended (11.32, -1.67) facing
+// 85.3, the sweep turned 85.3 -> 75.9 in its whole 1.2 s and crept 1.34 in forward, the turn back to the tunnel did
+// not move (75.9 -> 75.8), and the last drive went along the wall to x 18.1 with no pin; seen at the field as "too
+// far forward", about 1 in (docs/logs/practice_1206.log). 11.96 was 0.5 in further along the wall heading (86.9)
+// than (11.46, -2.28), 2026-11-27
+// (same day, later) 0.5 in more, 10.96 -> 10.46: at 10.96 four runs ended the drive in at x 10.26 to 10.31 and the
+// sweep went through in one (0.55 s), slowly in one (to 27.3 in the whole 1.2 s) and jammed in two (85 -> 74);
+// "a splash too forward, like 0.5 inch: it's getting stuck but just there"
+constexpr float FAR_IN_X = 10.46;
+// (2026-12-06) this far to the robot's right (facing 86.9, right is (0.0541, -0.9985)): too close to the wall.
+// (A 2 in move back made here the same day was dropped for the 10.46 above, pulled from the team's push)
+constexpr float FAR_IN_RIGHT_IN = 0.25;
+// 2026-12-03: 0.5 in to the robot's left (facing 86.9 along the wall, left is about +y): -2.25 -> -1.75. X barely
+// moves for it (0.03 in), left as it was
+constexpr float FAR_IN_Y = -1.625f - FAR_IN_RIGHT_IN * 0.9985f; // was -2.25; 2026-12-03: -1.5 too close to the wall, -1.75 too far right: halfway
+                                   // (-2.625, 1 in further right, tried with the turn to FAR_GRAB_THETA, and undone)
+// TEMPORARY (2026-12-03): farSide stops right after the drive in to FAR_IN_*; false = the whole routine again
+constexpr bool FAR_STOP_AFTER_DRIVE_IN = false; // (true for a test on 2026-12-03)
+// (2026-12-03) after the drive in: turn to FAR_GRAB_THETA, close the claw, go in up to FAR_GRAB_IN (stops when the
+// sensor sees the pin), then the rest as before (back to 45, back 15 in, the last goal). false = the pin-out turn
+// and the turn back to the tunnel, as before
+constexpr bool FAR_GRAB_TURN = false; // (tried 2026-12-03, and undone)
+constexpr float FAR_GRAB_THETA = 43; // 53 first (2026-12-03), "turn more": 10 further left (-53 for a moment by mistake)
+constexpr float FAR_GRAB_IN = 6; // a guess: the old drive went 5 to 7 in
+// the grab after that turn is skills' (grabPin: claw open, intaking, closes when the sensor sees the pin), not
+// the slow drive with the claw closed; false = the slow drive (2026-12-03)
+constexpr bool FAR_GRAB_L1 = false; // (true tried for a moment, 2026-12-03)
+// where the push into the tunnel ends: mark 2 (sixth teaching run) and FAR_TUNNEL_PAST_IN past it along the heading
+constexpr float FAR_MARK2_X = 13.47;
+constexpr float FAR_MARK2_Y = 0.18;
+constexpr float FAR_TUNNEL_PAST_IN = 0.4;
+constexpr float FAR_OUT_THETA = 29.8;  // mark 2's heading (fifth teaching run 29.8, sixth 28.4; was 38.1, then 33.5)
+// the turn back to the tunnel after getting the pin out goes this much further, to FAR_OUT_THETA + 12 = 41.8
+// (2026-12-03; 29.8 before). The drive after it ("drives a little") goes along the heading this leaves
+// (2026-12-06, later) 10 -> 5: 34.8, "turn more counterclockwise a little more for grabbing the pin". In the one run
+// that caught it the drive in began at 38.3 and the pin pulled the robot round to 18.2 on the way
+// (2026-12-06, later still) 5 -> 0: 29.8, "turn counterclockwise just a bit more: we push out successfully, but it
+// doesn't intake the cup". At 34.8 the sweep pushed the piece out, the drive began at 36.0 and stuck 1.9 in along,
+// ended (14.51, -0.27) heading 34.3, sensor 83 mm, after the whole 3.65 s
+constexpr float FAR_BACK_TO_TUNNEL_EXTRA_DEG = 1.2; // 31.0 (2026-12-06, "turn a bit more, 2 or 3 degrees"; 3.7 = 33.5 before that, "revert to 33.5", FAR_OUT_THETA's old value). 0 = 29.8. Before: 5, 34.8; 10, 39.8 (2026-12-06: 44.8 turned a bit too far). 12 got the third cup; 20 (49.8) tried for the middle one, then 5 less (2026-12-03): 44.8
+// (2026-12-06, "get rid of the sweep") false: no sweep after the claw closes at the drive in; the robot turns
+// straight back to the tunnel heading (FAR_OUT_THETA + FAR_BACK_TO_TUNNEL_EXTRA_DEG) from there. true = the sweep
+constexpr bool FAR_SWEEP_ON = false;
+constexpr float FAR_OUT_EXTRA_DEG = 15; // how much further left that turn swings before it comes back
+constexpr float FAR_PROOF_THETA = 14.8; // mark 4's heading: where the push ends
+constexpr float FAR_PUSH_IN = 4.3;     // the push from the turn to mark 4, through mark 3
+constexpr float FAR_HALF_TRACK_IN = 11.61f / 2; // half the drive's track width (robot-config.cpp)
+constexpr float FAR_KNOCK_THETA = 36.6; // mark 5's heading: the turn at mark 4 that knocks the other piece away
+constexpr float FAR_MOUTH_X = 11.31; // mark 6: at the mouth of the tunnel
+constexpr float FAR_MOUTH_Y = -0.90;
+// WHERE THE PUSH INTO THE TUNNEL ENDS: mark 2 of the fourth teaching run, (12.13, 0.41) facing 38.1, plus
+// FAR_PUSH_EXTRA_IN further along that heading so that it cannot stop short (the wall stops it).
+// Earlier values, each from a different recording: 13.46, 0.94, 29.3 (third teaching run); 11.80, -0.24, 31.3
+// (hand-pushed from the start position); 13.51, -0.13, 30.9 (the first mark of all); 17, 0, 13; 13.8
+// The push into the tunnel after the turn: straight ahead this far. Mark 2 is 2.1 in ahead of a turn made on the
+// spot at FAR_IN; the pose reads up to 0.75 in further back after that turn; and it must not stop short ("make
+// sure we are not undershooting"), so 0.35 in more. The wall stops it if that is too far: it then gives up after
+// FAR_TUNNEL_PUSH_MAX_MS and the routine carries on
+// the movement after the pin: where it ends (one Y mark, see farSide)
+constexpr float FAR_AFTER_X = 15.38; // 1 in to the robot's right (facing about 29) of (14.51, 3.36): it missed the pin to the left
+constexpr float FAR_AFTER_Y = 2.87;
+constexpr float FAR_AFTER_THETA = 9.3;
+// the left turn to FAR_AFTER_THETA after "drives a little": off (2026-12-03). It barely moved (about 3 deg, then
+// gave up) and "back to 45" swung it straight back: a wiggle. true brings it back
+constexpr bool FAR_AFTER_LEFT_TURN = false;
+constexpr int FAR_AFTER_TURN_TIMEOUT_MS = 900; // the left turn after "drives a little": it barely moves and used all of
+                                              // FAR_TURN1_TIMEOUT_MS (1300) every run; shorter to speed it up (2026-12-03)
+constexpr float FAR_TUNNEL_PUSH_IN = 3.8; // mark 1 to mark 2 of the fifth teaching run is 3.4 in, plus 0.4 so it does not stop short (was 3.2)
+constexpr int FAR_TUNNEL_PUSH_MAX_MS = 1800;
+// the last move's drive now starts from the turn back to the tunnel (the push before it is gone), several inches
+// further back: it ran out of time even after the push (4.3 of 5.2 in in 1.95 s), so it gets longer
+constexpr int FAR_LAST_DRIVE_MAX_MS = 3500;
+// "drives a little": once it stalls (both sides under FAR_DRIVE_STALL_RPM for FAR_DRIVE_STALL_MS, from
+// FAR_DRIVE_STALL_IGNORE_MS in), the left side holds and the right side alone pushes forward at
+// FAR_STALL_RIGHT_POWER (of 127) for up to FAR_STALL_RIGHT_MS, or until the sensor sees the pin (2026-12-03: it
+// sat stalled until the 3.65 s time limit on most runs). false = as before
+constexpr bool FAR_PUSH_RIGHT_ON_STALL = false; // (tried 2026-12-03 twice, reverted)
+constexpr double FAR_DRIVE_STALL_RPM = 20; // motor rpm
+constexpr int FAR_DRIVE_STALL_MS = 150;
+constexpr int FAR_DRIVE_STALL_IGNORE_MS = 300; // to get going from a stop first
+constexpr int FAR_STALL_RIGHT_POWER = 60; // (35 tried 2026-12-03)
+constexpr int FAR_STALL_RIGHT_MS = 600; // (1500 tried 2026-12-03)
+// no push if the claw sensor already sees something (a pin or a cup) this close when it stalls: it just stops
+// there. (The drive itself stops at FAR_GOT_PIN_MM, 35; stalled runs on 2026-12-03 read 78 to 86 mm with
+// something there and 119 to 287 with nothing)
+constexpr std::int32_t FAR_STALL_SEES_MM = 100; // no push with a pin or cup there
+// after the last move: turn back to this heading, left side forward and right side backward
+constexpr float FAR_BACK45_THETA = 90; // was 45: it got stuck short of it in the tunnel; turning further, 2026-12-03
+// the last score (after the grab) uses the soft scoring motion, as skills' second (lift down at 50%, not 80%);
+// false = as before (2026-12-03)
+constexpr bool FAR_SCORE2_SOFT = true;
+constexpr bool FAR_HOME_LIFT_AFTER_PRELOAD = true;
+// the lift height farSide grabs the tunnel pin at: where that homing leaves the lift (2026-12-06). CASCADE_LOAD (90)
+// is what it was in a match and in the run that caught the pin; lower it here if the claw is still too high
+// (2026-12-06, "make it the taller b height, like the one before changes today") the driver's B as it was this
+// morning, CASCADE_LOAD + 200 = 290 (B is 150 above now). subsystems::CASCADE_LOAD (90) before
+constexpr double FAR_GRAB_B_EXTRA_DEG = 200;
+constexpr double FAR_GRAB_LIFT_DEG = subsystems::CASCADE_LOAD + FAR_GRAB_B_EXTRA_DEG; // see farSide()
+// the spin back to FAR_BACK45_THETA before backing out. (2026-12-03: it got stuck in the tunnel, 1.3 s and short of
+// 45; false, backing straight out the way it points, was tried for a moment: "won't work")
+constexpr bool FAR_BACK45_TURN = true;
+// the lift starts up to the last score's height (AUTON_LEVEL1_DEG) as that turn starts, not after the back-off
+// (2026-12-03). false = after the back-off, as before
+constexpr bool FAR_LIFT_ON_TURN_OUT = true;
+// before that turn: the lift up to FAR_UNSTICK_LIFT_DEG, waiting FAR_UNSTICK_LIFT_WAIT_MS (2026-12-03). Stuck runs got
+// free at the turn to the goal, the first move after the lift starts up to 625. 0 = no lift, as before
+constexpr double FAR_UNSTICK_LIFT_DEG = 0; // (200 tried 2026-12-03, reverted)
+constexpr int FAR_UNSTICK_LIFT_WAIT_MS = 200; // (0 tried 2026-12-03, reverted)
+constexpr int FAR_BACK45_POWER = 127; // of 127, each side: full speed (was 50, then 90 until 2026-12-03)
+// the turn back to 45 with the left side only (forward), the right side held: a swing on the right wheels instead of
+// a spin on the spot, which got stuck in the tunnel (2026-12-03). false = both sides, as before
+constexpr bool FAR_BACK45_LEFT_ONLY = false; // (true tried for a moment, 2026-12-03)
+// the turn back to 45 as LemLib's swingToHeading with the left side locked (the right side backs it round); false =
+// the full-power spin (2026-12-03)
+constexpr bool FAR_BACK45_SWING = false; // (true tried 2026-12-03; back to the spin on the spot)
+// then straight back this far, turn to face the first goal, and score there at alliance level 1 (500 deg)
+constexpr float FAR_SCORE2_BACK_IN = 7.5; // was 10, then 15; half of 15 (2026-12-03: "back up less, like half")
+// TEMPORARY (2026-12-03): farSide stops after this back-out, for measuring a new scoring point. false = it scores
+constexpr bool FAR_STOP_AFTER_BACKOUT = false; // (true while the point was measured)
+// the last score: 2 in to the robot's left of the first goal's point (facing 90: left is +y), same heading
+// the last score's point: measured 2026-12-03 at (14.9, -8.9) facing 128.9, then moved FAR_SCORE2_FORWARD_IN further
+// along that heading ("more forward": the first run with it ended 1.2 in short). (Before: (FAR_GOAL1_X,
+// FAR_GOAL1_Y + 1.5) facing FAR_GOAL1_THETA, 90)
+constexpr float FAR_SCORE2_THETA = 128.9;
+constexpr float FAR_SCORE2_FORWARD_IN = 1.5;
+// (2026-12-06) and this far to the robot's right (facing 128.9, right is (cos, -sin) = (-0.6280, -0.7782)). 0 = as before
+constexpr float FAR_SCORE2_MIN_SPEED = 127; // out of 127: the drive to the last goal (see farSide)
+constexpr float FAR_SCORE2_RIGHT_IN = -1; // (2026-12-06: 2, then 1, then 0, then another inch left: 1 in LEFT of the original)
+constexpr float FAR_SCORE2_X = 14.9 + FAR_SCORE2_FORWARD_IN * 0.7782f - FAR_SCORE2_RIGHT_IN * 0.6280f;  // sin(128.9)
+constexpr float FAR_SCORE2_Y = -8.9 + FAR_SCORE2_FORWARD_IN * -0.6280f - FAR_SCORE2_RIGHT_IN * 0.7782f; // cos(128.9)
+constexpr int FAR_SCORE2_BACK_TIMEOUT_MS = 1400; // the 10 in back-ups get 1000
+// the back-out holds its heading (FAR_BACK45_THETA): a straight held drive, not LemLib's moveToPoint (2026-12-03);
+// false = the moveToPoint, as before
+constexpr bool FAR_BACKOUT_HOLD = false; // (true tried 2026-12-03, reverted)
+constexpr int FAR_BACKOUT_POWER = 80;          // of 127, each side
+constexpr float FAR_BACKOUT_KP = 4;            // power per degree off the heading
+constexpr float FAR_BACKOUT_MAX_TURN = 40;     // most power the steering adds or takes away
+constexpr float FAR_SCORE2_BACK_EXIT_IN = 3; // that back-up ends this close to its point (the others: 2 in)
+constexpr float FAR_PUSH_EXTRA_IN = 0.5;
+constexpr float FAR_PIN1_THETA = 38.1;
+constexpr float FAR_PIN1_X = 12.13f + FAR_PUSH_EXTRA_IN * 0.6170f; // sin 38.1
+constexpr float FAR_PIN1_Y = 0.41f + FAR_PUSH_EXTRA_IN * 0.7869f;  // cos 38.1
+// the way from the goal to mark 4 (not shown by hand: a guess to be checked on the robot)
+constexpr float FAR_BACKOFF_X = 4.0;        // straight back off the goal to this x
+// the back-off and the run-up drive end this close to their points (early exit; they waited for LemLib's 0.5 in).
+// The turn and the drive in after them go to fixed headings and points, so the run-up need not be exact
+constexpr float FAR_LINEUP_EXIT_IN = 2;
+// the drive in to FAR_IN_* ends this close (tighter: the sweep into the tunnel starts from there)
+constexpr float FAR_DRIVE_IN_EXIT_IN = 1;
+// the drive in is not chained: it runs until LemLib has settled it, no early exit at FAR_DRIVE_IN_EXIT_IN
+// (2026-12-03: it ended 0.6 to 0.7 in short, still moving). true = chained, as before
+constexpr bool FAR_DRIVE_IN_CHAINED = true; // (false tried 2026-12-03: it swung to 57-68 deg settling, less far in)
+// every settleTurn ends once within this many degrees, instead of waiting until it has settled (it used to take
+// 1.1 to 1.3 s for a big turn). It may coast a degree or two on
+constexpr float FAR_TURN_EXIT_DEG = 2;
+// the turn back to the tunnel (to 44.8) never drops below this power (of 127) near its end, to make it faster;
+// it ends as soon as it reaches or passes the heading. 0 = a normal LemLib turn, as before (2026-12-03: 450 to
+// 620 ms then)
+constexpr int FAR_BACK_TO_TUNNEL_MIN_SPEED = 50;
+// ...and gives up after this long (it had FAR_TURN1_TIMEOUT_MS, 1300: on 2026-12-03 it sat stuck that long without
+// moving once; good runs take 420 to 620 ms)
+constexpr int FAR_BACK_TO_TUNNEL_TIMEOUT_MS = 700;
+constexpr float FAR_SIDE_RUNUP_IN = 10;     // then to a point this far short of mark 4, on its line (was 6)
+constexpr int FAR_RUNUP_TIMEOUT_MS = 2000;
+constexpr float FAR_RUNUP_MAX_SPEED = 80;   // of 127
+constexpr int FAR_LINE_MAX_MS = 2500;       // each slow line drive gives up after this long
+// the slow line drive's speed, motor rpm (120 rpm is about 13 in/s): top speed, the rpm it may have per inch still
+// to go, its slowest, the time it takes to reach top speed, and how far short of the point it lets go
+constexpr float FAR_LINE_MAX_RPM = 100;    // was a flat 120 (FAR_FORWARD_RPM), then 60 (too slow, 2026-11-27)
+constexpr float FAR_LINE_RPM_PER_IN = 60; // was 40
+constexpr float FAR_LINE_MIN_RPM = 60;     // was 24, then 32: both stalled short of the end with the intake pushing back; then 45
+constexpr float FAR_LINE_RAMP_MS = 250;
+constexpr float FAR_LINE_STOP_EARLY_IN = 0.15;
+constexpr int FAR_STOP_MS = 150;            // standing after each slow line drive, before the next move
+// the line-up point is this far back from the pin along the pin's heading. 16.4 puts it at (5.1, -14.2), on the
+// goal's own line, so backing off the goal straight reaches it
+constexpr float FAR_LINEUP_IN = 16.4;
+constexpr int FAR_LINEUP_TIMEOUT_MS = 1500;
+// on the slow drive to the pin: steer at the pin until it is this close, then hold FAR_PIN1_THETA
+constexpr float FAR_PIN_AIM_UNTIL_IN = 5;
+// and give up this far past the distance it started from the pin (the wall stops it before that)
+constexpr float FAR_PIN_PAST_IN = 1;
+// between the turn and the pin drive: straight forward this far at FAR_FORWARD_RPM on the motors' own speed control
+// (move_velocity, percent of the blue motors' 600 rpm), both sides the same, until odometry says it got there.
+// Tried before: a 5 in LemLib drive (about 1.2 in in 0.8 s); 50% straight power then a step down to a slow speed
+// (twitched at the switch); a ramp up, easing from 50% down to 20% and holding the heading with the inertial
+// sensor (too fast); straight power under about 28 of 127 stalled
+constexpr float FAR_FORWARD_IN = 16; // was 5, 10, 8, 12, 16, then 18
+constexpr int FAR_FORWARD_RPM = 600 * 20 / 100; // 20%, about 13 in/s
+// heading hold on that drive: each degree off FAR_TURN1_THETA moves the two sides this many rpm apart (each way),
+// up to FAR_FORWARD_HOLD_MAX_RPM. 5 deg off is 50 rpm on a 120 rpm drive
+constexpr float FAR_FORWARD_HOLD_RPM_PER_DEG = 5; // was 6 (sat 4.4 deg off after a turn that had not settled), then 10 (wiggled)
+// the drive to the pin follows a line: degrees to turn toward the line per inch off it, and the most it may turn
+constexpr float FAR_PIN_LINE_DEG_PER_IN = 3; // was 6
+constexpr float FAR_PIN_LINE_MAX_DEG = 5;    // was 8
+// its trace: one sample per FAR_TRACE_MS, at most FAR_TRACE_MAX of them
+constexpr std::uint32_t FAR_TRACE_MS = 40;
+constexpr int FAR_TRACE_MAX = 60;
+// print those traces after each slow drive (false: off, 2026-11-27: about 90 lines at the end of a drive took time
+// over the cable and the terminal dropped some)
+constexpr bool FAR_PRINT_TRACE = false;
+// the intake comes on this long into that last drive, once the robot is moving, not before it: started before, it
+// shoved the robot about 2 in backward against the pin every time (2026-11-27 traces)
+constexpr int FAR_INTAKE_AFTER_MS = 300;
+// (2026-12-06, "try grab it instead using open claw") the last move ("drives a little") goes in with the claw OPEN
+// and intaking, and closes it once the sensor reads the pin within FAR_GOT_PIN_MM (or the drive ends). The claw
+// still closes at the drive in, for the turn. false = closed through the last move, as before
+constexpr bool FAR_LAST_GRAB_OPEN = false; // (tried for a moment 2026-12-06, "keep it closed nvm")
+// the turn that gets the pin out never reaches its heading (it stops about 6 deg short) and used to run out the
+// whole FAR_TURN1_TIMEOUT_MS every time
+constexpr int FAR_OUT_TURN_TIMEOUT_MS = 1200; // was 900 for the turn on the spot
+// that turn: nearly on the spot, the right side forward and the left backward a touch slower, so the robot creeps
+// forward about 0.1 in over the ~70 deg turn (forward per turn = half track x (R + L) / (R - L); with these about
+// 0.12 in). (80 forward / 20 forward was tried: far too far forward)
+// (2026-12-06) 64 / -62 -> 80 / -78, a quarter more, the same 2 apart: "we need a bit more power to sweep away the
+// goal". It is a fixed power from the first moment (no PID, so no kI); against the piece it slowed and ran out its
+// 1.2 s: 85.6 -> 61.8 while pushing 3.1 in, and 86.2 -> 27.3 (practice_1206.log). Clear of it, it took 0.55 s
+constexpr int FAR_SWEEP_RIGHT_POWER = 80; // was 64
+// -25 (2026-12-03): a real curve, driving forward while it turns left (the user's ask): about 2.5 in forward per
+// radian, ~3 in over the ~72 deg turn. (-62, nearly on the spot, before: 0.3-1.9 in)
+// SWEEP ASSIST (2026-12-06, "we still aren't turning enough, maybe some sort of pseudo PID override?"): what the
+// sweep does when it stops getting anywhere, instead of holding one power until its time is up.
+//  - turning slower than FAR_SWEEP_SLOW_DPS: FAR_SWEEP_BOOST_STEP more power on both sides every
+//    FAR_SWEEP_WINDOW_MS, up to full power (the part that works like a PID's integral). The extra is dropped within
+//    FAR_SWEEP_EASE_DEG of the heading, so it does not fly past
+//  - hardly turning at all (under FAR_SWEEP_STUCK_DPS for FAR_SWEEP_STUCK_MS): straight back FAR_SWEEP_BACK_IN and
+//    the turn again, FAR_SWEEP_MAX_BACKS times at most
+// Why the back-off and not power alone: of 11 sweeps on the new field (practice_1206.log) 3 went through in 0.55 s
+// and 7 stopped short (at 47 to 76 deg, wanted 14.8). After 6 of those 7 the turn back to the tunnel, LemLib's own
+// turn asking for 84 to all 127 of power, moved the robot under 1 deg in 0.73 s: it was held, not weak. And with the
+// sweep a quarter stronger (80 / -78) one stopped at 47 having shoved the robot 3.8 in instead of turning it.
+// Nothing is judged for FAR_SWEEP_SPINUP_MS after the start and after each back-off. Not yet run on the robot
+constexpr bool FAR_SWEEP_ASSIST = true; // false = one power until the heading or FAR_OUT_TURN_TIMEOUT_MS, as before
+constexpr int FAR_SWEEP_SPINUP_MS = 200;
+constexpr int FAR_SWEEP_WINDOW_MS = 50;   // the turn rate is taken over this long
+constexpr float FAR_SWEEP_SLOW_DPS = 60;  // a clear sweep averages about 130 deg/s
+constexpr int FAR_SWEEP_BOOST_STEP = 12;  // 80 -> 127 in four windows, 0.2 s
+constexpr float FAR_SWEEP_STUCK_DPS = 15;
+constexpr int FAR_SWEEP_STUCK_MS = 150;
+constexpr float FAR_SWEEP_BACK_IN = 1.0;
+constexpr int FAR_SWEEP_BACK_POWER = 70;
+constexpr int FAR_SWEEP_BACK_MAX_MS = 300;
+constexpr int FAR_SWEEP_MAX_BACKS = 2;
+constexpr float FAR_SWEEP_EASE_DEG = 20;
+constexpr int FAR_SWEEP_ASSIST_TIMEOUT_MS = 1800; // the whole sweep with the assist on (1200 without)
+constexpr int FAR_SWEEP_LEFT_POWER = -78; // was -62 (2026-12-06, above). negative: backward (a forward curve, -25 then -10, tried 2026-12-03 and reverted)
+constexpr float FAR_FORWARD_HOLD_MAX_RPM = 70; // was 60, then 40 (the last drive was pushed 20 deg left with it maxed out, 2026-11-27)
+// after the drive (L1's grab running): grab, then turn to FAR_TURN3_THETA
+// the nudge after the drive, before the grab: only the right side drives forward (the left holds), at
+// FAR_NUDGE_POWER for FAR_NUDGE_MS, which swings the robot to the left. (Stopping once the heading had dropped
+// 5 deg was tried first: 40 of 127 turned it 1 deg in 0.5 s, 90 swung 5 deg in 0.22 s)
+// the swing onto the pin after the forward drive: left side held, right side forward, to this heading. 45 (the
+// forward drive's heading) minus about 10, the average of what the timed nudge did. TUNE THIS on the robot:
+// lower = the right side goes further round
+// 35 was the first guess. A photo of a miss (2026-11-27) shows the robot about 35 to 40 deg off square to the wall
+// with its LEFT arm on the wall and the pin just inside that arm, so squaring up means turning to about 5 to 13
+// (the pose drive that was tried earlier used 13)
+constexpr float FAR_SWING_THETA = 10;
+constexpr int FAR_SWING_TIMEOUT_MS = 1500; // about 35 deg with one side
+constexpr float FAR_SWING_MAX_SPEED = 64; // of 127, the nudge's old power
+// (the timed nudge these replace; kept for the record)
+constexpr int FAR_NUDGE_POWER = 64; // of 127: 50%
+constexpr int FAR_NUDGE_MS = 1000;
+constexpr float FAR_TURN3_THETA = 40; // was 45
+constexpr int FAR_TURN3_TIMEOUT_MS = 1500; // was 800 for the turn on the spot
+constexpr int FAR_TURN3_POWER = 64; // of 127: 50%, the right side only (backward)
+constexpr int FAR_FORWARD_MAX_MS = 4500; // 9 in at 3.2 in/s is about 2.8 s; was 3500; // 2500 ran out at 28 power (17.4 of 18 in); // was 2000 before the longer slow part; 600 (for 5 in), 1000 (for 10), 1200 (for 12), 1500 (16 at 80)
+
+constexpr int LIFT_DELAY_MS = 500; // the lift starts this long into the drive (was 100)
+
+constexpr float FAR_SCORE2_STALL_WITHIN_IN = 6;
+
+// Qual routine 3, "farside" on the selector since 2026-12-06 ("67james" before; james67b() in the code until
+// 2026-12-06) (the default)
+// farSide (2026-12-06): the robot keeps driving in, held on theta at PRELOAD_PUSH_POWER, until the scoring motion is
+// completely over (PRELOAD_PUSH_MAX_MS at most), as skills' preload. what: for the printout
+constexpr bool FAR_PUSH_WHILE_SCORING = true; // false = the drive ends and HOLDs while the lift comes down, as before
+// (2026-12-06, "make it drive forward more, keep on driving forward while scoring") farside's push is harder than
+// skills' preload push (PRELOAD_PUSH_POWER, 40, which farside used until then)
+// (2026-12-06, "make it keep pushing, just send it, drive it forward") full power, and it pushes FAR_PUSH_MIN_MS at
+// least even when the score is over sooner (it ended with the score, 0.5 to 0.8 s), PRELOAD_PUSH_MAX_MS at most
+constexpr int FAR_PUSH_MIN_MS = 1000;
+constexpr int FAR_PUSH_POWER = 127; // (90 before, 60 before that) // out of 127 (60 first, 2026-12-06: "it doesn't push that much")

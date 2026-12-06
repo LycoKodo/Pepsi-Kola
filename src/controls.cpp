@@ -241,8 +241,8 @@ PickupHold leftHold{"LEFT", ROLLER_LEFT, LEFT_PICKUP_MM, macros::Macro::PickUp};
 constexpr int DRIVER_SKILLS_ROUTINE = 102;
 constexpr double DRIVER_SKILLS_UP_DEG = 400;
 
-// Y (2026-12-03): the lift to the preload's score height, the one closeSide lifts to on the way to its first goal
-// (TO_GOAL_LIFT_DEG in autons.cpp: change both together). Always that height: no stepping like R2
+// Y (2026-12-03): the lift to the preload's score height, the one skills() lifts to on the way to its first goal
+// (TO_GOAL_LIFT_DEG in src/auton/skillsNumbers.hpp: change both together). Always that height: no stepping like R2
 constexpr double Y_PRELOAD_LIFT_DEG = 500; // (300, the preload's auton height, before 2026-12-04: B leaves it at 295)
 
 void cascadeControls(bool dpadFree) {
@@ -322,7 +322,7 @@ void macroControls(bool dpadFree) {
     // R1: lift down onto the pin/cup, then open the claw (the Unload macro is off the buttons now)
     if (R1.pressed()) {
         // (2026-12-04) at R2's level 1 alliance height the lift comes down softer, as the auton's level 1 score
-        // (pin 1's, scoreSoft: SOFT_PLACE_DOWN_PCT 50 in autons.cpp)
+        // (pin 1's, scoreSoft: SOFT_PLACE_DOWN_PCT 50 in src/auton/common.hpp)
         const bool level1 = std::fabs(cascade.get_position() - (subsystems::CASCADE_ALLIANCE[0] +
                                                                 subsystems::DRIVER_ALLIANCE_EXTRA_DEG)) <=
                             R1_LEVEL1_WITHIN_DEG;
@@ -587,8 +587,8 @@ void startupReset() {
         if (pros::competition::is_disabled()) {
             std::printf("[startup] B's reset skipped: disabled\n");
             // (2026-12-06) say so on the controller: the lift's zero is then its power-on spot (126 to 272 above the
-            // bottom on today's boots) until the first B, and closeSide's first lift is a guess (startLiftReady,
-            // autons.cpp). Starting the program before the field cable goes in avoids it
+            // bottom on today's boots) until the first B, and skills()' first lift is a guess (startLiftReady,
+            // src/auton/skills.cpp). Starting the program before the field cable goes in avoids it
             master.set_text(2, 0, "LIFT NOT ZEROED   ");
             return;
         }
@@ -839,7 +839,7 @@ void driverControl() {
         // Never with field control or a competition switch attached: there,
         // autonomous() is how autons run. Blocks this loop until the routine ends
         // Hold A, press X is the TEACHING RUN: the same test run as hold A, press B, but it also stops by itself
-        // after one chosen turn (TEACH_STOP_AFTER_TURN, autons.cpp). In either, Y stops the routine at once
+        // after one chosen turn (TEACH_STOP_AFTER_TURN, src/auton/common.hpp). In either, Y stops the routine at once
         // wherever it is; after that the
         // path is recorded without zeroing the pose, so pushing the robot on by hand and tapping Y gives the rest
         // of the way in the routine's own coordinates
@@ -885,7 +885,7 @@ void driverControl() {
                 }
 
                 const std::uint32_t t0 = pros::millis();
-                setTestRun(true); // Y stops it from here on (autons.cpp)
+                setTestRun(true); // Y stops it from here on (src/auton/common.cpp)
                 setTeachRun(teachStop); // a teaching run also stops by itself after that turn
                 runAuton(routine);
                 setTestRun(false);

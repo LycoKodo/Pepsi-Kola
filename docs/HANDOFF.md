@@ -5,6 +5,24 @@ over with the user directly. `CLAUDE.md` has the durable repo knowledge;
 `docs/TUNING_RUNBOOK.md` has the step-by-step for a tuning session. This file is
 the rest: what was done, what is known, what is undecided, and what was planned.
 
+## Update: one file per routine in `src/auton/`, 2026-12-06 (later)
+
+`src/autons.cpp` (4280 lines) is split, every item moved unchanged: no number, step or log line changed. Compiled
+(same warnings as before, and the cold package is untouched, so the next upload stays small), not run on the robot.
+
+| File | What |
+|---|---|
+| `src/auton/skills.cpp` | `skills()`: the skills run AND the close side match routine (one routine; the field cuts it off at 15 s). Also `pin5Test()`. `skills()` at the bottom reads as the route: `startOfRun`, `scorePreload`, `pin1`, `pin2`, `pins3And4`, `grabPin5`, `scorePin5`, `pins6To8`, `pin9`, `theEnd` |
+| `src/auton/skillsNumbers.hpp` | its numbers (`GOAL_*`, `PIN5_*`, `GOAL5_*`, `END_*` ...), with a prefix map at the top |
+| `src/auton/farSide.cpp` | `farSide()`, as steps: `wiggleAndPreload`, `toTheTunnel`, `intoTheTunnel`, `backOut`, `scoreTunnelPin` |
+| `src/auton/farSideNumbers.hpp` | its `FAR_*` numbers |
+| `src/auton/common.hpp/.cpp` | what both use: the Y stop button, `runS`, the watchers, `waitPose`, the scoring motion and its settings, `driveBack`, `grabPin`, `liftDrive`, and the numbers they read (`SCORE_*`, `ARRIVED_*`, `PIN12_CATCH_*`, `AUTON_LEVEL1_DEG` ...) |
+| `src/auton/simpleSkills.cpp` | `simpleSkills()`, was `simpleCloseSide()` in `src/simpleCloseSide.cpp` |
+
+Renamed: `closeSide()` -> `skills()`, `simpleCloseSide()` -> `simpleSkills()`, `TURN_BALANCE_IN_CLOSE_SIDE` ->
+`TURN_BALANCE_IN_SKILLS`, `isCloseSide` -> `isSkills`. Selector buttons unchanged ("closeside" runs `skills()`; its
+description now says so). The old `bin/autons.cpp.o` is stale and unused.
+
 ## Update: routine names in the code, 2026-12-06
 
 Renamed so the code says what each routine is. Only names changed; no number or step did. Compiled, not run.

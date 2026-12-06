@@ -1,25 +1,31 @@
 #ifndef AUTONS_HPP
 #define AUTONS_HPP
 
-// Autonomous routines (src/autons.cpp); the Skills tab has the odometry test
-// below (src/umbmark.cpp). Adding one: write it there, declare it here, add a
-// button + description to its selector tab in initialize(), and a case in
-// runAuton() (src/main.cpp)
+// Autonomous routines, one file each in src/auton/:
+//   skills.cpp        skills()           the skills run, and the close side match routine (the same routine, cut off
+//                                        at 15 s in a match). Its numbers: skillsNumbers.hpp
+//   farSide.cpp       farSide()          the far side match routine. Its numbers: farSideNumbers.hpp
+//   simpleSkills.cpp  simpleSkills()     the skills route with plain LemLib moves only
+//   common.hpp/.cpp                      what the routines share: the Y stop button, waits, scoring, grabs, back-ups
+// Each routine is a plain blocking function; runAuton() (src/main.cpp) picks one by the selector's number. Set the
+// alliance on the selector's Qual tab before the match: routines read it.
+// The Tests tab has the odometry test below (src/umbmark.cpp). Adding a routine: write it in src/auton/, declare it
+// here, add a button + description to its selector tab in initialize(), and a case in runAuton() (src/main.cpp)
 
-/** @brief Qual routine 2 (selector: Qual tab, "closeside" since 2026-12-06, "james_67" before, the function too): the
- *  close side match routine, and the skills run */
-void closeSide();
-/** @brief Tests tab "PIN5 TEST": pin 5's grab and score only, starting where pin 4's score ends */
+/** @brief Qual routine 2 (selector: Qual tab, "closeside"): the skills run, which is also the close side match
+ *  routine. src/auton/skills.cpp. Called closeSide() on 2026-12-06 and james_67() before that */
+void skills();
+/** @brief Tests tab "PIN5 TEST": the skills routine from pin 5 on, starting where pin 4's score ends */
 void pin5Test();
 
 /** @brief Qual routine 3 (selector: Qual tab, "farside" since 2026-12-06; "67james" before; james67b() until
- * 2026-12-06) */
+ * 2026-12-06). src/auton/farSide.cpp */
 void farSide();
 
-/** @brief Qual routine 4 (selector: Qual tab, "simple67"; src/simpleCloseSide.cpp; simple67() until 2026-12-06):
- *  closeSide's points with plain LemLib moves only */
-void simpleCloseSide();
-/** @brief True once Y has stopped a test run (for routines outside autons.cpp; false in a match) */
+/** @brief Qual routine 4 (selector: Qual tab, "simple67"; src/auton/simpleSkills.cpp; simpleCloseSide() and simple67()
+ *  until 2026-12-06): the skills routine's points with plain LemLib moves only */
+void simpleSkills();
+/** @brief True once Y has stopped a test run (for routines outside src/auton/common.cpp; false in a match) */
 bool autonStopAsked();
 
 /**
@@ -97,7 +103,7 @@ bool routineExists(int routine);
 void setTestRun(bool on);
 bool testRunWasStopped();
 /**
- * The teaching run: a test run that also stops by itself after the turn numbered `stopAfterTurn` (autons.cpp lists
+ * The teaching run: a test run that also stops by itself after the turn numbered `stopAfterTurn` (farSide.cpp lists
  * them; 0 = an ordinary test run). Hold A + X gives 2, hold A + Y gives 3.
  */
 void setTeachRun(int stopAfterTurn);

@@ -3,7 +3,7 @@
 Guidance for Claude sessions working in this repository. Read `docs/HANDOFF.md`
 for the current state of the work and what is still open.
 
-**Open right now (2026-12-01): the skills run `closeSide` drifts 35 to 40 s in and the cause is not known.** If
+**Open right now (2026-12-01): the skills run (`skills()`, `closeSide` until 2026-12-06) drifts 35 to 40 s in and the cause is not known.** If
 you are working with the robot, read `docs/SKILLS_DRIFT.md` first: it asks for a capture of a few runs before
 anything is retuned or fixed, and says what to read in the log.
 
@@ -37,6 +37,7 @@ prints SSL/analytics warnings after every command. Both are harmless.
 | Mechanism commands and named positions, colour toggle | `src/subsystems.cpp` |
 | Multi-step driver macros (one task, one macro at a time) | `src/macros.cpp` |
 | Driver-control loop and button map | `src/controls.cpp` |
+| Autonomous routines, one file each (declared in `include/autons.hpp`). `skills()` is the skills run AND the close side match routine (one routine, cut off at 15 s in a match); each routine's numbers sit in its `*Numbers.hpp`; what both share (Y stop button, waits, scoring, grabs, back-ups) in `common.*` | `src/auton/skills.cpp`, `skillsNumbers.hpp`, `farSide.cpp`, `farSideNumbers.hpp`, `simpleSkills.cpp`, `common.hpp`, `common.cpp` |
 | Start-up order, `runAuton()`, competition callbacks | `src/main.cpp` |
 | Auton selector and Developer tab (team-written, lives under lemlib/) | `src/lemlib/selector.cpp` |
 | PID tab: live gain editing, test moves, run logging | `src/pidtuner.cpp` |
@@ -121,7 +122,10 @@ already prints `[optical]` twice a second.
 
 The tab edits `chassis.lateralPID` / `chassis.angularPID` live (RAM only) and
 mirrors the values into `linearController` / `angularController` for the
-Developer tab. RUN starts a test task: it sets the drive to BRAKE, runs
+Developer tab. The save cell (disk icon, top row; 2026-12-06, not yet run on the robot) writes both
+controllers' gains to `/usd/pidgains.txt`; at start-up they are used only while `robot-config.cpp` still has the
+gains the file was saved against, so changing the code's gains retires the file. Every run also prints a
+`[PID] SAVE THESE in robot-config.cpp: ...` line. RUN starts a test task: it sets the drive to BRAKE, runs
 `moveToPoint` or `TeamChassis::turnToHeading` asynchronously, samples every 10 ms
 until the move ends plus 300 ms, restores the brake mode, and aborts if a stick
 moves. Then it prints the run:

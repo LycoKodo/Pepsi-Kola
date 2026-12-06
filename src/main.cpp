@@ -77,25 +77,25 @@ bool imuCalibratedAtBoot() { return imuOkAtBoot; }
 // somethig". The first one, {2.208f, 0.02543f}, {2.768f, 0.01603f}, {2.553f, 0.02224f}, {2.489f, 0.01710f}, has a
 // slow level where it hit (counter-clockwise at 5.0 V: left 124 rpm, right 88; 137 and 118 in the second). It was put
 // here by mistake for one upload (12:17, the second not yet written to the log file when it was read) and one
-// closeSide run was made with it. At a 6 V turn the two send each side within 0.03 V of each other.
+// closeSide (now skills()) run was made with it. At a 6 V turn the two send each side within 0.03 V of each other.
 // Six spins were made between the two, so with the first one's numbers: clockwise 180s walked 1.15, 1.13 and 1.39 in,
 // counter-clockwise 0.76, 0.58 and 0.95 in, every one within 0.6 deg of 180, and the counter-clockwise ones were not
 // slower this time (1.34 to 1.42 s; clockwise 1.25 to 1.40 s). No spins yet with the second one's numbers.
 // The 2026-12-02 numbers were {2.224f, 0.02396f}, {2.292f, 0.01661f}, {1.904f, 0.02337f}, {2.541f, 0.01686f}
 constexpr lemlib::TurnBalance TURN_BALANCE_MEASURED = {
     {2.255f, 0.02544f}, {2.733f, 0.01591f}, {2.226f, 0.02348f}, {2.429f, 0.01742f},
-    false}; // off 2026-12-03 (the user, trying closeSide without it); true = on
+    false}; // off 2026-12-03 (the user, trying closeSide, now skills(), without it); true = on
 // (2026-12-06, the user: "can we enable turn tuning for closeside and skills? i wanna try it. especially skills")
-// The balance is now switched per routine, in runAuton(): on for closeSide (the close side routine and the skills run
+// The balance is now switched per routine, in runAuton(): on for skills() (the close side routine and the skills run
 // are this one routine) and its PIN5 TEST, off for farside, whose points were all set with it off. Everything else
-// is left as it stands (off at start-up, above). closeSide's points since 2026-12-03 were set with it off too, so its
-// turns may end in slightly different places with it on. false = runAuton() leaves closeSide alone, as before today
-// OFF again the same day, after three closeSide runs with it on (docs/logs/spin_tune_1206.log): pin 4's curved drive
+// is left as it stands (off at start-up, above). skills()' points since 2026-12-03 were set with it off too, so its
+// turns may end in slightly different places with it on. false = runAuton() leaves skills() alone, as before today
+// OFF again the same day, after three closeSide (skills()) runs with it on (docs/logs/spin_tune_1206.log): pin 4's curved drive
 // hit its goal twisted 34, 33 and 18 deg, the goal was met 6.5 to 8.7 in before its point in two of them (4.1 to 4.8
 // is what the points were set for), and the user: "second and third misses. It hit before, not now tho". Not proven
 // to be the balance (other things went wrong in those runs too), but it is the one change that acts on every turn,
 // and the points were set without it. To try it again: true, and compare one run each way
-constexpr bool TURN_BALANCE_IN_CLOSE_SIDE = false;
+constexpr bool TURN_BALANCE_IN_SKILLS = false; // TURN_BALANCE_IN_CLOSE_SIDE on 2026-12-06
 
 void initialize() {
     std::printf("[build] Yoake V0.1, small-upload test 1\n"); // shows which upload is running; bump the number to check a new one
@@ -191,10 +191,11 @@ void initialize() {
     // (james67b() and J67_* until 2026-12-06)
     // "closeside" (2026-12-06, the user: "can u rename it to close side and far side?"): the close side match
     // routine, called "james_67" on the button until then. It is also the skills run (one routine for both). The
-    // code calls it closeSide() (james_67() until 2026-12-06). The selector finds a button by its place in this list, so
-    // the name is free. "simple67" is simpleCloseSide() (simple67() until 2026-12-06)
+    // code calls it skills() (src/auton/skills.cpp; closeSide() and james_67() until 2026-12-06): in a match the field
+    // cuts it off at 15 s. The selector finds a button by its place in this list, so the name is free. "simple67" is
+    // simpleSkills() (simpleCloseSide() and simple67() until 2026-12-06)
     static const char* qualBtnmMap[] = {"NONE", "closeside", "farside", "simple67", nullptr};
-    static const char* qualBtnmDesc[] = {"No routine", "closeside: close side match routine, also the skills run",
+    static const char* qualBtnmDesc[] = {"No routine", "closeside: the skills routine, cut off at 15 s in a match",
                                         "farside: match routine. Scores the preload, gets the tunnel pin and scores it "
                                         "on the same goal",
                                         "simple67: closeside's points, plain LemLib moves only (no stall checks)", nullptr};
@@ -206,7 +207,7 @@ void initialize() {
     // So: about 61 in clear ahead of and beside the start (3 tiles past the robot's own tile leaves room), and
     // about 13 in behind and on the other side (1 tile).
     // IMU TEST, the inertial sensor test (src/imutest.cpp): nothing drives
-    // PIN5 TEST (-4): closeSide from pin 5's back-up out of the loader on, the robot started holding pin 5 (2026-12-02;
+    // PIN5 TEST (-4): skills() from pin 5's back-up out of the loader on, the robot started holding pin 5 (2026-12-02;
     // from where pin 4's score ends, 2026-11-30). The 4th
     // button, so -4 under the selector's numbering (no "\n" row break: the i > 3 rule there is then still right)
     static const char* AIBtnmMap[] = {"UMB CW", "UMB CCW", "IMU TEST", "PIN5 TEST", nullptr};
@@ -229,7 +230,7 @@ void initialize() {
                                            "Driver skills: nothing in autonomous; UP lifts the lift 400 deg a press",
                                            nullptr};
 
-    // 2 = closeSide (Qual tab, second button, "closeside"; farside is 3); -4 = PIN5 TEST, pins 5-8; 999 = none
+    // 2 = skills() (Qual tab, second button, "closeside"; farside is 3); -4 = PIN5 TEST, pins 5-8; 999 = none
     constexpr int DEFAULT_AUTON = 3; // farside, the old farSide (2026-12-06; closeSide, 2, on 2026-12-05; none, 999, on 2026-12-04)
     lemlib::selector::init(DEFAULT_AUTON, qualBtnmMap, AIBtnmMap, skillsBtnmMap, qualBtnmDesc, AIBtnmDesc, skillsBtnmDesc); // declaring default auton
     pidtuner::init(lemlib::selector::tabview); // PID tuning tab, added after the selector's tabs
@@ -274,25 +275,25 @@ bool routineExists(int routine) {
 
 void runAuton(int routine) {
     subsystems::colourToggleAutonStarted(); // the colour toggle may run normally from now on
-    // The turn balance for this routine (TURN_BALANCE_IN_CLOSE_SIDE, by TURN_BALANCE_MEASURED). The numbers stay the
-    // ones in use, start-up's or a hold A + LEFT measurement's (start-up's again if a cut-off simpleCloseSide left none);
+    // The turn balance for this routine (TURN_BALANCE_IN_SKILLS, by TURN_BALANCE_MEASURED). The numbers stay the
+    // ones in use, start-up's or a hold A + LEFT measurement's (start-up's again if a cut-off simpleSkills left none);
     // only the switch changes. Put back when the routine ends: a test run returns to driver control. A match's
     // autonomous task is killed instead, and the next routine sets it again here
     const lemlib::TurnBalance balanceBefore = lemlib::getTurnBalance();
-    const bool isCloseSide = routine == 2 || routine == -4; // PIN5 TEST is closeSide from pin 5 on
-    if (routine == 3 || (isCloseSide && TURN_BALANCE_IN_CLOSE_SIDE)) {
+    const bool isSkills = routine == 2 || routine == -4; // PIN5 TEST is skills() from pin 5 on
+    if (routine == 3 || (isSkills && TURN_BALANCE_IN_SKILLS)) {
         lemlib::TurnBalance balance = balanceBefore.leftFwd.kV > 0 ? balanceBefore : TURN_BALANCE_MEASURED;
-        balance.on = isCloseSide;
+        balance.on = isSkills;
         lemlib::setTurnBalance(balance);
     }
-    if (isCloseSide || routine == 3) // read back: the library leaves it off if the numbers make no sense
+    if (isSkills || routine == 3) // read back: the library leaves it off if the numbers make no sense
         std::printf("[auton] turn balance %s for this run\n", lemlib::getTurnBalance().on ? "ON" : "off");
     // one case per routine: 1..100 qual, -1..-100 tests, 101.. skills, 999 none.
     // The placeholder buttons ("NONE": 1, -1) land in default
     switch (routine) {
-        case 2: closeSide(); break;             // Qual tab, second button ("closeside"; also the skills run)
+        case 2: skills(); break;                // Qual tab, second button ("closeside"): the skills run, cut off at 15 s
         case 3: farSide(); break;               // Qual tab, third button ("farside", the old "67james")
-        case 4: simpleCloseSide(); break;       // Qual tab, fourth button ("simple67")
+        case 4: simpleSkills(); break;          // Qual tab, fourth button ("simple67")
         // the Tests tab (negative numbers): test runs, each refuses under field control
         case -1: umbmarkSquare(true); break;  // "UMB CW": odometry test, clockwise square
         case -2: umbmarkSquare(false); break; // "UMB CCW": the same, counter-clockwise

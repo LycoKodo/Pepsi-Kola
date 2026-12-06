@@ -68,7 +68,7 @@ int nextHeight();
 
 /**
  * @brief How fast R1's PlaceRelease drives the lift down, percent, from its next run on. Driver control's R1 sets
- * 80, the autons 100 (src/controls.cpp, src/autons.cpp)
+ * 80, the autons 100 (src/controls.cpp, src/auton/)
  */
 void setPlaceDownPercent(int percent);
 /**
@@ -106,8 +106,8 @@ void setPlaceAfterMs(int ms);
 void setPlaceDownAfterLetGo(bool on);
 /**
  * @brief The next B reset (ResetAll) only: after homing, take the lift up to `deg` instead of CASCADE_LOAD; the one
- * after goes to CASCADE_LOAD again. Driver control's B sets it before each press (2026-12-01); closeSide sets 0 for
- * the resets before pins 3 to 9, the lift staying on the bottom until the grab (autons.cpp, 2026-12-02).
+ * after goes to CASCADE_LOAD again. Driver control's B sets it before each press (2026-12-01); skills() sets 0 for
+ * the resets before pins 3 to 9, the lift staying on the bottom until the grab (src/auton/skills.cpp, 2026-12-02).
  * A negative `deg` clears it
  */
 void setResetLiftDeg(double deg);
