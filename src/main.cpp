@@ -211,7 +211,9 @@ void initialize() {
     // PIN5 TEST (-4): skills() from pin 5's back-up out of the loader on, the robot started holding pin 5 (2026-12-02;
     // from where pin 4's score ends, 2026-11-30). The 4th
     // button, so -4 under the selector's numbering (no "\n" row break: the i > 3 rule there is then still right)
-    static const char* AIBtnmMap[] = {"UMB CW", "UMB CCW", "IMU TEST", "PIN5 TEST", nullptr};
+    // SD DUMP (-5, 2026-12-06): the row break before it is what makes it -5 and not a second -4 (the selector's
+    // "i > 3" numbering, CLAUDE.md "Selector numbering"). The descriptions below have no entry for the row break
+    static const char* AIBtnmMap[] = {"UMB CW", "UMB CCW", "IMU TEST", "PIN5 TEST", "\n", "SD DUMP", nullptr};
     static const char* AIBtnmDesc[] = {
         "Odometry test, clockwise 2 tile square. Robot centred on a tile, lift down. Keep clear: 3 tiles "
         "ahead, 3 RIGHT, 1 behind, 1 left. Hold A, press B. A stick stops it",
@@ -221,6 +223,8 @@ void initialize() {
         "the controller says. A stick stops it",
         "Pins 5-9 from the loader. Robot against the loader facing it, as at the end of pin 5's grab, pin 5 in "
         "the claw, lift down. Hold A, press B",
+        "Prints the newest run log on the SD card to the terminal (again: the one before). Nothing moves. "
+        "Cable in the brain, pros terminal running. Hold A, press B",
         nullptr};
 
     // Every tab needs at least one button (LVGL crashes on an empty map)
@@ -306,6 +310,7 @@ void runAuton(int routine) {
             imuwatch::pause(false);
             break;
         case -4: pin5Test(); break; // "PIN5 TEST": pin 5's grab and score only
+        case -5: break; // "SD DUMP": only from hold A + B (controls.cpp), never as an autonomous
         // nothing selected (999) or a placeholder: do nothing
         default: runlog::print("[auton] no routine selected (%d)\n", routine); break;
     }

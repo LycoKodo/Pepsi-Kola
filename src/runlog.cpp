@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
+#include <cstring>
 
 #include "main.h"
 #include "robot-config.hpp"
@@ -142,6 +143,76 @@ bool append(const char* text, std::size_t length) {
     return std::fclose(f) == 0 && wrote == length; // closed every time: a power cut loses under a second
 }
 
+// ---- the dump: a run's file printed over the serial link, so the card can stay in the brain (2026-12-06).
+// Runs in the writer task (still the only code that touches the card). The terminal capture then holds
+//   [SDLOG] BEGIN file=run_003.log bytes=N
+//   |<each line of the file, as it is on the card>
+//   [SDLOG] END file=run_003.log lines=N bytes=N sum=S      (sum: every byte of the file added up, wrapped to 32 bits)
+// and tools/sdlog.py takes the file back out of the capture and checks it against the END line. The newest file
+// first; asked again with no new run in between, the one before it, and so on
+constexpr std::size_t DUMP_CHUNK_BYTES = 512; // printed, then a pause, as the PID tab's log does (about 50 KB/s)
+constexpr int DUMP_CHUNK_DELAY_MS = 10;
+std::atomic<bool> dumpAsked = false;
+
+// the highest numbered file on the card, 0 if none
+int newestFile() {
+    int n = fileNumber;
+    if (n == 0)
+        while (n < MAX_FILES && exists(n + 1)) n++;
+    while (n > 0 && !exists(n)) n--;
+    return n;
+}
+
+void dump() {
+    static int lastNewest = 0, lastDumped = 0;
+    if (!pros::usd::is_installed()) {
+        std::printf("[SDLOG] no SD card in the brain\n");
+        return;
+    }
+    const int newest = newestFile();
+    if (newest == 0) {
+        std::printf("[SDLOG] no run files on the SD card\n");
+        return;
+    }
+    const int n = newest != lastNewest || lastDumped <= 1 ? newest : lastDumped - 1;
+    lastNewest = newest;
+    lastDumped = n;
+    char name[32];
+    std::snprintf(name, sizeof(name), "/usd/run_%03d.log", n);
+    FILE* f = std::fopen(name, "r");
+    if (f == nullptr) {
+        std::printf("[SDLOG] cannot open %s\n", name + 5);
+        return;
+    }
+    std::fseek(f, 0, SEEK_END);
+    const long size = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    std::printf("[SDLOG] BEGIN file=%s bytes=%ld\n", name + 5, size);
+    static char line[PREFIX_BYTES + LINE_BYTES + 8];
+    std::uint32_t sum = 0;
+    unsigned long lines = 0, bytes = 0;
+    std::size_t sent = 0;
+    while (std::fgets(line, sizeof(line), f) != nullptr) {
+        std::size_t length = std::strlen(line);
+        for (std::size_t i = 0; i < length; i++) sum += static_cast<unsigned char>(line[i]);
+        bytes += length;
+        lines++;
+        std::fputc('|', stdout);
+        std::fwrite(line, 1, length, stdout);
+        if (length == 0 || line[length - 1] != '\n') std::fputc('\n', stdout); // the file's last line had no newline
+        sent += length + 1;
+        if (sent >= DUMP_CHUNK_BYTES) {
+            std::fflush(stdout);
+            sent = 0;
+            pros::delay(DUMP_CHUNK_DELAY_MS);
+        }
+    }
+    std::fclose(f);
+    std::printf("[SDLOG] END file=%s lines=%lu bytes=%lu sum=%lu\n", name + 5, lines, bytes,
+                static_cast<unsigned long>(sum));
+    std::fflush(stdout);
+}
+
 void writerTask() {
     std::uint32_t failed = 0; // bytes the card refused since the last good write
     while (true) {
@@ -170,6 +241,11 @@ void writerTask() {
                                         "bytes refused by the card\n", static_cast<unsigned long>(sinceStart()),
                                         static_cast<unsigned long>(lost), static_cast<unsigned long>(failed));
             if (n > 0 && append(note, static_cast<std::size_t>(n))) failed = 0;
+        }
+        // after the write above, so the file is complete; never while a run is being logged
+        if (dumpAsked.exchange(false)) {
+            if (logging.load()) std::printf("[SDLOG] not now: a run is being logged\n");
+            else dump();
         }
     }
 }
@@ -229,6 +305,8 @@ void stop() {
     telemetryMs = 0;
     logging = false;
 }
+
+void dumpLatest() { dumpAsked = true; }
 
 void print(const char* format, ...) {
     char buffer[PREFIX_BYTES + LINE_BYTES];

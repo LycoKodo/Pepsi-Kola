@@ -123,10 +123,9 @@ already prints `[optical]` twice a second.
 
 The tab edits `chassis.lateralPID` / `chassis.angularPID` live (RAM only) and
 mirrors the values into `linearController` / `angularController` for the
-Developer tab. The save cell (disk icon, top row; 2026-12-06, not yet run on the robot) writes both
-controllers' gains to `/usd/pidgains.txt`; at start-up they are used only while `robot-config.cpp` still has the
-gains the file was saved against, so changing the code's gains retires the file. Every run also prints a
-`[PID] SAVE THESE in robot-config.cpp: ...` line. RUN starts a test task: it sets the drive to BRAKE, runs
+Developer tab. The gains are never kept on the SD card (the card is for
+competition run logs only): every run prints a
+`[PID] SAVE THESE in robot-config.cpp: ...` line to copy into the code. RUN starts a test task: it sets the drive to BRAKE, runs
 `moveToPoint` or `TeamChassis::turnToHeading` asynchronously, samples every 10 ms
 until the move ends plus 300 ms, restores the brake mode, and aborts if a stick
 moves. Then it prints the run:

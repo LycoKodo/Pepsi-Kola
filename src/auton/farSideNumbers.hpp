@@ -15,9 +15,36 @@ constexpr int WIGGLE_PAUSE_MS = 200; // farSide: stopped this long after the bac
 // way, and score there
 constexpr float FAR_BACK_IN = 10;
 constexpr int FAR_BACK_TIMEOUT_MS = 1000;
-constexpr float FAR_GOAL1_X = 14.5; // 2 in forward of 12.5 (facing 90: forward is +x)
-constexpr float FAR_GOAL1_Y = -14.2;
-constexpr float FAR_GOAL1_THETA = 90;
+// 2026-12-06 (evening), taught by hand (hold A + Y, the robot pushed from its start spot, no run), mark 1: at the
+// preload goal the robot stands at (11.89, -14.76) facing 87.3. The two runs before it aimed at (14.5, -14.2, 90)
+// and stood at (11.8, -13.4) and (11.9, -13.1) facing 84 when the drive ended, and the push then turned them to 80
+// and 76: the same x (the goal stops it there) but 1.4 to 1.7 in to the LEFT of where it was shown ("we approach
+// the preload goal way too off"). The drive curves in from the left and has not reached its line when it meets the
+// goal: 0.8 to 1.1 in left of it on the robot (0.2 to 0.5 in the simulator, tools/sim, from (0, -4..-10) facing 0).
+// So the point is now on the taught line, FAR_GOAL1_PAST_IN beyond the taught spot (the drive has to be still
+// pushing when it meets the goal, as before: 14.5 was 2.6 in past 11.9), and FAR_GOAL1_AIM_RIGHT_IN to the right of
+// that line, for the miss. The push while scoring holds the taught heading.
+// (same day, 22:16 run) the place was right, the way in was not: the drive ended at (11.9, -14.7), on mark 1, but
+// facing 82.0, still turning, and the push turned it on to 76.0 and slid it to (13.06, -14.04) ("we don't approach
+// the first goal cleanly"). In the simulator that curve (moveToPose from straight back of the start) swings out to
+// 139 and is still at 107 deg 5 in from the goal. So now, with FAR_PRELOAD_LINEUP, a straight line in: the back-off
+// after the wiggle goes on back to the taught line (y -15.33 at x 0, FAR_BACK_IN's 10 in was y -10), the robot turns
+// on the spot to the taught heading with the lift going up, and drives straight along the line into the goal. The
+// simulator: facing 87.1 5 in out and 86.7 at mark 1, 0.06 in off the line, at the same time as the curve (2.6 s
+// from the end of the wiggle). On a straight line nothing curves in from the left, so FAR_GOAL1_AIM_RIGHT_IN is 0
+constexpr bool FAR_PRELOAD_LINEUP = true; // false = back FAR_BACK_IN, then the curve to the goal, as before
+constexpr int FAR_LINEUP_BACK_TIMEOUT_MS = 1500; // the 15.3 in back-off: 1.0 s in the simulator
+constexpr int FAR_GOAL1_TURN_TIMEOUT_MS = 1300; // as FAR_TURN1_TIMEOUT_MS: an 87 deg turn, 0.9 s in the simulator
+constexpr float FAR_GOAL1_TAUGHT_X = 11.89;
+constexpr float FAR_GOAL1_TAUGHT_Y = -14.76;
+constexpr float FAR_GOAL1_THETA = 87.3; // was 90
+constexpr float FAR_GOAL1_PAST_IN = 2.6;
+constexpr float FAR_GOAL1_AIM_RIGHT_IN = FAR_PRELOAD_LINEUP ? 0.0f : 1.0f; // (1.0 with the curve)
+// the taught line at x = 0: where the back-off ends (x is wherever the wiggle left it, about 0). cot(87.3) = 0.0472
+constexpr float FAR_GOAL1_LINE_Y_AT_0 = FAR_GOAL1_TAUGHT_Y - FAR_GOAL1_TAUGHT_X * 0.0472f; // -15.32
+// facing 87.3: forward is (sin, cos) = (0.9989, 0.0471), right is (cos, -sin) = (0.0471, -0.9989)
+constexpr float FAR_GOAL1_X = FAR_GOAL1_TAUGHT_X + FAR_GOAL1_PAST_IN * 0.9989f + FAR_GOAL1_AIM_RIGHT_IN * 0.0471f; // 14.53 (was 14.5: 2 in forward of 12.5, facing 90)
+constexpr float FAR_GOAL1_Y = FAR_GOAL1_TAUGHT_Y + FAR_GOAL1_PAST_IN * 0.0471f - FAR_GOAL1_AIM_RIGHT_IN * 0.9989f; // -15.64 (was -14.2)
 constexpr double FAR_GOAL1_LIFT_DEG = 300 + STARTUP_ZERO_OFFSET_DEG;
 constexpr int TO_FAR_GOAL1_TIMEOUT_MS = 2000;
 // after the score: straight back this far (the back-up after the wiggle stays FAR_BACK_IN)
@@ -65,13 +92,30 @@ constexpr bool FAR_SIDE_TURN_CHAINED = true; // false (settled) tried 2026-12-03
 // (same day, later) 0.5 in more, 10.96 -> 10.46: at 10.96 four runs ended the drive in at x 10.26 to 10.31 and the
 // sweep went through in one (0.55 s), slowly in one (to 27.3 in the whole 1.2 s) and jammed in two (85 -> 74);
 // "a splash too forward, like 0.5 inch: it's getting stuck but just there"
-constexpr float FAR_IN_X = 10.46;
+// (same day, evening) 2 in deeper, 10.46 -> 12.46: after the vertical tracking wheel was fixed (it stuck with the
+// intake fully down) the drive in ended at the same pose as in the morning, (9.76, -1.99) against about (9.8, -1.7),
+// but "about 2 inch short for the turn" on the field. One run; drive kD went 100 -> 125 the same evening and moved
+// this end point about 0.1 in. (Run twice since: "we are still too short")
+// (same day, after that) the turn point is now the hand-taught mark 4 (hold A + Y, robot pushed from its start
+// spot): (12.75, -1.35) facing 29.8, "having pushed the cup away already", which is where the robot stands after
+// its turn. (Mark 2, the drive in before the turn, was (12.11, -3.52) facing 74.1 and mark 5, "intaking the cup",
+// (13.23, 0.07) facing 26.2: the three lie on one line, the hand slid the robot along it while turning, which the
+// robot cannot do. It turns on the spot, so it turns at mark 4, the one that lines the claw up on the cup.) The two
+// runs at 12.46 ended the drive in at (11.74, -1.98) and (11.67, -1.76) facing 84.2, 0.73 and 0.80 in short of the
+// point (its early exit, FAR_DRIVE_IN_EXIT_IN), and turned there: 1.0 to 1.1 in short of the mark and 0.4 to 0.6 in
+// to its right. 12.46 -> 13.5, so that it ends at about 12.75. Not yet run
+constexpr float FAR_IN_X = 13.5;
 // (2026-12-06) this far to the robot's right (facing 86.9, right is (0.0541, -0.9985)): too close to the wall.
 // (A 2 in move back made here the same day was dropped for the 10.46 above, pulled from the team's push)
-constexpr float FAR_IN_RIGHT_IN = 0.25;
+// (same day, evening) 0.25 -> 0 with the taught y below. If it rubs the wall on the way in, this moves it back right
+constexpr float FAR_IN_RIGHT_IN = 0;
 // 2026-12-03: 0.5 in to the robot's left (facing 86.9 along the wall, left is about +y): -2.25 -> -1.75. X barely
 // moves for it (0.03 in), left as it was
-constexpr float FAR_IN_Y = -1.625f - FAR_IN_RIGHT_IN * 0.9985f; // was -2.25; 2026-12-03: -1.5 too close to the wall, -1.75 too far right: halfway
+// (2026-12-06, evening) mark 4's y, -1.35: 0.5 in closer to the wall than the -1.875 before it (-1.625 and
+// FAR_IN_RIGHT_IN 0.25). -1.5 was "too close to the wall" on 2026-12-03, but with the vertical tracking wheel
+// sticking: the run-up before this drive goes mostly toward the wall, and a wheel that reads short there puts the
+// robot closer to the wall than its pose says. Not yet run
+constexpr float FAR_IN_Y = -1.35f - FAR_IN_RIGHT_IN * 0.9985f; // was -2.25; 2026-12-03: -1.5 too close to the wall, -1.75 too far right: halfway (-1.625)
                                    // (-2.625, 1 in further right, tried with the turn to FAR_GRAB_THETA, and undone)
 // TEMPORARY (2026-12-03): farSide stops right after the drive in to FAR_IN_*; false = the whole routine again
 constexpr bool FAR_STOP_AFTER_DRIVE_IN = false; // (true for a test on 2026-12-03)
@@ -183,11 +227,65 @@ constexpr bool FAR_STOP_AFTER_BACKOUT = false; // (true while the point was meas
 constexpr float FAR_SCORE2_THETA = 128.9;
 constexpr float FAR_SCORE2_FORWARD_IN = 1.5;
 // (2026-12-06) and this far to the robot's right (facing 128.9, right is (cos, -sin) = (-0.6280, -0.7782)). 0 = as before
-constexpr float FAR_SCORE2_MIN_SPEED = 127; // out of 127: the drive to the last goal (see farSide)
+// (2026-12-06, evening) back to 0 from 127: with any minimum speed LemLib's moveToPose ends the moment it is within
+// 7.5 in of the point (moveToPose.cpp, the "close" exit), so the drive ended 7.0 in out after 420 ms and the pin was
+// not scored ("over 6 in out"); the simulator gives 7.45 in out at 127 and 0.19 at 0. The push while scoring
+// (FAR_PUSH_POWER) is what presses it in
+constexpr float FAR_SCORE2_MIN_SPEED = 0; // out of 127: the drive to the last goal (see farSide)
 constexpr float FAR_SCORE2_RIGHT_IN = -1; // (2026-12-06: 2, then 1, then 0, then another inch left: 1 in LEFT of the original)
 constexpr float FAR_SCORE2_X = 14.9 + FAR_SCORE2_FORWARD_IN * 0.7782f - FAR_SCORE2_RIGHT_IN * 0.6280f;  // sin(128.9)
 constexpr float FAR_SCORE2_Y = -8.9 + FAR_SCORE2_FORWARD_IN * -0.6280f - FAR_SCORE2_RIGHT_IN * 0.7782f; // cos(128.9)
 constexpr int FAR_SCORE2_BACK_TIMEOUT_MS = 1400; // the 10 in back-ups get 1000
+// ---- 2026-12-06 (evening): OUT OF THE TUNNEL BY A WAYPOINT, AND THE CUP SCORED SQUARE ON THE GOAL ----
+// Taught by hand (hold A + Y, the robot pushed from its start spot, no run):
+//   5  (13.23, 0.07) facing 26.2     intaking the cup
+//   6  (-1.27, -9.87) facing 110.0   on the way out: "6 is important, we need to not bump into the goal on our way out"
+//   7  (12.89, -16.28) facing 82.1   at the goal again (taken as: where the cup is scored; next to mark 1, the preload's)
+// What it replaces ("after taking the cup we mess up the driving and rescoring part"): the spin on the spot in the
+// tunnel to FAR_BACK45_THETA, FAR_SCORE2_BACK_IN straight back, a turn and a drive across to FAR_SCORE2_* (16.7, -9.1)
+// facing 128.9, a point measured on 2026-12-03 that meets the goal on the slant. The last two runs ended that push
+// at (22.8, -13.7) facing 90.0 and (20.9, -12.1) facing 91.6: 6 to 8 in past the point and turned 37 deg by the goal.
+// Now: from the grab, backward in a straight line to mark 6 (LemLib turns the robot onto that line as it backs,
+// about 28 deg clockwise from the tunnel heading, in place of the 62 deg spin), then, with no turn on the spot in
+// between, a curved drive (moveToPose) onto mark 7's line. In the simulator (tools/sim, from the grab at
+// (13.5, 3.3) facing 28) the two moves reach the goal in 2.8 s; spin, back, turn and drive took 3.4 s in the last run.
+// false = the old way out and the old point.
+// (same day, 22:16 run: JAMMED) the back-out to mark 6 started from the grab at (15.04, 2.31) facing 29.1 and in its
+// whole 2.5 s moved 0.95 in and turned 4 deg (ended (14.59, 1.48) facing 32.9, 19.5 in from mark 6): turning the
+// robot onto that line inside the tunnel is what the spin at full power (FAR_BACK45_*) gets it out of, in 0.5 to
+// 0.7 s every time. The drive to the goal then started in the tunnel, ran its 2.5 s and ended 16.4 in out: not
+// scored, 15.9 s. Off: out by the spin and the straight back again. The new goal point stays: FAR_SCORE3_ON
+constexpr bool FAR_OUT_BY_WAYPOINT = false;
+constexpr float FAR_WAY_X = -1.27; // mark 6
+constexpr float FAR_WAY_Y = -9.87;
+constexpr float FAR_WAY_EXIT_IN = 2; // the back-out ends this close to mark 6 (as the other line-up drives)
+constexpr int FAR_WAY_TIMEOUT_MS = 2500; // 17.5 in: 1.2 s in the simulator
+constexpr float FAR_WAY_MAX_SPEED = 127; // of 127
+// the cup's score: on mark 7's line, FAR_SCORE3_PAST_IN beyond the taught spot and FAR_SCORE3_AIM_RIGHT_IN to the
+// right of the line, both as the preload's (FAR_GOAL1_*): this drive also curves in from the left (mark 6 is 8.3 in
+// left of the line) and in the simulator meets the goal 0.3 in left of its line, as the preload's does
+// (same day, after the 22:16 run) FAR_SCORE3_ON: the cup goes to this point whichever way the robot left the tunnel.
+// With the spin and the straight back (FAR_OUT_BY_WAYPOINT false) the drive starts at about (7.9, 0) facing 92
+// (the last three runs: (8.89, 1.29) 93.1, (6.91, -1.44) 92.6), and is one curved drive (moveToPose) with no turn on
+// the spot first. The simulator, from those three: LemLib's usual lead (0.6) is still turning, facing 112, 2 in
+// before mark 7, the robot's front-left corner swinging toward the goal (the old point's runs were turned 37 deg by
+// the goal); a lead of 0.8 swings wider first (x 5.9 at the least) and faces 87 2 in before mark 7, 81 at it, the
+// taught spot reached 1.9 to 2.0 s after the back-out (the old turn and drive took 1.7 to 2.3 s); 0.9 overshoots
+// to 76. A line-up point with turns on the spot (turn, drive, turn, drive) came in square too but took 3.4 to
+// 3.6 s, which puts the run over 15 s. AIM_RIGHT: on the line the simulator meets it 0.0 to 0.1 in left; the robot
+// missed the preload's curve about 0.6 in further left than the simulator did, half an inch for that
+constexpr bool FAR_SCORE3_ON = true; // false = FAR_SCORE2_* and the turn to face it, as before
+constexpr float FAR_SCORE3_TAUGHT_X = 12.89;
+constexpr float FAR_SCORE3_TAUGHT_Y = -16.28;
+constexpr float FAR_SCORE3_THETA = 82.1;
+constexpr float FAR_SCORE3_PAST_IN = 2.6;
+constexpr float FAR_SCORE3_AIM_RIGHT_IN = 0.5; // (1.0 from mark 6)
+// facing 82.1: forward is (sin, cos) = (0.9905, 0.1374), right is (cos, -sin) = (0.1374, -0.9905)
+constexpr float FAR_SCORE3_X = FAR_SCORE3_TAUGHT_X + FAR_SCORE3_PAST_IN * 0.9905f + FAR_SCORE3_AIM_RIGHT_IN * 0.1374f; // 15.53
+constexpr float FAR_SCORE3_Y = FAR_SCORE3_TAUGHT_Y + FAR_SCORE3_PAST_IN * 0.1374f - FAR_SCORE3_AIM_RIGHT_IN * 0.9905f; // -16.42
+// 0.8: see FAR_SCORE3_ON. (0.6, LemLib's default, from mark 6; lower leads met the goal further left and less square)
+constexpr float FAR_SCORE3_LEAD = 0.8;
+constexpr int TO_FAR_SCORE3_TIMEOUT_MS = 2500; // the simulator's drive, with nothing in its way, takes 2.5 s to settle
 // the back-out holds its heading (FAR_BACK45_THETA): a straight held drive, not LemLib's moveToPoint (2026-12-03);
 // false = the moveToPoint, as before
 constexpr bool FAR_BACKOUT_HOLD = false; // (true tried 2026-12-03, reverted)

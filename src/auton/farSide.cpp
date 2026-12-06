@@ -299,6 +299,19 @@ bool wiggleAndPreload() {
     if (teachPause("the wiggle")) return false;
 
     // back off, then to the first goal lifting to 300 on the way, and score there
+    if (FAR_PRELOAD_LINEUP) {
+        // (2026-12-06, after the 22:16 run) back onto the taught line to the goal (FAR_GOAL1_*), turn to its heading
+        // with the lift going up, then straight along it into the goal. See FAR_PRELOAD_LINEUP
+        const lemlib::Pose at = chassis.getPose();
+        const lemlib::Pose onLine(at.x, FAR_GOAL1_LINE_Y_AT_0 + at.x * 0.0472f); // cot(87.3)
+        driveBack(at.distance(onLine), FAR_LINEUP_BACK_TIMEOUT_MS, nullptr, 0, BACK_EXIT_WITHIN_IN, BACK_MIN_SPEED,
+                  &onLine);
+        if (teachPause("the first back-off")) return false;
+        cascade.move_absolute(FAR_GOAL1_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
+        settleTurn("onto the preload goal's line", FAR_GOAL1_THETA, FAR_GOAL1_TURN_TIMEOUT_MS);
+        if (stopAsked()) return false;
+        chassis.moveToPoint(FAR_GOAL1_X, FAR_GOAL1_Y, TO_FAR_GOAL1_TIMEOUT_MS, {.forwards = true});
+    } else {
     driveBack(FAR_BACK_IN, FAR_BACK_TIMEOUT_MS);
     if (teachPause("the first back-off")) return false;
     // scored the way skills scores its preload (2026-12-03): the drive starts, the lift follows LIFT_DELAY_MS into
@@ -307,6 +320,7 @@ bool wiggleAndPreload() {
     chassis.moveToPose(FAR_GOAL1_X, FAR_GOAL1_Y, FAR_GOAL1_THETA, TO_FAR_GOAL1_TIMEOUT_MS, {.forwards = true});
     pros::delay(LIFT_DELAY_MS);
     cascade.move_absolute(FAR_GOAL1_LIFT_DEG, subsystems::rpm(LIFT_PERCENT));
+    }
     scoreNoOuttake = true;
     waitPoseThenScore(FAR_GOAL1_X, FAR_GOAL1_Y, FAR_GOAL1_THETA);
     farPushWhileScoring("preload", FAR_GOAL1_THETA);
@@ -576,8 +590,9 @@ bool intoTheTunnel(std::uint32_t& closedAtOut) {
     return true;
 }
 
-// out of the tunnel: spin to FAR_BACK45_THETA with the lift going up, the intake stopped, then straight back.
-// false = stopped
+// out of the tunnel, the lift going up. With FAR_OUT_BY_WAYPOINT (2026-12-06): backward in one line to the taught
+// waypoint (mark 6), then the intake stopped. Without it, as before: spin to FAR_BACK45_THETA, the intake stopped,
+// then straight back. false = stopped
 bool backOut(std::uint32_t closedAt) {
     // then back to FAR_BACK45_THETA: the left side forward and the right side backward at FAR_BACK45_POWER (a turn
     // clockwise on the spot), until the heading gets there or FAR_TURN1_TIMEOUT_MS is up. The intake keeps going
@@ -590,6 +605,31 @@ bool backOut(std::uint32_t closedAt) {
     if (FAR_LIFT_ON_TURN_OUT) { // the lift starts up to the scoring height as the turn out starts (2026-12-03)
         cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
         runlog::print("[auton t=%.1fs] lift up to %.0f as it turns out, before backing off\n", runS(), AUTON_LEVEL1_DEG);
+    }
+    if (FAR_OUT_BY_WAYPOINT) {
+        // (2026-12-06, evening) the way out as it was shown by hand: backward in one straight line to mark 6
+        // (FAR_WAY_*), no spin in the tunnel first. LemLib's moveToPoint turns the robot's back onto the line as it
+        // goes. The intake keeps going until the robot is out, as it did through the spin. See FAR_OUT_BY_WAYPOINT
+        const lemlib::Pose from = chassis.getPose();
+        const std::uint32_t start = pros::millis();
+        chassis.moveToPoint(FAR_WAY_X, FAR_WAY_Y, FAR_WAY_TIMEOUT_MS, {.forwards = false, .maxSpeed = FAR_WAY_MAX_SPEED});
+        waitMoveWithin(FAR_WAY_X, FAR_WAY_Y, FAR_WAY_EXIT_IN);
+        if (stopAsked()) return false;
+        if (pros::millis() - closedAt < AUTON_INTAKE_AFTER_GRAB_MS)
+            pros::delay(AUTON_INTAKE_AFTER_GRAB_MS - (pros::millis() - closedAt));
+        xMotors.brake();
+        const lemlib::Pose end = chassis.getPose();
+        runlog::print("[auton t=%.1fs] out to the waypoint (%.2f, %.2f), backward from (%.2f, %.2f) heading %.1f: ended "
+                    "(%.2f, %.2f) heading %.1f, %.2f in off, after %u ms\n", runS(), FAR_WAY_X, FAR_WAY_Y, from.x, from.y,
+                    from.theta, end.x, end.y, end.theta, end.distance(lemlib::Pose(FAR_WAY_X, FAR_WAY_Y)),
+                    static_cast<unsigned>(pros::millis() - start));
+        if (FAR_STOP_AFTER_BACKOUT) {
+            leftMotors.brake(); // HOLD
+            rightMotors.brake();
+            runlog::print("[auton t=%.1fs] STOP after the back-out (FAR_STOP_AFTER_BACKOUT)\n", runS());
+            return false;
+        }
+        return true;
     }
     if (FAR_BACK45_TURN) {
         const float startHeading = chassis.getPose().theta;
@@ -667,21 +707,27 @@ void scoreTunnelPin(std::uint32_t closedAt) {
     // (2026-12-03: skills' whole second score here, its fast turn and lifting during the drive, was tried for a
     // moment and taken out: the turn and lift stay as they were, only the score is softer, FAR_SCORE2_SOFT)
     cascade.move_absolute(AUTON_LEVEL1_DEG, subsystems::rpm(LIFT_PERCENT));
-    {
+    // (2026-12-06, evening) the cup goes to mark 7's point (FAR_SCORE3_*), square on the goal, and the drive there
+    // starts straight from the back-out with no turn on the spot first (the drive curves round itself; FAR_SCORE3_ON).
+    // Otherwise the point of 2026-12-03 (FAR_SCORE2_*) and the turn to face it, as before
+    const float goalX = FAR_SCORE3_ON ? FAR_SCORE3_X : FAR_SCORE2_X;
+    const float goalY = FAR_SCORE3_ON ? FAR_SCORE3_Y : FAR_SCORE2_Y;
+    const float goalTheta = FAR_SCORE3_ON ? FAR_SCORE3_THETA : FAR_SCORE2_THETA;
+    if (!FAR_SCORE3_ON) {
         const lemlib::Pose at = chassis.getPose();
-        settleTurn("to the goal", lemlib::radToDeg(std::atan2(FAR_SCORE2_X - at.x, FAR_SCORE2_Y - at.y)),
-                   FAR_TURN1_TIMEOUT_MS);
+        settleTurn("to the goal", lemlib::radToDeg(std::atan2(goalX - at.x, goalY - at.y)), FAR_TURN1_TIMEOUT_MS);
     }
     if (stopAsked()) return;
     scoreSoft = FAR_SCORE2_SOFT;
     scoreStallWithinIn = FAR_SCORE2_STALL_WITHIN_IN; // (2026-12-06) a stall, or the drive's end, far out is not the goal
     // (2026-12-06, "before scoring just start driving forward at 127 min speed") the drive to the goal at
     // FAR_SCORE2_MIN_SPEED at least (0 = LemLib's own slow-down, as before)
-    liftDrive(AUTON_LEVEL1_DEG, FAR_SCORE2_X, FAR_SCORE2_Y, FAR_SCORE2_THETA, TO_FAR_GOAL1_TIMEOUT_MS,
-              closedAt, 127, LIFT_PERCENT, POSE_EXIT_WITHIN_IN, macros::NO_PLACE_FLOOR, SCORE_EARLY_IN, 0, 0, 0.6, 0,
-              127, false, FAR_SCORE2_MIN_SPEED);
+    liftDrive(AUTON_LEVEL1_DEG, goalX, goalY, goalTheta,
+              FAR_SCORE3_ON ? TO_FAR_SCORE3_TIMEOUT_MS : TO_FAR_GOAL1_TIMEOUT_MS,
+              closedAt, 127, LIFT_PERCENT, POSE_EXIT_WITHIN_IN, macros::NO_PLACE_FLOOR, SCORE_EARLY_IN, 0, 0,
+              FAR_SCORE3_ON ? FAR_SCORE3_LEAD : 0.6f, 0, 127, false, FAR_SCORE2_MIN_SPEED);
     scoreStallWithinIn = 0;
-    farPushWhileScoring("first pin", FAR_SCORE2_THETA);
+    farPushWhileScoring("first pin", goalTheta);
     scoreSoft = false;
     finishScore();
 }

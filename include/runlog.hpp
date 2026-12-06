@@ -52,6 +52,12 @@ void driverStarted();
 /** @brief After a test run (hold A + B) and its closing lines: nothing more goes to the file until the next run */
 void stop();
 
+/**
+ * @brief Prints the newest run file on the card over the serial link (asked again with no new run in between: the
+ * one before it), framed for tools/sdlog.py. Returns at once: the writer task prints it. Not while a run is logged
+ */
+void dumpLatest();
+
 /** @brief printf to the terminal, and the same line into the run's file while a run is being logged */
 void print(const char* format, ...) __attribute__((format(printf, 1, 2)));
 

@@ -186,7 +186,9 @@ const lemlib::gpsfusion::Config gpsFusionConfig {
 // Tuned on the new robot with 24 in and 6-48 in out-and-back drives: avg err -0.32", max overshoot 0.7"
 lemlib::ControllerSettings linearController(  12.5, // proportional gain (kP). Rocks twice at 20.5, so 60% of it
                                               0.1, // integral gain (kI) (was 0; 0.1 found better on the PID tab, 2026-11-19)
-                                              100, // derivative gain (kD) (was 170)
+                                              125, // derivative gain (kD) (was 170, then 100)
+                                              // 2026-12-06 PID tab, 48 in each way: 100 ended 0.63 / 0.33 in past,
+                                              // 120 ended 0.08 / 0.11, 125 ended 0.07 / 0.07. Not yet checked at 12 and 24 in
                                               // integral window, inches: the integral only builds while the
                                               // error is INSIDE this range (LemLib's own comment says the
                                               // opposite; pid.cpp is the truth). 0 = always builds, which

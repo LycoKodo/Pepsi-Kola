@@ -859,7 +859,17 @@ void driverControl() {
         // of the way in the routine's own coordinates
         // hold A + Y: stop after turn 3 (the scoop). (hold A + X stopped after turn 2, facing along the wall, until
         // 2026-12-02: that button is the spin test above now)
-        const int teachStop = !A.now ? 0 : Y.pressed() ? 3 : 0;
+        // (2026-12-06) hold A + Y is the TEACHING MARK now, not the teaching run: a [MARK] line with the pose as it
+        // is, nothing zeroed and nothing moved. After a test run the pose is still in the routine's coordinates, so
+        // pushing the robot by hand to where it should have been and marking it gives that spot as the routine
+        // would write it. (Y alone has been the lift to the preload height since 2026-12-04, Y_CAL_MARKS above.)
+        // For an hour the same evening this button was the SD dump: that is the Tests tab's SD DUMP, hold A + B.
+        // The teaching run's code stays below, with no button. Never under field control
+        if (A.now && Y.pressed() && !pros::competition::is_connected()) {
+            calPrintMark();
+            master.rumble(".");
+        }
+        const int teachStop = 0; // was: !A.now ? 0 : Y.pressed() ? 3 : 0 (hold A + Y, stop after turn 3)
         const bool teachRun = teachStop > 0;
         if (A.now && (B.pressed() || teachRun) && !pros::competition::is_connected()) {
             const int routine = lemlib::selector::auton;
@@ -868,6 +878,11 @@ void driverControl() {
                 // nothing picked on the brain: say so instead of silently doing nothing
                 master.set_text(0, 0, "NO ROUTINE PICKED ");
                 master.rumble("-");
+            } else if (routine == -5) {
+                // "SD DUMP" on the Tests tab: the newest run log on the SD card goes out over the serial link
+                // (src/runlog.cpp, tools/sdlog.py). Nothing moves, and it must not start a run log of its own
+                runlog::dumpLatest();
+                master.set_text(0, 0, "SD DUMP           ");
             } else if (imuwatch::drifting() && routine != -3) { // -3 is the inertial sensor test itself
                 // the heading is sliding by itself: the routine would spin or drive off (src/imuwatch.cpp)
                 runlog::print("[test] routine %d not run: the heading creeps %.2f deg/s standing still. Restart the "
